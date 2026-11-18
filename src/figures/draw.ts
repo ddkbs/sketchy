@@ -282,10 +282,18 @@ export function parseDrawLine(
   };
   const applyOption = (key: string, value: string) => {
     switch (key) {
-      case "stage":
-        if (!/^\d+$/.test(value)) fail("stage must be a whole number");
-        shape.stage = Number(value);
+      case "stage": {
+        // stage=2 from stage 2 on, stage=2..3 only in 2 and 3, stage=..2 until 2.
+        const m = /^(\d+)?(?:\.\.(\d+))?$/.exec(value);
+        const range = value.includes("..");
+        if (!m || (!m[1] && !m[2]) || (range && !m[2]))
+          fail("stage is a whole number or a range: stage=2, stage=2..3 or stage=..2");
+        if (m![1]) shape.stage = Number(m![1]);
+        if (m![2]) shape.until = Number(m![2]);
+        if (shape.until !== undefined && shape.until < (shape.stage ?? 0))
+          fail("a stage range runs from the lower stage to the higher one, like stage=2..3");
         return;
+      }
       case "width":
         shape.width = constant(value, "width");
         return;
