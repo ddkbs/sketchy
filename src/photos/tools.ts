@@ -9,6 +9,8 @@ import type { ViewStore } from "../views.js";
 import { MODELS, unavailableReason, type ModelTier } from "./models.js";
 import { USER_AGENT } from "./search.js";
 import type { PhotoService } from "./service.js";
+import { loadPhoto } from "./user-photos.js";
+import type { PhotoData } from "../figures/types.js";
 
 /** Photo features plug into the server through this seam. */
 export interface PhotoTools {
@@ -19,11 +21,14 @@ export interface PhotoTools {
     options?: { compact?: boolean },
   ): void;
   sceneImage(imageId: string): Promise<SceneImage>;
+  /** A photo for a draw block: file path, URL or find_image id. */
+  photo(source: string): Promise<PhotoData>;
 }
 
 export function createPhotoTools(service: PhotoService): PhotoTools {
   return {
     sceneImage: (id) => service.sceneImage(id),
+    photo: (source) => loadPhoto(source, service),
     register(server, builder, views, { compact = false } = {}) {
       server.registerTool(
         "find_image",
