@@ -2,7 +2,7 @@ import { bounds } from "../../src/figures/common.js";
 import { layoutFigure, stateAt, stateNames } from "../../src/figures/index.js";
 import type { LaidOutScene, Rect } from "../../src/scene/laid-out.js";
 import type { StepMark } from "../../src/scene/types.js";
-import { arrowHead, opts, roundedPath } from "./draw.js";
+import { arrowHead, opts, penIn, roundedPath } from "./draw.js";
 import { MARK, MARKER } from "./palette.js";
 import type { RenderedScene } from "./render.js";
 
@@ -21,7 +21,7 @@ export function applyStep(
   // Figures show the values the steps so far assigned.
   const state = stateAt(scene.steps, index);
   rendered.figures.forEach((view) => view.setState(state, animate));
-  drawHighlights(scene, rendered, index);
+  drawHighlights(scene, rendered, index, animate);
 }
 
 /** Dims and circles for one step; also redrawn when a slider moves what is circled. */
@@ -29,6 +29,7 @@ export function drawHighlights(
   scene: LaidOutScene,
   rendered: RenderedScene,
   index: number | undefined,
+  animate = false,
 ): void {
   const { elements, overlay, pen } = rendered;
   overlay.replaceChildren();
@@ -81,6 +82,9 @@ export function drawHighlights(
     if (highlighter) asHighlighter(path);
     overlay.appendChild(path);
   }
+  // The marks are drawn on after the step's own shapes have started to appear.
+  if (animate)
+    [...overlay.children].forEach((mark, i) => penIn(mark as SVGElement, 0.15 + i * 0.12, 0.5));
 }
 
 const markerColor = (mark: StepMark | undefined) =>
