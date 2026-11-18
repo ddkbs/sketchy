@@ -77,7 +77,7 @@ The AI finds a freely licensed photo (Wikimedia Commons, Openverse), and a visio
 
 ![Photo of an Arduino Uno with labeled parts](docs/images/photo.jpg)
 
-**Your own pictures** work too: share a photo or screenshot and ask about it. The AI puts it under a drawing and marks it up by hand, circling the part that matters, pointing with arrows and stepping through what to look at. In Claude chat this uses the uploaded file; elsewhere the AI passes a file path or a URL.
+**Your own pictures** work too: share a photo or screenshot and ask about it. The AI puts it under a drawing and marks it up by hand, circling the part that matters with free pen loops, pointing with arrows and stepping through what to look at, each step showing its own marks. In Claude chat this uses the uploaded file; elsewhere the AI passes a file path or a URL.
 
 ### Comparisons and metaphors
 
