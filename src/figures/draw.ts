@@ -1324,6 +1324,12 @@ function placeLabel(
   return candidates.reduce((best, c) => (cost(c) < cost(best) ? c : best));
 }
 
+/** Whether a shape shows in a stage; without a stage (the overview) all do. */
+export function shownAt(shape: DrawShape, stage: number | undefined): boolean {
+  if (stage === undefined) return true;
+  return (shape.stage ?? 0) <= stage && (shape.until === undefined || stage <= shape.until);
+}
+
 export function layoutDraw(
   id: string,
   spec: DrawSpec,
@@ -1348,7 +1354,7 @@ export function layoutDraw(
   }
   const titleWidth = title ? measure(title, FIG_FONT.title) : 0;
   const visible = placed
-    .filter((p) => stage === undefined || (spec.shapes[p.index]!.stage ?? 0) <= stage)
+    .filter((p) => shownAt(spec.shapes[p.index]!, stage))
     .map((p) => p.prim);
   return {
     width: Math.ceil(Math.max(box.w, titleWidth)),
@@ -1377,9 +1383,7 @@ export function drawIssues(
   for (const { state, when } of states) {
     const { placed, canvas } = composeDraw(id, spec, state);
     const stage = /^\d+$/.test(state[id] ?? "") ? Number(state[id]) : undefined;
-    const visible = placed.filter(
-      (p) => stage === undefined || (spec.shapes[p.index]!.stage ?? 0) <= stage,
-    );
+    const visible = placed.filter((p) => shownAt(spec.shapes[p.index]!, stage));
     const texts = visible
       .filter((p) => p.prim.t === "text")
       .map((p) => ({ text: (p.prim as { text: string }).text, box: bounds([p.prim]) }));
