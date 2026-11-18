@@ -163,5 +163,8 @@ function remove(scene: CompactScene, target: string): void {
 }
 
 function dropFromSteps(scene: CompactScene, gone: (id: string) => boolean): void {
-  for (const step of scene.steps) step.highlight = step.highlight.filter((id) => !gone(id));
+  for (const step of scene.steps) {
+    step.highlight = step.highlight.filter((id) => !gone(id));
+    for (const id of Object.keys(step.marks ?? {})) if (gone(id)) delete step.marks![id];
+  }
 }
