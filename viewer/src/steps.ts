@@ -40,6 +40,11 @@ export function drawHighlights(
   const step = scene.steps[index];
   if (!step) return;
   const active = activeIds(scene, step.highlight);
+  // A step that sets a drawing's stage or sliders is about that drawing.
+  for (const f of scene.figures ?? []) {
+    if (Object.keys(step.set ?? {}).some((k) => k === f.id || stateNames(f).includes(k)))
+      active.add(f.id);
+  }
   elements.forEach((g, id) => g.classList.toggle("dim", !active.has(id)));
 
   const explicit = new Set(step.highlight);
