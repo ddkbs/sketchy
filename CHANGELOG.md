@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Step marks: a step can mark each target its own way instead of the red box, with a circle, a short underline, a highlighter stroke or a pointing arrow, in red, blue, green, orange, purple or yellow (`step Title: text | dns:circle:blue db:underline a->b:marker`).
+
 ## [0.2.0] - 2026-11-12
 
 ### Added
