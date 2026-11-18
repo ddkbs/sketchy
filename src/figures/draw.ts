@@ -62,12 +62,16 @@ const KINDS = new Set([
   "text",
   "object",
   "icon",
+  "photo",
   "angle",
   "measure",
   "brace",
   "axes",
   "grid",
 ]);
+
+const PHOTO_USAGE =
+  "expected: photo [name] [x,y w h] <file path, https URL or find_image id>";
 
 const MARK_USAGE: Record<MarkKind, string> = {
   angle: "angle [name] <x>,<y> <corner x>,<y> <x>,<y> [radius]   (the corner in the middle)",
@@ -315,6 +319,29 @@ export function parseDrawLine(
       if (key === "hatch") shape.hatch = true;
     }
   };
+
+  if (kind === "photo") {
+    // The source runs to the end of the line: file paths may contain spaces.
+    let at = 1;
+    const named = tokens[1] && /^[A-Za-z_][\w-]*$/.test(tokens[1].text) && tokens.length > 2;
+    if (named) {
+      shape.name = tokens[1]!.text;
+      at = 2;
+    }
+    let box: { x: string; y: string; w: string; h: string } | undefined;
+    if (tokens[at] && pointParts(tokens[at]!.text)) {
+      const [x, y] = point(tokens[at]!.text);
+      const [w, h] = [tokens[at + 1]?.text, tokens[at + 2]?.text];
+      if (!w || !h) return fail(PHOTO_USAGE);
+      box = { x, y, w: expr(w, "width"), h: expr(h, "height") };
+      at += 3;
+    }
+    const source = main.slice(tokens[at - 1]!.end).trim();
+    if (!source || !tokens[at]) return fail(PHOTO_USAGE);
+    delete shape.label;
+    spec.shapes.push({ ...shape, geo: { g: "photo", source, ...(box ? { box } : {}) } });
+    return true;
+  }
 
   if (kind === "text") {
     const at = rest[0];
