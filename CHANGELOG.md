@@ -14,6 +14,10 @@ All notable changes to this project are documented here. The format follows
 - Draw on your own pictures: a `photo` line puts a picture under a `draw` block, from a file path, an https URL or a `find_image` id, and circles, arrows, text and step marks go on top. The canvas takes the picture's shape. In the chat skill, uploaded files work the same way.
 - Step marks: a step can mark each target its own way instead of the red box, with a circle, a short underline, a highlighter stroke or a pointing arrow, in red, blue, green, orange, purple or yellow (`step Title: text | dns:circle:blue db:underline a->b:marker`).
 
+### Fixed
+
+- Long photo credits no longer stretch a drawing without end: they are shortened and wrapped to two lines under the photo.
+
 ## [0.2.0] - 2026-11-12
 
 ### Added
