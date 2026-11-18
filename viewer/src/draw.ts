@@ -215,3 +215,55 @@ export function arrowHead(from: Point, tip: Point, size = 13): [Point, Point, Po
 export function roundedRectPath(x: number, y: number, w: number, h: number, r: number): string {
   return `M ${x + r} ${y} H ${x + w - r} Q ${x + w} ${y} ${x + w} ${y + r} V ${y + h - r} Q ${x + w} ${y + h} ${x + w - r} ${y + h} H ${x + r} Q ${x} ${y + h} ${x} ${y + h - r} V ${y + r} Q ${x} ${y} ${x + r} ${y} Z`;
 }
+
+const calm = () =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Lets freshly drawn ink appear as if a pen draws it: strokes run along their
+ * path, fills and text fade in. `delay` staggers several pieces in a row.
+ */
+export function penIn(node: SVGElement, delay = 0, duration = 0.6): void {
+  if (typeof requestAnimationFrame !== "function") return;
+  node.style.opacity = "0";
+  node.style.transition = `opacity ${calm() ? 0.3 : duration * 0.5}s ease ${delay}s`;
+  const strokes = calm()
+    ? []
+    : [...node.querySelectorAll<SVGPathElement>("path")].filter((p) => {
+        const stroke = p.getAttribute("stroke");
+        return stroke && stroke !== "none" && p.getAttribute("fill") !== stroke;
+      });
+  for (const path of strokes) {
+    path.setAttribute("pathLength", "1");
+    path.style.strokeDasharray = "1";
+    path.style.strokeDashoffset = "1";
+    path.style.transition = `stroke-dashoffset ${duration}s ease-in-out ${delay}s`;
+  }
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      node.style.opacity = "1";
+      for (const path of strokes) path.style.strokeDashoffset = "0";
+    }),
+  );
+  // Plain ink again afterwards, so later redraws and exports see no dashes.
+  setTimeout(
+    () => {
+      for (const path of strokes) {
+        path.removeAttribute("pathLength");
+        path.style.strokeDasharray = "";
+        path.style.strokeDashoffset = "";
+        path.style.transition = "";
+      }
+    },
+    (delay + duration) * 1000 + 50,
+  );
+}
+
+/** Fades out a piece that is no longer shown, then removes it. */
+export function fadeOut(node: SVGElement, duration = 0.35): void {
+  if (typeof requestAnimationFrame !== "function") return node.remove();
+  node.style.pointerEvents = "none";
+  node.style.transition = `opacity ${duration}s ease`;
+  requestAnimationFrame(() => (node.style.opacity = "0"));
+  setTimeout(() => node.remove(), duration * 1000 + 50);
+}
