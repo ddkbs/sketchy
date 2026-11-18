@@ -119,6 +119,7 @@ draw <id> [WxH] [in <group>] [: title]   (free drawing on its own canvas, defaul
   circle [name] x,y r | ellipse [name] x,y rx ry | rect [name] x,y w h (x,y = top left)
   line|arrow|curve [name] x,y x,y … | shape|blob [name] x,y x,y x,y … (closed; curve and blob are smooth)
   arc [name] x,y r from to (degrees, 0 = right, counter-clockwise) | text [name] x,y words [size=14]
+  photo [name] [x,y w h] <file path, https URL or find_image id>   (first line; without a box it fills the canvas, which takes the photo's shape: width as given, height to match, e.g. 100x75 for 4:3)
   object <type> [name] x,y [size] [rotate=45] [flip]   (types: ${OBJECT_NAMES.join(", ")}) | icon [name] x,y <lucide name> [size]
   repeat i=0..7: <shape line>   (i in coordinates, {i+1} in names and labels)
   let w = 84-12*a   (names a sub-expression for the lines below; keeps long coordinates short)
