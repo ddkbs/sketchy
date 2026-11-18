@@ -70,6 +70,16 @@ export const stepShape = {
   title: z.string().describe("Short step title"),
   text: z.string().optional().describe("One or two sentences"),
   highlight: z.array(z.string()).describe("Ids to emphasize; edge ids look like 'from->to'"),
+  marks: z
+    .record(
+      z.string(),
+      z.object({
+        style: z.enum(["box", "circle", "underline", "marker", "arrow"]).optional(),
+        color: z.enum(["red", "blue", "green", "orange", "purple", "yellow"]).optional(),
+      }),
+    )
+    .optional()
+    .describe("How a highlighted id is marked; default a red pen box"),
 };
 
 export const sceneMetaShape = {
