@@ -142,10 +142,15 @@ When the user uploads a photo or screenshot and asks about it, draw on the pictu
 ```
 draw pic : Your breadboard
 photo /mnt/user-data/uploads/board.jpg
-ellipse led 62,40 6 5 color=red width=2 ~ LED in backwards
-arrow 20,70 34,52 color=blue ~ add a resistor here
-step The LED: the long leg goes to plus | pic[led]:circle
+ring led 62,40 6 5 stage=1 ~ LED in backwards
+lasso rail 8,80 92,78 93,88 9,90 color=blue stage=2..2 ~ the minus rail
+arrow 20,70 34,52 color=blue stage=3 ~ add a resistor here
+step The LED: the long leg goes to plus | pic=1 pic[led]:circle
+step The rail: everything here is ground | pic=2
+step The fix: a resistor before the LED | pic=3
 ```
+
+Circle freely with `ring` and `lasso`, around anything and at any size. Give marks stages, so each step draws its own and hides the ones before; new marks are drawn in like a pen.
 
 The skill has no network, so URLs and photo ids do not work here.
 
