@@ -69,6 +69,7 @@ line|arrow|curve [name] x,y x,y …                               curve is smoot
 shape|blob [name] x,y x,y x,y …                                 closed; blob is smooth
 arc [name] x,y r from to        degrees, 0 = right, counter-clockwise
 text [name] x,y words [size=14]
+photo [name] [x,y w h] <file path>                              a picture under the drawing (first line)
 object <type> [name] x,y [size] [rotate=45] [flip]              a ready-made thing
 icon [name] x,y <lucide name> [size]
 repeat i=0..7: <shape line>                                     i in coordinates, {i+1} in names and labels
