@@ -63,6 +63,8 @@ const KINDS = new Set([
   "object",
   "icon",
   "photo",
+  "ring",
+  "lasso",
   "angle",
   "measure",
   "brace",
@@ -70,8 +72,7 @@ const KINDS = new Set([
   "grid",
 ]);
 
-const PHOTO_USAGE =
-  "expected: photo [name] [x,y w h] <file path, https URL or find_image id>";
+const PHOTO_USAGE = "expected: photo [name] [x,y w h] <file path, https URL or find_image id>";
 
 const MARK_USAGE: Record<MarkKind, string> = {
   angle: "angle [name] <x>,<y> <corner x>,<y> <x>,<y> [radius]   (the corner in the middle)",
@@ -479,6 +480,23 @@ export function parseDrawLine(
         delete shape.label;
       }
       spec.shapes.push({ ...shape, geo });
+      return true;
+    }
+    case "ring": {
+      if (geometry.length < 2 || geometry.length > 3)
+        return fail("expected: ring [name] <x>,<y> <rx> [ry] [rotate=<degrees>]");
+      const [cx, cy] = point(geometry[0]!);
+      const rx = expr(geometry[1]!, "rx");
+      const ry = geometry[2] ? expr(geometry[2], "ry") : rx;
+      spec.shapes.push({
+        ...shape,
+        geo: { g: "ring", cx, cy, rx, ry, ...(rotate ? { rotate } : {}) },
+      });
+      return true;
+    }
+    case "lasso": {
+      if (geometry.length < 3) return fail("lasso needs at least 3 points, each written x,y");
+      spec.shapes.push({ ...shape, geo: { g: "lasso", points: geometry.map(point) } });
       return true;
     }
     case "arc": {
