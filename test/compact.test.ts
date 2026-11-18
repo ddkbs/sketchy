@@ -75,6 +75,30 @@ describe("compact scene syntax", () => {
     expect(scene.edges).toEqual([{ from: "a", to: "b", label: "call" }]);
   });
 
+  it("reads how a step marks each target", () => {
+    const scene = parseCompact(`
+      a A
+      b B
+      a -> b
+      step One: first | a:circle:blue a->b:green b
+      step Two: second | b:marker
+    `);
+    expect(scene.steps[0]).toMatchObject({
+      highlight: ["a", "a->b", "b"],
+      marks: { a: { style: "circle", color: "blue" }, "a->b": { color: "green" } },
+    });
+    expect(scene.steps[1]!.marks).toEqual({ b: { style: "marker" } });
+    expect(() => parseCompact("a A\nstep One | a:sparkle")).toThrow(/unknown mark "sparkle"/);
+  });
+
+  it("rejects marks on ids the step does not highlight", () => {
+    const builder = new SceneBuilder(new PartIndex([]));
+    builder.addNode({ id: "a", label: "A" });
+    expect(() =>
+      builder.addStep({ title: "One", highlight: [], marks: { a: { style: "circle" } } }),
+    ).toThrow(/not highlighted: a/);
+  });
+
   it("names the line of a mistake", () => {
     expect(() => parseCompact("title X\ndir sideways")).toThrow(SceneError);
     expect(() => parseCompact("title X\ndir sideways")).toThrow(/Line 2/);
