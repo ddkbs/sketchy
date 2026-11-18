@@ -133,6 +133,20 @@ Pick one per drawing:
 
 Quality rules: 3–12 nodes; `!accent` on at most one or two elements; icons sparingly; 3–7 steps of one or two sentences each.
 
+## Drawing on the user's pictures
+
+When the user uploads a photo or screenshot and asks about it, draw on the picture itself. Uploads are in `/mnt/user-data/uploads/`. Start a `draw` block with `photo <path>`; the canvas takes the picture's shape (width 100, height to match: 75 for 4:3, 56 for 16:9, 133 for a 3:4 portrait). You can see the picture, so place shapes by eye in those units:
+
+```
+draw pic : Your breadboard
+photo /mnt/user-data/uploads/board.jpg
+ellipse led 62,40 6 5 color=red width=2 ~ LED in backwards
+arrow 20,70 34,52 color=blue ~ add a resistor here
+step The LED: the long leg goes to plus | pic[led]:circle
+```
+
+The skill has no network, so URLs and photo ids do not work here.
+
 ## Circuits
 
 Find part types and pin names first (needs code execution):
