@@ -4,7 +4,7 @@ import { sliderEnv } from "../../src/figures/plot.js";
 import type { FigureState, Ink, Primitive } from "../../src/figures/types.js";
 import type { LaidOutFigure } from "../../src/scene/laid-out.js";
 import { arrowHead, el, mathLine, opts, text, type Pen } from "./draw.js";
-import { ANNOTATION, CARD, HIGHLIGHT, INK, INK_SOFT, MARKER, MUTED } from "./palette.js";
+import { ANNOTATION, CARD, HIGHLIGHT, INK, INK_SOFT, MARKER, MUTED, PAPER } from "./palette.js";
 
 /** Fills for series and markers, and the darker pens for lines in those colors. */
 const FILL: Record<Ink, string> = {
@@ -416,6 +416,11 @@ export function paintPrimitive(pen: Pen, p: Primitive, seed: string): SVGGElemen
             weight: p.weight,
           }),
         );
+      // A paper halo keeps words readable on photos; on paper it does not show.
+      g.setAttribute("stroke", PAPER);
+      g.setAttribute("stroke-width", "4");
+      g.setAttribute("stroke-linejoin", "round");
+      g.setAttribute("paint-order", "stroke");
       break;
     }
   }
