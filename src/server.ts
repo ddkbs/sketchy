@@ -136,10 +136,14 @@ export function createServer(options: ServerOptions): McpServer {
       .map(([n, what]) => `${n} ${what}${n === 1 ? "" : "s"}`)
       .join(", ");
     const issues = figureIssues(s.figures, s.steps).slice(0, 6);
+    const canvases = photoCanvases({ figures: s.figures });
     const text =
       (showsViewer() || options.terminal
         ? `Rendered${s.title ? ` "${s.title}"` : ""}: ${summary}. The user now sees the drawing${options.terminal && !showsViewer() ? " in the terminal" : ""}${s.steps.length ? " with step navigation" : ""}; explain it briefly instead of describing it again.`
         : await unseen(laidOut, summary)) +
+      (canvases.length
+        ? ` Photo canvases (shapes use these units): ${canvases.join(", ")}.`
+        : "") +
       (issues.length
         ? ` Sketchy noticed: ${issues.join("; ")}. If that spoils the picture, fix it with ${options.compact ? "edit_sketch" : "another sketch call"} (move or resize those shapes) before explaining.`
         : "");
