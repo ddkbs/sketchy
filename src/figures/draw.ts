@@ -1140,18 +1140,22 @@ function drawAll(spec: DrawSpec, env: Env, scale: number): (Drawn | undefined)[]
 
 type Leader = [number, number, number, number];
 
-/** Where a label goes: inside its shape if it fits, else the free spot beside it. */
+/**
+ * Where a label goes: inside its shape if it fits, else the free spot beside
+ * it. On a photo a shape marks something, so its label stays outside.
+ */
 function placeLabel(
   size: { w: number; h: number },
   drawn: Drawn,
   taken: Box[],
   outline: Pt[],
   canvas: { w: number; h: number },
+  onPhoto = false,
 ): { box: Box; leader?: Leader } {
   type Candidate = { box: Box; leader?: Leader; rank: number };
   const candidates: Candidate[] = [];
   const b = drawn.around;
-  if (drawn.closed && size.w + 10 < b.w && size.h + 6 < b.h)
+  if (!onPhoto && drawn.closed && size.w + 10 < b.w && size.h + 6 < b.h)
     candidates.push({
       box: { x: b.x + (b.w - size.w) / 2, y: b.y + (b.h - size.h) / 2, ...size },
       rank: 0,
@@ -1308,6 +1312,7 @@ function composeDraw(id: string, spec: DrawSpec, state: FigureState, live?: Env)
   // otherwise they would hop between spots while a slider moves.
   const rest = spec.sliders.length ? drawAll(spec, restEnv, scale) : drawn;
   const outline = rest.flatMap((d) => d?.outline ?? []);
+  const onPhoto = spec.shapes.some((s) => s.geo.g === "photo");
 
   const textPrim = (shape: DrawShape, values: Env): Primitive | undefined => {
     if (shape.geo.g !== "text") return undefined;
@@ -1349,7 +1354,7 @@ function composeDraw(id: string, spec: DrawSpec, state: FigureState, live?: Env)
     restShapes.push(...before.prims);
     if (!shape.label) return;
     const size = { w: measure(shape.label, LABEL_SIZE), h: LABEL_SIZE * 1.3 };
-    const { box, leader } = placeLabel(size, before, taken, outline, canvas);
+    const { box, leader } = placeLabel(size, before, taken, outline, canvas, onPhoto);
     taken.push(box);
     const dx = now.around.x + now.around.w / 2 - (before.around.x + before.around.w / 2);
     const dy = now.around.y + now.around.h / 2 - (before.around.y + before.around.h / 2);
