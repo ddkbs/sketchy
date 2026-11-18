@@ -99,7 +99,7 @@ If the reply says "Sketchy noticed", fix those spots with edit_sketch before you
 Follow-ups: use edit_sketch to change the last drawing; send only what changes. For a new drawing, or after an error about a missing drawing, call sketch with the whole scene and the same ids; elements that stay keep their places.
 Circuits: search_parts for types and pins, then part and wire lines (red power, black GND, a resistor with every LED).
 Photos: find_image, locate the regions, then sketch with an image line and label lines for the regions. Keep the attribution.
-A picture the user shared (or a find_image id): put it under a draw block with "photo <absolute file path or URL>" and draw on it: circle what matters, arrows, text, step marks. You see the picture, so place shapes by eye in canvas units; the reply gives each photo canvas size.`;
+A picture the user shared (or a find_image id): put it under a draw block with "photo <absolute file path or URL>" and draw on it: ring or lasso what matters (circle freely, any size and shape), arrows, text, step marks; give shapes stages so each step shows its own marks and hides the last ones. You see the picture, so place shapes by eye in canvas units; the reply gives each photo canvas size.`;
 
 export const EDIT_SYNTAX = `Change the drawing from the last sketch call without resending it. Same line syntax as sketch; prefer this tool for follow-up changes.
 A line for an id that exists replaces that element; a new id adds one. Arrows are matched by their two ends. Give the whole element line.
