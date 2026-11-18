@@ -275,6 +275,8 @@ export type DrawShape = {
   label?: string;
   /** The shape appears once a step has set the figure to this stage. */
   stage?: number;
+  /** The shape is gone again after this stage, so a step can hide it. */
+  until?: number;
   /** Rides on a named shape's outline; `at` runs from 0 to 1. */
   along?: { path: string; at: string };
   /** Shifts the whole shape by this offset, usually driven by a slider. */
