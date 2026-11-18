@@ -1,13 +1,15 @@
 import { bounds } from "../../src/figures/common.js";
 import { layoutFigure, stateAt, stateNames } from "../../src/figures/index.js";
 import type { LaidOutScene, Rect } from "../../src/scene/laid-out.js";
-import { opts, roundedPath } from "./draw.js";
-import { HIGHLIGHT } from "./palette.js";
+import type { StepMark } from "../../src/scene/types.js";
+import { arrowHead, opts, roundedPath } from "./draw.js";
+import { MARK, MARKER } from "./palette.js";
 import type { RenderedScene } from "./render.js";
 
 /**
- * Applies one step: elements that matter stay sharp and get circled in red
- * pen, everything else fades. `undefined` shows the whole scene.
+ * Applies one step: elements that matter stay sharp and get marked (a red pen
+ * box unless the step asks for a circle, underline, highlighter or arrow),
+ * everything else fades. `undefined` shows the whole scene.
  */
 export function applyStep(
   scene: LaidOutScene,
@@ -40,22 +42,9 @@ export function drawHighlights(
   elements.forEach((g, id) => g.classList.toggle("dim", !active.has(id)));
 
   const explicit = new Set(step.highlight);
-  const pad = 7;
-  const circle = (id: string, r: Rect) =>
-    overlay.appendChild(
-      pen.rc.rectangle(
-        r.x - pad,
-        r.y - pad,
-        r.width + pad * 2,
-        r.height + pad * 2,
-        opts(pen, `hl-${id}-${index}`, {
-          stroke: HIGHLIGHT,
-          strokeWidth: 2.4,
-          roughness: 1.6,
-          bowing: 2,
-        }),
-      ),
-    );
+  const marks = step.marks ?? {};
+  const circle = (id: string, r: Rect, key = id) =>
+    markRect(rendered, `hl-${id}-${index}`, r, marks[key]).forEach((m) => overlay.appendChild(m));
   for (const n of scene.nodes) if (explicit.has(n.id)) circle(n.id, n);
   for (const p of scene.parts) if (explicit.has(p.id)) circle(p.id, p);
   for (const i of scene.images) if (explicit.has(i.id)) circle(i.id, i);
@@ -74,21 +63,110 @@ export function drawHighlights(
     for (const key of step.highlight) {
       if (!keys.has(key)) continue;
       const b = bounds(prims.filter((p) => p.key === key));
-      circle(`${f.id}-${key}`, { x: f.x + b.x, y: f.y + b.y, width: b.w, height: b.h });
+      circle(`${f.id}-${key}`, { x: f.x + b.x, y: f.y + b.y, width: b.w, height: b.h }, key);
     }
   }
   for (const e of [...scene.edges, ...scene.wires]) {
     if (!active.has(e.id) || e.points.length < 2) continue;
-    overlay.appendChild(
-      pen.rc.path(
-        roundedPath(e.points),
-        opts(pen, `hl-${e.id}-${index}`, {
-          stroke: HIGHLIGHT,
-          strokeWidth: 2.6,
-          roughness: 0.9,
-        }),
-      ),
+    const mark = marks[e.id];
+    const highlighter = mark?.style === "marker";
+    const path = pen.rc.path(
+      roundedPath(e.points),
+      opts(pen, `hl-${e.id}-${index}`, {
+        stroke: highlighter ? markerColor(mark) : MARK[mark?.color ?? "red"],
+        strokeWidth: highlighter ? 12 : 2.6,
+        roughness: highlighter ? 0.4 : 0.9,
+      }),
     );
+    if (highlighter) asHighlighter(path);
+    overlay.appendChild(path);
+  }
+}
+
+const markerColor = (mark: StepMark | undefined) =>
+  !mark?.color || mark.color === "yellow" ? MARKER : MARK[mark.color];
+
+/** A highlighter stroke shows the ink beneath it, like a real marker. */
+function asHighlighter(node: SVGElement): void {
+  node.setAttribute("opacity", "0.55");
+  node.style.mixBlendMode = "multiply";
+}
+
+/** The pen strokes that mark one element's box in the given style. */
+function markRect(
+  rendered: RenderedScene,
+  seed: string,
+  r: Rect,
+  mark: StepMark | undefined,
+): SVGElement[] {
+  const { pen } = rendered;
+  const color = MARK[mark?.color ?? "red"];
+  const ink = { stroke: color, strokeWidth: 2.4, roughness: 1.6, bowing: 2 };
+  const cx = r.x + r.width / 2;
+  const cy = r.y + r.height / 2;
+  switch (mark?.style) {
+    case "circle": {
+      // An ellipse through the box corners leaves the label inside readable.
+      const w = r.width * Math.SQRT2 + 10;
+      const h = r.height * Math.SQRT2 + 10;
+      return [pen.rc.ellipse(cx, cy, w, h, opts(pen, seed, ink))];
+    }
+    case "underline": {
+      // One short, thin stroke under the element, a little shorter than it.
+      const y = r.y + r.height + 6;
+      const inset = Math.min(r.width * 0.08, 10);
+      return [
+        pen.rc.line(
+          r.x + inset,
+          y,
+          r.x + r.width - inset,
+          y + 1.5,
+          opts(pen, seed, { ...ink, strokeWidth: 2, roughness: 1.2, bowing: 1.4 }),
+        ),
+      ];
+    }
+    case "marker": {
+      const pad = 3;
+      const rect = pen.rc.rectangle(
+        r.x - pad,
+        r.y - pad,
+        r.width + pad * 2,
+        r.height + pad * 2,
+        opts(pen, seed, {
+          stroke: "none",
+          fill: markerColor(mark),
+          fillStyle: "solid",
+          roughness: 1.4,
+        }),
+      );
+      asHighlighter(rect);
+      return [rect];
+    }
+    case "arrow": {
+      // A short arrow from the upper left that stops just before the element.
+      const tip = { x: r.x - 4, y: r.y - 4 };
+      const tail = { x: tip.x - 34, y: tip.y - 26 };
+      const line = { ...ink, strokeWidth: 2.2, roughness: 1.1, bowing: 1.5 };
+      return [
+        pen.rc.line(tail.x, tail.y, tip.x, tip.y, opts(pen, seed, line)),
+        pen.rc.linearPath(
+          arrowHead(tail, tip, 12).map((p) => [p.x, p.y] as [number, number]),
+          opts(pen, `${seed}-head`, line),
+        ),
+      ];
+    }
+    default: {
+      const pad = 7;
+      return [
+        pen.rc.rectangle(
+          r.x - pad,
+          r.y - pad,
+          r.width + pad * 2,
+          r.height + pad * 2,
+          opts(pen, seed, ink),
+        ),
+      ];
+    }
   }
 }
 
