@@ -41,6 +41,7 @@ import {
 } from "./tools/schemas.js";
 import type { ExportSink } from "./exports.js";
 import type { PhotoTools } from "./photos/tools.js";
+import { photoCanvases, resolvePhotos } from "./scene/photos.js";
 import { ViewStore } from "./views.js";
 
 export const VERSION = "0.2.0";
@@ -180,6 +181,7 @@ export function createServer(options: ServerOptions): McpServer {
   const draw = async (input: SketchInput): Promise<CallToolResult> => {
     try {
       const photos = options.photos;
+      await resolvePhotos(input, photos?.photo);
       await fillScene(builder, input, photos ? (id) => photos.sceneImage(id) : undefined);
     } catch (error) {
       return failFrom(error);
