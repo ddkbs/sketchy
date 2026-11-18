@@ -722,6 +722,54 @@ function solve(shape: DrawShape, env: Env): Solved | undefined {
   }
 }
 
+const CREDIT_SIZE = 10;
+
+/**
+ * Wraps text into at most `max` lines of `width`; the last line ends in "…"
+ * when text is left over, and a word wider than a line is cut.
+ */
+export function fitLines(text: string, size: number, width: number, max: number): string[] {
+  const fits = (line: string) => measure(line, size) <= width;
+  const cut = (word: string) => {
+    let end = word.length;
+    while (end > 1 && !fits(`${word.slice(0, end)}…`)) end--;
+    return word.slice(0, end);
+  };
+  const lines: string[] = [];
+  let line = "";
+  const words = text.split(/\s+/).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i]!;
+    const next = line ? `${line} ${word}` : word;
+    if (fits(next)) {
+      line = next;
+      continue;
+    }
+    if (line) {
+      lines.push(line);
+      line = "";
+      i--;
+    } else {
+      // One word alone is too wide: cut it and carry the rest.
+      const head = cut(word);
+      lines.push(head);
+      words[i] = word.slice(head.length);
+      i--;
+    }
+    if (lines.length === max) {
+      const rest = words.slice(i + 1).join(" ");
+      if (rest) {
+        let last = lines[max - 1]!;
+        while (last.length > 1 && !fits(`${last}…`)) last = last.slice(0, -1);
+        lines[max - 1] = `${last.trimEnd()}…`;
+      }
+      return lines;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 /** A photo under the drawing, with its credit line below when it has one. */
 function drawPhoto(
   g: Extract<DrawShape["geo"], { g: "photo" }>,
@@ -738,16 +786,19 @@ function drawPhoto(
   ];
   const prims: Primitive[] = [{ t: "photo", x, y, w, h, url: g.data.url }];
   if (g.data.credit) {
-    prims.push({
-      t: "text",
-      x,
-      y: y + h + 5,
-      text: g.data.credit,
-      size: 10,
-      color: "muted",
-      anchor: "start",
-      baseline: "top",
-    });
+    // Credits can be very long (titles, author lists); they stay within the photo's width.
+    fitLines(g.data.credit, CREDIT_SIZE, Math.max(w, 80), 2).forEach((line, i) =>
+      prims.push({
+        t: "text",
+        x,
+        y: y + h + 5 + i * CREDIT_SIZE * 1.3,
+        text: line,
+        size: CREDIT_SIZE,
+        color: "muted",
+        anchor: "start",
+        baseline: "top",
+      }),
+    );
   }
   return { prims, outline: [], closed: false, around: { x, y, w, h }, alternatives: [] };
 }
