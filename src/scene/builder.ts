@@ -12,6 +12,7 @@ import {
   type PinRef,
   type Scene,
   type SceneImage,
+  type StepMark,
   type Tone,
   type WireColor,
 } from "./types.js";
@@ -58,6 +59,7 @@ export type StepInput = {
   title: string;
   text?: string;
   highlight: string[];
+  marks?: Record<string, StepMark>;
   set?: FigureState;
 };
 
@@ -286,6 +288,10 @@ export class SceneBuilder {
       throw new SceneError(
         `Cannot highlight unknown ids: ${missing.join(", ")}. Edge ids look like "from->to", figure parts like "a[2]".`,
       );
+    }
+    const stray = Object.keys(input.marks ?? {}).filter((id) => !input.highlight.includes(id));
+    if (stray.length) {
+      throw new SceneError(`Marks need highlighted ids; not highlighted: ${stray.join(", ")}.`);
     }
     for (const [name, value] of Object.entries(input.set ?? {})) this.checkAssignment(name, value);
     this.scene.steps.push(stripUndefined({ ...input }));
