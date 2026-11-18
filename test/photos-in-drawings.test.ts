@@ -5,6 +5,7 @@ import { layoutFigure } from "../src/figures/index.js";
 import type { DrawSpec } from "../src/figures/types.js";
 import { parseCompact } from "../src/scene/compact.js";
 import { imageInfo } from "../src/scene/image-size.js";
+import { creditOf } from "../src/photos/user-photos.js";
 import { photoCanvases, resolvePhotos } from "../src/scene/photos.js";
 
 const PHOTO = { url: "data:image/jpeg;base64,AAAA", width: 800, height: 600 };
@@ -22,8 +23,8 @@ describe("photos in drawings", () => {
   });
 
   it("reads a name and a box", () => {
-    const spec = parseCompact("draw pic 200x100\nphoto left 0,0 100 100 img-0123456789")
-      .figures[0]!.spec as DrawSpec;
+    const spec = parseCompact("draw pic 200x100\nphoto left 0,0 100 100 img-0123456789").figures[0]!
+      .spec as DrawSpec;
     expect(spec.shapes[0]).toMatchObject({
       name: "left",
       geo: { g: "photo", source: "img-0123456789", box: { x: "0", y: "0", w: "100", h: "100" } },
@@ -76,6 +77,20 @@ describe("photos in drawings", () => {
     await expect(resolvePhotos(parseCompact("draw pic\nphoto /x.png"))).rejects.toThrow(
       /not available/,
     );
+  });
+});
+
+describe("photo credits", () => {
+  it("turns file titles and long author lists into a short line", () => {
+    expect(
+      creditOf(
+        "File:Mona_Lisa,_by_Leonardo_da_Vinci.jpg",
+        "<a href='x'>Leonardo</a>",
+        "Public domain",
+      ),
+    ).toBe("Mona Lisa, by Leonardo da Vinci · Leonardo · Public domain");
+    const long = creditOf("x", "A".repeat(200), "CC BY 4.0");
+    expect(long.length).toBeLessThan(60);
   });
 });
 
