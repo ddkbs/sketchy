@@ -20,7 +20,7 @@ export async function loadPhoto(source: string, service?: PhotoService): Promise
     const file = await service.localFile(source);
     return {
       ...(await embed(readFileSync(file.path))),
-      credit: `${c.title} · ${c.author} · ${c.license} · ${c.provider}`,
+      credit: creditOf(c.title, c.author, c.license),
     };
   }
   if (/^https?:\/\//i.test(source)) {
@@ -35,6 +35,19 @@ export async function loadPhoto(source: string, service?: PhotoService): Promise
   if (!existsSync(path)) throw new SceneError("no such file");
   if (statSync(path).size > MAX_BYTES) throw new SceneError("the image is larger than 30 MB");
   return embed(readFileSync(path));
+}
+
+/** "File:Mona_Lisa,_by_Leonardo.jpg" by a long author list → a short credit line. */
+export function creditOf(title: string, author: string, license: string): string {
+  const clip = (text: string, max: number) =>
+    text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+  const name = title
+    .replace(/^File:/i, "")
+    .replace(/\.(jpe?g|png|gif|webp|tiff?|svg)$/i, "")
+    .replace(/_/g, " ")
+    .trim();
+  const by = author.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  return [clip(name, 60), by && clip(by, 40), license].filter(Boolean).join(" · ");
 }
 
 async function embed(input: Buffer): Promise<PhotoData> {
