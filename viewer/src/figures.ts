@@ -157,6 +157,7 @@ export class FigureView {
 function anchorOf(p: Primitive): Anchor {
   switch (p.t) {
     case "rect":
+    case "photo":
     case "text":
     case "icon":
       return { x: p.x, y: p.y };

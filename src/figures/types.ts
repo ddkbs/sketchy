@@ -117,6 +117,7 @@ export type Primitive = Common &
         vh: number;
         color?: Ink;
       }
+    | { t: "photo"; x: number; y: number; w: number; h: number; url: string }
     | {
         t: "text";
         x: number;

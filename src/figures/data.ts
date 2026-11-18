@@ -410,6 +410,7 @@ function normalize(prims: Primitive[], _width: number): Primitive[] {
   return prims.map((p) => {
     switch (p.t) {
       case "rect":
+      case "photo":
         return { ...p, x: p.x - minX };
       case "line":
         return { ...p, x1: p.x1 - minX, x2: p.x2 - minX };

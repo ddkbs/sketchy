@@ -81,6 +81,7 @@ export function shift(prims: Primitive[], dx: number, dy: number): Primitive[] {
   return prims.map((p) => {
     switch (p.t) {
       case "rect":
+      case "photo":
         return { ...p, x: p.x + dx, y: p.y + dy };
       case "line":
         return { ...p, x1: p.x1 + dx, y1: p.y1 + dy, x2: p.x2 + dx, y2: p.y2 + dy };
@@ -113,6 +114,7 @@ export function bounds(prims: Primitive[]): { x: number; y: number; w: number; h
   for (const p of prims) {
     switch (p.t) {
       case "rect":
+      case "photo":
         add(p.x, p.y);
         add(p.x + p.w, p.y + p.h);
         break;
