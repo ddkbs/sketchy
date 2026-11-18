@@ -14,6 +14,13 @@ import type {
   SeqSpec,
   TemplateKind,
 } from "../figures/types.js";
+import {
+  MARK_COLORS,
+  MARK_STYLES,
+  type MarkColor,
+  type MarkStyle,
+  type StepMark,
+} from "./types.js";
 
 /**
  * A compact line syntax for whole scenes, about half the tokens of the JSON
@@ -54,7 +61,13 @@ export type CompactScene = {
     tone?: "accent" | "muted";
   }[];
   labels: { target: string; anchor?: string; text: string }[];
-  steps: { title: string; text?: string; highlight: string[]; set?: Record<string, string> }[];
+  steps: {
+    title: string;
+    text?: string;
+    highlight: string[];
+    marks?: Record<string, StepMark>;
+    set?: Record<string, string>;
+  }[];
   figures: SceneFigure[];
   parts: { id: string; type: string; label?: string; props?: Record<string, string> }[];
   wires: { from: string; to: string; color?: WireColor; label?: string }[];
@@ -164,12 +177,13 @@ export function parseCompact(source: string): CompactScene {
       case "step": {
         const m = tail.match(/^([^:|]+?)(?::\s*([^|]*))?\|\s*(.+)$/);
         if (!m) fail("expected: step <title>: <text> | <ids>");
-        const { highlight, set } = stepTargets(m![3]!);
+        const { highlight, marks, set } = stepTargets(m![3]!, fail);
         scene.steps.push(
           strip({
             title: m![1]!.trim(),
             text: m![2]?.trim() || undefined,
             highlight,
+            marks: Object.keys(marks).length ? marks : undefined,
             set: Object.keys(set).length ? set : undefined,
           }),
         );
@@ -607,11 +621,16 @@ function coords(text: string): { x: string; y: string; rest: string } | undefine
 }
 
 /**
- * Step targets: ids to highlight, figure parts ("a[2]", "a[1..3]") and
+ * Step targets: ids to highlight, figure parts ("a[2]", "a[1..3]"),
+ * marks after a colon ("dns:circle:blue", "a->b:green") and
  * assignments ("a=2", "arr=1,5,3", "t=8(3,10)").
  */
-function stepTargets(text: string): { highlight: string[]; set: Record<string, string> } {
+function stepTargets(
+  text: string,
+  fail: (why: string) => never,
+): { highlight: string[]; marks: Record<string, StepMark>; set: Record<string, string> } {
   const highlight: string[] = [];
+  const marks: Record<string, StepMark> = {};
   const set: Record<string, string> = {};
   let i = 0;
   const readValue = () => {
@@ -648,13 +667,35 @@ function stepTargets(text: string): { highlight: string[]; set: Record<string, s
       token += c;
       i++;
     }
-    const range = /^([A-Za-z][\w-]*)\[(-?\d+)\.\.(-?\d+)\]$/.exec(token);
+    const [id = "", ...words] = token.split(":");
+    const mark = parseMark(words, fail);
+    const ids: string[] = [];
+    const range = /^([A-Za-z][\w-]*)\[(-?\d+)\.\.(-?\d+)\]$/.exec(id);
     if (range) {
       const [a, b] = [Number(range[2]), Number(range[3])];
-      for (let k = Math.min(a, b); k <= Math.max(a, b); k++) highlight.push(`${range[1]}[${k}]`);
-    } else if (token) highlight.push(token);
+      for (let k = Math.min(a, b); k <= Math.max(a, b); k++) ids.push(`${range[1]}[${k}]`);
+    } else if (id) ids.push(id);
+    for (const one of ids) {
+      highlight.push(one);
+      if (mark) marks[one] = mark;
+    }
   }
-  return { highlight, set };
+  return { highlight, marks, set };
+}
+
+/** "circle", "blue", "underline:green" → a mark; unknown words are an error. */
+function parseMark(words: string[], fail: (why: string) => never): StepMark | undefined {
+  if (!words.length) return undefined;
+  const mark: StepMark = {};
+  for (const word of words) {
+    if ((MARK_STYLES as readonly string[]).includes(word)) mark.style = word as MarkStyle;
+    else if ((MARK_COLORS as readonly string[]).includes(word)) mark.color = word as MarkColor;
+    else
+      fail(
+        `unknown mark "${word}"; styles: ${MARK_STYLES.join(", ")}; colors: ${MARK_COLORS.join(", ")}`,
+      );
+  }
+  return mark;
 }
 
 function parseNode(line: string, fail: (why: string) => never): CompactScene["nodes"][number] {
