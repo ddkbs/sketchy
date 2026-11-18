@@ -1,4 +1,4 @@
-import type { Tone, WireColor } from "../../src/scene/types.js";
+import type { MarkColor, Tone, WireColor } from "../../src/scene/types.js";
 
 /**
  * The fixed Sketchy palette. Ink is black; the only accents are a marker
@@ -14,6 +14,16 @@ export const GROUP_FILL = "#f5f2ea";
 export const MARKER = "#ffe58a";
 export const ANNOTATION = "#1a5fb4";
 export const HIGHLIGHT = "#e8452c";
+
+/** Pen colors a step may mark with; red is the default pen, yellow the highlighter. */
+export const MARK: Record<MarkColor, string> = {
+  red: HIGHLIGHT,
+  blue: ANNOTATION,
+  green: "#2f9e44",
+  orange: "#f76707",
+  purple: "#9c36b5",
+  yellow: "#f5c400",
+};
 
 export const WIRE: Record<WireColor, string> = {
   red: "#e03131",
