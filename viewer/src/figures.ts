@@ -329,6 +329,29 @@ export function paintPrimitive(pen: Pen, p: Primitive, seed: string): SVGGElemen
       );
       break;
     }
+    case "photo": {
+      // The photo itself, then a light pen frame so it sits in the sketch.
+      g.appendChild(
+        el("image", {
+          href: p.url,
+          x: p.x,
+          y: p.y,
+          width: p.w,
+          height: p.h,
+          preserveAspectRatio: "xMidYMid slice",
+        }),
+      );
+      g.appendChild(
+        pen.rc.rectangle(
+          p.x,
+          p.y,
+          p.w,
+          p.h,
+          opts(pen, seed, { stroke: PEN.ink, strokeWidth: 1.4, roughness: 0.8 }),
+        ),
+      );
+      break;
+    }
     case "icon": {
       const icon = el("g", {
         transform: `translate(${p.x} ${p.y}) scale(${p.size / p.vw} ${p.size / p.vh})`,
