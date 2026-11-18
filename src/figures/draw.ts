@@ -722,6 +722,36 @@ function solve(shape: DrawShape, env: Env): Solved | undefined {
   }
 }
 
+/** A photo under the drawing, with its credit line below when it has one. */
+function drawPhoto(
+  g: Extract<DrawShape["geo"], { g: "photo" }>,
+  env: Env,
+  scale: number,
+): Drawn | undefined {
+  // Both are set by resolvePhotos before layout; a full-canvas photo gets its box there.
+  if (!g.data || !g.box) return undefined;
+  const [x, y, w, h] = [g.box.x, g.box.y, g.box.w, g.box.h].map((v) => num(v, env) * scale) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const prims: Primitive[] = [{ t: "photo", x, y, w, h, url: g.data.url }];
+  if (g.data.credit) {
+    prims.push({
+      t: "text",
+      x,
+      y: y + h + 5,
+      text: g.data.credit,
+      size: 10,
+      color: "muted",
+      anchor: "start",
+      baseline: "top",
+    });
+  }
+  return { prims, outline: [], closed: false, around: { x, y, w, h }, alternatives: [] };
+}
+
 /** Moves a part of an object onto the canvas; turned parts become polylines. */
 function placePart(
   geo: Solved,
@@ -998,6 +1028,7 @@ function drawShape(shape: DrawShape, env: Env, scale: number): Drawn | undefined
   const g = shape.geo;
   if (g.g === "text") return undefined;
   if (g.g === "mark") return drawMark(g, shape, env, scale);
+  if (g.g === "photo") return drawPhoto(g, env, scale);
   if (g.g === "icon") {
     if (!g.data) return undefined;
     const size = num(g.size, env) * scale;
