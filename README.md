@@ -10,7 +10,7 @@ The AI decides **what** to draw and label. Sketchy decides **where**: a part lib
 
 ### Systems, step by step
 
-Ask _"What happens when I open a web page?"_ and the AI draws the whole path, then walks you through it. Each step circles what matters in red pen and fades the rest. Use the buttons or the arrow keys.
+Ask _"What happens when I open a web page?"_ and the AI draws the whole path, then walks you through it. Each step marks what matters and fades the rest: a red pen box by default, or a circle, a short underline, a highlighter stroke or a pointing arrow, in a few pen colors. Use the buttons or the arrow keys.
 
 ![The life of a web request, from the browser through CDN, load balancer and services to cache, database and queue](docs/images/request.png)
 
