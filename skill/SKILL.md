@@ -86,7 +86,7 @@ grid [name] x,y w h [step]                                      x,y is the top l
 
 Object types: person, tree, cloud, house, car, bike, gear, sun, bulb, battery, laptop, phone, server, book, heart, drop, flame, mountain, flask, rocket, lock, key.
 
-- Options: `fill=<color>`, `hatch=<color>`, `color=<color>`, `width=2`, `--dashed`, `arrow`, `both`, `!accent`, `!muted`, `stage=2`, `along=<shape name>@<0..1>`, `move=<dx>,<dy>`, `~ label`.
+- Options: `fill=<color>`, `hatch=<color>`, `color=<color>`, `width=2`, `--dashed`, `arrow`, `both`, `!accent`, `!muted`, `stage=2` (from stage 2 on; `stage=2..3` only in 2 and 3, `stage=..1` gone after 1), `along=<shape name>@<0..1>`, `move=<dx>,<dy>`, `~ label`.
 - Colors: black, gray, white, accent, yellow, blue, red, green, purple, orange.
 - Prefer `~ label` over `text`: Sketchy places labels clear of the drawing. Coordinates may be math, such as `50+30*cos(1),50`.
 - In steps, `| pic[name]` circles a named shape and `pic=2` shows only shapes up to stage 2, so a picture can build up. Start with `pic=1`. `a=0.5` glides a slider there, which is how things move. Draw a moving shape at its start and shift it with `move=40*a,0`; a shape with `along=wire@a` rides on the shape named `wire`. Every step should end in a clear picture: move things all the way, one idea per step, never stop a motion halfway.
