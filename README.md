@@ -91,7 +91,7 @@ The AI finds a freely licensed photo (Wikimedia Commons, Openverse), and a visio
 ### Interactive, exportable
 
 - **Hover** any box, pin or wire for details.
-- **Step** through walkthroughs with the buttons or arrow keys; drag the **sliders** of a picture to move it yourself.
+- **Step** through walkthroughs with the buttons or arrow keys; new parts are drawn on like a pen and old ones fade; drag the **sliders** of a picture to move it yourself.
 - **Draw** on the sketch with a red pen, a highlighter and notes, then **Send to AI** with a question: the AI gets the marked-up drawing and which parts you marked.
 - **Click** a code node to open the file, or a photo credit to open its source.
 - **Export** as **SVG** or **PNG**, fonts included, or as an **Excalidraw** file to keep editing on [excalidraw.com](https://excalidraw.com): your system's save dialog asks where to put the file.
