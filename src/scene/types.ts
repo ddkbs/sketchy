@@ -99,11 +99,23 @@ export type SceneImage = {
   regions: Record<string, Region>;
 };
 
+/** How a step marks one element: pen box, circle, underline, highlighter or pointing arrow. */
+export type MarkStyle = "box" | "circle" | "underline" | "marker" | "arrow";
+
+export type MarkColor = "red" | "blue" | "green" | "orange" | "purple" | "yellow";
+
+export const MARK_STYLES: readonly MarkStyle[] = ["box", "circle", "underline", "marker", "arrow"];
+export const MARK_COLORS: readonly MarkColor[] = ["red", "blue", "green", "orange", "purple", "yellow"];
+
+export type StepMark = { style?: MarkStyle; color?: MarkColor };
+
 export type SceneStep = {
   title: string;
   text?: string;
   /** Ids of any scene elements to emphasize in this step; figure parts as "a[2]". */
   highlight: string[];
+  /** How a highlighted id is marked; unlisted ids get a red pen box. */
+  marks?: Record<string, StepMark>;
   /** Slider values, data structure contents and pointer positions this step sets. */
   set?: FigureState;
 };
