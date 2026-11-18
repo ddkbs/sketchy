@@ -211,6 +211,10 @@ export type DrawGeometry =
   | { g: "path"; points: [string, string][]; closed: boolean; smooth: boolean }
   /** Degrees, 0 pointing right, counter-clockwise. */
   | { g: "arc"; cx: string; cy: string; r: string; from: string; to: string }
+  /** A pen loop around a spot, drawn a little past where it started. */
+  | { g: "ring"; cx: string; cy: string; rx: string; ry: string; rotate?: string }
+  /** A loose hand-drawn loop through points, around an irregular area. */
+  | { g: "lasso"; points: [string, string][] }
   | { g: "text"; x: string; y: string; text: string }
   /** A ready-made thing from the library; x,y is its centre. */
   | {
