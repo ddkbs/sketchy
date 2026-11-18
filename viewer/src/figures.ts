@@ -3,7 +3,7 @@ import { layoutFigure } from "../../src/figures/index.js";
 import { sliderEnv } from "../../src/figures/plot.js";
 import type { FigureState, Ink, Primitive } from "../../src/figures/types.js";
 import type { LaidOutFigure } from "../../src/scene/laid-out.js";
-import { arrowHead, el, mathLine, opts, text, type Pen } from "./draw.js";
+import { arrowHead, el, fadeOut, mathLine, opts, penIn, text, type Pen } from "./draw.js";
 import { ANNOTATION, CARD, HIGHLIGHT, INK, INK_SOFT, MARKER, MUTED, PAPER } from "./palette.js";
 
 /** Fills for series and markers, and the darker pens for lines in those colors. */
@@ -107,6 +107,10 @@ export class FigureView {
 
   private paint(prims: Primitive[], animate: boolean): void {
     const old = this.anchors;
+    // What was on screen, so shapes a step hides can fade instead of vanishing.
+    const shown = new Map(
+      [...this.g.querySelectorAll<SVGGElement>("[data-move]")].map((g) => [g.dataset.move!, g]),
+    );
     this.g.replaceChildren();
     const root = el("g", { transform: `translate(${this.fig.x} ${this.fig.y})` });
     this.g.appendChild(root);
@@ -130,16 +134,18 @@ export class FigureView {
     });
     this.anchors = anchors;
     if (!animate) return;
-    // Things that moved start where they were and slide into place.
+    for (const [move, g] of shown) {
+      if (groups.has(move)) continue;
+      root.appendChild(g);
+      fadeOut(g);
+    }
+    // New shapes are drawn in one after another; things that moved slide into place.
+    let fresh = 0;
     for (const [move, g] of groups) {
       const was = old.get(move);
       const now = anchors.get(move);
       if (!was || !now) {
-        if (!was) {
-          g.style.opacity = "0";
-          g.style.transition = "opacity 0.45s ease";
-          requestAnimationFrame(() => (g.style.opacity = "1"));
-        }
+        if (!was) penIn(g, Math.min(fresh++, 6) * 0.18);
         continue;
       }
       const dx = was.x - now.x;
