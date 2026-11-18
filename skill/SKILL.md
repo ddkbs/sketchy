@@ -55,7 +55,7 @@ group <id> <label> [in <parent group>]
 <id> <label> [@icon] [(shape)] [in <group>] [!accent|!muted] [~ hover text]
 <a> -> <b> [label] [!accent|!muted]      (--> dashed, <-> arrowheads on both ends)
 label <id>[.<pin>] <text>
-step <title>: <text> | <ids to highlight; edges as a->b>
+step <title>: <text> | <ids to highlight; edges as a->b> (id:circle|underline|marker|arrow[:red|blue|green|orange|purple|yellow] marks it another way; default red box)
 part <id> <type> [key=value] [caption]
 wire <part.pin> -> <part.pin> [red|black|blue|green|yellow|orange|purple|gray|white]
 draw <id> [WxH] [in <group>] [: title]    (free drawing, its shape lines follow)
