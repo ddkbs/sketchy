@@ -233,6 +233,17 @@ export type DrawGeometry =
       step?: string;
       names?: [string, string];
     }
+  /**
+   * A photo under the drawing: a file path, URL or find_image id. Without a box
+   * it fills the canvas, which then takes the photo's shape.
+   */
+  | {
+      g: "photo";
+      source: string;
+      box?: { x: string; y: string; w: string; h: string };
+      /** Filled in by the server before layout, so the viewer gets plain data. */
+      data?: PhotoData;
+    }
   /** Resolved by the layout, because the viewer has no icon sets. */
   | {
       g: "icon";
@@ -242,6 +253,15 @@ export type DrawGeometry =
       icon: string;
       data?: { body: string; width: number; height: number };
     };
+
+export type PhotoData = {
+  /** A data URL, so the drawing never needs the network or the file again. */
+  url: string;
+  width: number;
+  height: number;
+  /** Credit line for photos that are not the user's own. */
+  credit?: string;
+};
 
 export type DrawShape = {
   /** Lets steps highlight the shape as "figure[name]". */
