@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { bounds, measure } from "../src/figures/common.js";
+import { fitLines } from "../src/figures/draw.js";
 import { layoutFigure } from "../src/figures/index.js";
 import type { DrawSpec } from "../src/figures/types.js";
 import { parseCompact } from "../src/scene/compact.js";
@@ -43,6 +45,25 @@ describe("photos in drawings", () => {
     const prims = layoutFigure(fig).prims;
     expect(prims[0]).toMatchObject({ t: "photo", url: PHOTO.url });
     expect(prims.some((p) => p.t === "ellipse")).toBe(true);
+  });
+
+  it("keeps a long credit within the photo's width", async () => {
+    const input = parseCompact("draw pic\nphoto img-0123456789");
+    const credit = `${"File:Very_long_title_".repeat(30)} · ${"Some Author, ".repeat(40)} · CC BY-SA 4.0`;
+    await resolvePhotos(input, async () => ({ ...PHOTO, credit }));
+    const layout = layoutFigure(input.figures[0]!);
+    const photo = layout.prims.find((p) => p.t === "photo")!;
+    const lines = layout.prims.filter((p) => p.t === "text");
+    expect(lines.length).toBeLessThanOrEqual(2);
+    expect(lines.at(-1)!.t === "text" && lines.at(-1)!.text.endsWith("…")).toBe(true);
+    expect(layout.width).toBeLessThanOrEqual(bounds([photo]).w + 2);
+  });
+
+  it("wraps and cuts text to fit", () => {
+    expect(fitLines("short", 10, 200, 2)).toEqual(["short"]);
+    const long = fitLines("x".repeat(500), 10, 100, 2);
+    expect(long).toHaveLength(2);
+    for (const line of long) expect(measure(line, 10)).toBeLessThanOrEqual(100);
   });
 
   it("names the photo in errors and refuses without a loader", async () => {
