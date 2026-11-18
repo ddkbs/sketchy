@@ -1353,9 +1353,7 @@ export function layoutDraw(
     box = { x, y, w: right - x, h: bottom - y };
   }
   const titleWidth = title ? measure(title, FIG_FONT.title) : 0;
-  const visible = placed
-    .filter((p) => shownAt(spec.shapes[p.index]!, stage))
-    .map((p) => p.prim);
+  const visible = placed.filter((p) => shownAt(spec.shapes[p.index]!, stage)).map((p) => p.prim);
   return {
     width: Math.ceil(Math.max(box.w, titleWidth)),
     height: Math.ceil(box.h + titleHeight),
