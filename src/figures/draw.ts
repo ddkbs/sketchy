@@ -740,6 +740,45 @@ function solve(shape: DrawShape, env: Env): Solved | undefined {
   }
 }
 
+/**
+ * A loop the way a pen circles something: red ink by default, smooth, and
+ * running on a little past its start, so it reads as marked by hand.
+ */
+function drawPenLoop(
+  g: Extract<DrawShape["geo"], { g: "ring" | "lasso" }>,
+  shape: DrawShape,
+  env: Env,
+  scale: number,
+): Drawn {
+  let points: Pt[];
+  if (g.g === "ring") {
+    const [cx, cy, rx, ry] = [num(g.cx, env), num(g.cy, env), num(g.rx, env), num(g.ry, env)];
+    const turn = ((g.rotate ? num(g.rotate, env) : -8) * Math.PI) / 180;
+    const steps = 28;
+    const sweep = Math.PI * 2 * 1.12;
+    points = Array.from({ length: steps + 1 }, (_, i) => {
+      const t = i / steps;
+      // Starts upper left and widens a little, so the end overshoots the start.
+      const a = -2.3 + sweep * t;
+      const grow = 1 - 0.04 + 0.1 * t;
+      const [x, y] = [Math.cos(a) * rx * grow, Math.sin(a) * ry * grow];
+      return [
+        cx + x * Math.cos(turn) - y * Math.sin(turn),
+        cy + x * Math.sin(turn) + y * Math.cos(turn),
+      ];
+    });
+  } else {
+    const around = g.points.map(([x, y]) => [num(x, env), num(y, env)] as Pt);
+    const [a, b] = [around[0]!, around[1]!];
+    // Back past the first point, part of the way to the second.
+    points = [...around, a, [a[0] + (b[0] - a[0]) * 0.45, a[1] + (b[1] - a[1]) * 0.45]];
+  }
+  const style: Style = { ...shape, stroke: shape.stroke ?? "red", width: shape.width ?? 2.2 };
+  const drawn = drawSolved({ g: "path", points, closed: false, smooth: true }, style, scale);
+  // Labels sit beside the loop as a whole, like around a closed shape.
+  return { ...drawn, around: bounds(drawn.prims), alternatives: [] };
+}
+
 const CREDIT_SIZE = 10;
 
 /**
@@ -1098,6 +1137,7 @@ function drawShape(shape: DrawShape, env: Env, scale: number): Drawn | undefined
   if (g.g === "text") return undefined;
   if (g.g === "mark") return drawMark(g, shape, env, scale);
   if (g.g === "photo") return drawPhoto(g, env, scale);
+  if (g.g === "ring" || g.g === "lasso") return drawPenLoop(g, shape, env, scale);
   if (g.g === "icon") {
     if (!g.data) return undefined;
     const size = num(g.size, env) * scale;
