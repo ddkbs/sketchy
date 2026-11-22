@@ -24,6 +24,9 @@ if (scene) {
       a.download = name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      // Browsers drop downloads that start at the same moment.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return true;
     },
   });
 } else {

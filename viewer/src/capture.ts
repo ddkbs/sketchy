@@ -45,7 +45,7 @@ if (shot.mode === "plain") {
   const view = shot.mode === "chat" ? chat(shot) : root;
   mountScene(view, shot.scene, {
     openLink: () => undefined,
-    download: async () => undefined,
+    download: async () => true,
     ask: async () => true,
     toggleFullscreen: () => undefined,
   });

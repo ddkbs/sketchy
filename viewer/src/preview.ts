@@ -35,7 +35,10 @@ const show = () => {
   if (data.kind === "model-picker") return mountModelPicker(root, data, fakeApp);
   mountScene(root, data, {
     openLink: (url) => console.log("open", url),
-    download: async (file) => console.log("download", file.name),
+    download: async (file) => {
+      console.log("download", file.name);
+      return true;
+    },
     ask: async (message) => {
       console.log("ask", message.text, message.image ? `+ image (${message.image.length})` : "");
       return true;

@@ -29,7 +29,7 @@ const host: Host = {
         .downloadFile({ contents: [{ type: "resource", resource }] })
         .then(() => true)
         .catch(() => false);
-      if (done) return;
+      if (done) return true;
     }
     // Hosts like Claude offer no downloads, and their sandbox blocks <a download>;
     // a local server writes the file to disk instead.
@@ -41,12 +41,13 @@ const host: Host = {
       )
       .catch(() => undefined);
     const result = saved?.structuredContent as { path?: string; cancelled?: boolean } | undefined;
-    if (result?.cancelled) return;
+    if (result?.cancelled) return false;
     const path = result?.path;
     notice(
       frame,
       saved && !saved.isError && path ? `Saved to ${path}` : "Export is not available here.",
     );
+    return Boolean(saved && !saved.isError && path);
   },
   async ask({ text, image }) {
     const caps = app.getHostCapabilities();

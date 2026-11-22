@@ -18,13 +18,16 @@ export interface Host {
    * goes to openLink.
    */
   openFile?(file: { path: string; line?: number; link?: string }): void;
-  /** Omitted where files cannot be saved; the export buttons are hidden then. */
+  /**
+   * Omitted where files cannot be saved; the export buttons are hidden then.
+   * Resolves to false when the user cancelled.
+   */
   download?(file: {
     name: string;
     mimeType: string;
     text?: string;
     base64?: string;
-  }): Promise<void>;
+  }): Promise<boolean>;
   toggleFullscreen?(): void;
   /**
    * Sends the user's question about their marks to the AI, with the marked-up
