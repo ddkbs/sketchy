@@ -2,8 +2,10 @@ import type { LaidOutScene } from "../../src/scene/laid-out.js";
 import { createAnnotator, describeMarks, type Annotator, type Tool } from "./annotate.js";
 import { FONT_CSS } from "./fonts.js";
 import { toExcalidraw } from "./excalidraw.js";
+import { downloadPanel, type DownloadChoice, type DownloadFormat } from "./download-panel.js";
 import { slug, toPngBase64, toSvgString } from "./export.js";
 import { fitText, renderScene, type RenderedScene } from "./render.js";
+import { pictureHtml, stepSvg } from "./step-export.js";
 import { applyStep, drawHighlights } from "./steps.js";
 import { el, mathLine } from "./draw.js";
 import { layoutLabel, splitMath } from "../../src/math/inline.js";
@@ -82,22 +84,27 @@ function toolbar(
   bar.append(button("✎ Draw", "Draw on the sketch", () => setDrawing(frame, true)));
   const name = slug(scene.title?.lines.join(" "));
   const download = host.download?.bind(host);
-  if (download)
+  if (download) {
+    const save = (choice: DownloadChoice, format: DownloadFormat) =>
+      pictureFile(scene, rendered, choice, format).then(download);
+    if (scene.steps.length) {
+      const panel = downloadPanel(
+        scene.steps.map((s) => s.title),
+        save,
+      );
+      frame.appendChild(panel);
+      bar.append(
+        button("Download", "Download steps as PNG, SVG or HTML", () => {
+          panel.hidden = !panel.hidden;
+        }),
+      );
+    } else {
+      bar.append(
+        button("SVG", "Download as SVG", () => save(undefined, "svg")),
+        button("PNG", "Download as PNG", () => save(undefined, "png")),
+      );
+    }
     bar.append(
-      button("SVG", "Download as SVG", async () => {
-        await download({
-          name: `${name}.svg`,
-          mimeType: "image/svg+xml",
-          text: toSvgString(rendered.svg),
-        });
-      }),
-      button("PNG", "Download as PNG", async () => {
-        await download({
-          name: `${name}.png`,
-          mimeType: "image/png",
-          base64: await toPngBase64(rendered.svg),
-        });
-      }),
       button("Excalidraw", "Download for Excalidraw", async () => {
         await download({
           name: `${name}.excalidraw`,
@@ -106,10 +113,49 @@ function toolbar(
         });
       }),
     );
+  }
   if (host.toggleFullscreen) {
     bar.append(button("⤢", "Toggle fullscreen", () => host.toggleFullscreen!()));
   }
   return bar;
+}
+
+/** The whole drawing, or one step of it, as a file. */
+async function pictureFile(
+  scene: LaidOutScene,
+  rendered: RenderedScene,
+  choice: DownloadChoice,
+  format: DownloadFormat,
+) {
+  const step = choice === undefined ? undefined : scene.steps[choice];
+  const svg =
+    choice === undefined
+      ? rendered.svg
+      : await stepSvg(scene, choice, rendered.svg.querySelector(".layer-annotations"));
+  const title = scene.title?.lines.join(" ");
+  const stem = step
+    ? `${slug(title)}-${String(choice! + 1).padStart(2, "0")}-${slug(step.title)}`
+    : slug(title);
+  if (format === "png")
+    return { name: `${stem}.png`, mimeType: "image/png", base64: await toPngBase64(svg) };
+  if (format === "svg")
+    return { name: `${stem}.svg`, mimeType: "image/svg+xml", text: toSvgString(svg) };
+  const caption = div("caption");
+  if (step) {
+    const head = document.createElement("h1");
+    richText(head, step.title, 26);
+    caption.appendChild(head);
+    if (step.text) {
+      const p = document.createElement("p");
+      richText(p, step.text, 20);
+      caption.appendChild(p);
+    }
+  }
+  return {
+    name: `${stem}.html`,
+    mimeType: "text/html",
+    text: pictureHtml(step?.title ?? title ?? "Sketchy", svg, caption.innerHTML),
+  };
 }
 
 function setDrawing(frame: HTMLElement, on: boolean): void {
