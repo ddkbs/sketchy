@@ -100,6 +100,48 @@ button:disabled {
   cursor: default;
 }
 
+.download-panel {
+  position: absolute;
+  top: 44px;
+  right: 8px;
+  z-index: 3;
+  width: min(300px, calc(100% - 16px));
+  max-height: calc(100% - 52px);
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px 8px 11px 9px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.12);
+}
+
+.download-panel[hidden] {
+  display: none;
+}
+
+.download-panel label {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  cursor: pointer;
+}
+
+.download-list {
+  max-height: 210px;
+  margin: 8px 0;
+  overflow-y: auto;
+}
+
+.download-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.download-row + .download-row {
+  margin-top: 10px;
+}
+
 .stepper {
   display: grid;
   grid-template-columns: auto 1fr auto;
