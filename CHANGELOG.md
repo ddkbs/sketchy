@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Download single steps: in drawings with steps, **Download** lets you pick steps and PNG, SVG or HTML, and saves one file per step.
 - Free circling in drawings: `ring` draws a pen loop around a spot and `lasso` a loose loop around any area, both in red unless another color is given.
 - Stage ranges: `stage=2..3` shows a shape only in those stages and `stage=..1` hides it after stage 1, so steps can swap marks instead of piling them up.
 - Animated steps: shapes that a step brings in are drawn on like a pen, one after another, shapes it hides fade out, and step marks draw themselves on.
@@ -16,6 +17,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Exporting a step keeps its marks and dimmed elements; before, every export showed the whole drawing.
 - Long photo credits no longer stretch a drawing without end: they are shortened and wrapped to two lines under the photo.
 
 ## [0.2.0] - 2026-11-12
