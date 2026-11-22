@@ -45,6 +45,12 @@ Without a visualization tool, write the scene to a file and render a standalone 
 node <skill-folder>/scripts/render.mjs /tmp/scene.txt /mnt/user-data/outputs/<short-name>.html
 ```
 
+## Downloads and slides
+
+The inline widget cannot save files. When the user wants to download the drawing, single steps of it, or pictures for PowerPoint, Keynote or Google Slides, write the same scene to a file, render the standalone page with the command above and share it. Tell them: save the page, open it in a browser, click **Download** at the top right of the drawing, pick the steps and PNG, SVG or HTML. Every step becomes a file of its own. If the browser asks whether the page may download several files, allow it.
+
+For slides recommend PNG, one picture per slide: PowerPoint cannot embed HTML pages. A drawing without steps has an **SVG** and a **PNG** button instead.
+
 ## Scene syntax
 
 One element per line:
