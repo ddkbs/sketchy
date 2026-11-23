@@ -285,8 +285,11 @@ export class SceneBuilder {
       return !this.scene.figures.some((f) => stateNames(f).slice(1).includes(id));
     });
     if (missing.length) {
+      const owner = missing
+        .map((id) => /^([A-Za-z][\w-]*)\[/.exec(id)?.[1])
+        .find((name) => name !== undefined && !figures.has(name));
       throw new SceneError(
-        `Cannot highlight unknown ids: ${missing.join(", ")}. Edge ids look like "from->to", figure parts like "a[2]".`,
+        `Cannot highlight unknown ids: ${missing.join(", ")}. Edge ids look like "from->to", figure parts like "a[2]".${owner ? this.nameHint(owner, "highlight") : ""}`,
       );
     }
     const stray = Object.keys(input.marks ?? {}).filter((id) => !input.highlight.includes(id));
@@ -354,8 +357,32 @@ export class SceneBuilder {
       }
     }
     throw new SceneError(
-      `Step sets "${name}", which is no slider, data structure, pointer or drawing. Assignments look like a=2 (slider), arr=1,2,3 (values), i=2 (pointer) or pic=2 (stage of a drawing).`,
+      `Step sets "${name}", which is no slider, data structure, pointer or drawing. Assignments look like a=2 (slider), arr=1,2,3 (values), i=2 (pointer) or <draw-id>=2 (stage of a drawing).${this.nameHint(name, "set")}`,
     );
+  }
+
+  /**
+   * Names the drawings and sliders a step could mean instead of an unknown one,
+   * so a model that copied a placeholder from the docs finds the real id.
+   */
+  private nameHint(name: string, use: "set" | "highlight"): string {
+    const drawings = this.scene.figures.filter((f) => f.spec.kind === "draw").map((f) => f.id);
+    const sliders = this.scene.figures.flatMap((f) =>
+      f.spec.kind === "draw" || f.spec.kind === "plot" ? f.spec.sliders.map((x) => x.name) : [],
+    );
+    if (drawings.length === 1) {
+      const id = drawings[0]!;
+      const example = use === "set" ? `${id}=2` : `${id}[<shape>]`;
+      return ` The drawing here is "${id}": did you mean ${id}? Write ${example}.`;
+    }
+    const known = use === "set" ? [...drawings, ...sliders] : drawings;
+    if (!known.length) return "";
+    const guess = closestName(name, known);
+    const listed = [
+      drawings.length ? `drawings: ${drawings.join(", ")}` : "",
+      use === "set" && sliders.length ? `sliders: ${sliders.join(", ")}` : "",
+    ].filter(Boolean);
+    return `${guess ? ` Did you mean ${guess}?` : ""} Known ${listed.join("; ")}.`;
   }
 
   private readonly stateOwners = new Map<string, string>();
@@ -441,4 +468,30 @@ export class SceneBuilder {
 
 function stripUndefined<T extends object>(value: T): T {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
+}
+
+/** The known name closest to a mistyped one, if it is close enough to be a typo. */
+function closestName(name: string, known: string[]): string | undefined {
+  let best: string | undefined;
+  let bestDistance = Infinity;
+  for (const candidate of known) {
+    const d = editDistance(name.toLowerCase(), candidate.toLowerCase());
+    if (d < bestDistance) [best, bestDistance] = [candidate, d];
+  }
+  return bestDistance <= Math.max(1, Math.floor(name.length / 3)) ? best : undefined;
+}
+
+function editDistance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(
+        row[j]! + 1,
+        next[j - 1]! + 1,
+        row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    row = next;
+  }
+  return row[b.length]!;
 }

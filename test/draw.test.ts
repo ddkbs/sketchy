@@ -200,6 +200,23 @@ describe("draw figures in scenes", () => {
     await expect(build(`${pic}step S: t | pic=two`)).rejects.toThrow(/whole number/);
     await expect(build(`${pic}step S: t | pic[a] pic=1`)).resolves.toBeDefined();
   });
+
+  it("names the real drawing when a step uses a placeholder id", async () => {
+    const one = "draw k\nslider a 0..1\ncircle dot 1,1 1\n";
+    await expect(build(`${one}step S: t | pic=2`)).rejects.toThrow(
+      /Step sets "pic".*The drawing here is "k": did you mean k\? Write k=2\./,
+    );
+    await expect(build(`${one}step S: t | pic[dot]`)).rejects.toThrow(
+      /unknown ids: pic\[dot\].*did you mean k\? Write k\[<shape>\]\./,
+    );
+    const two = "draw orbit\ncircle a 1,1 1\n\ndraw atom\nslider speed 0..1\ncircle b 1,1 1\n";
+    await expect(build(`${two}step S: t | orbt=2`)).rejects.toThrow(
+      /Did you mean orbit\? Known drawings: orbit, atom; sliders: speed\./,
+    );
+    await expect(build(`${two}step S: t | pic=2`)).rejects.toThrow(
+      /\(stage of a drawing\)\. Known drawings: orbit, atom; sliders: speed\.$/,
+    );
+  });
 });
 
 describe("draw figure extras", () => {
