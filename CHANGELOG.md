@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Steps that set or circle an unknown id now name the scene's drawings and sliders and suggest the right one ("did you mean k?"). The docs use `<draw-id>` instead of the example name `pic`, which models copied literally.
 - Exporting a step keeps its marks and dimmed elements; before, every export showed the whole drawing.
 - Long photo credits no longer stretch a drawing without end: they are shortened and wrapped to two lines under the photo.
 
