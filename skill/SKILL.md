@@ -95,7 +95,19 @@ Object types: person, tree, cloud, house, car, bike, gear, sun, bulb, battery, l
 - Options: `fill=<color>`, `hatch=<color>`, `color=<color>`, `width=2`, `--dashed`, `arrow`, `both`, `!accent`, `!muted`, `stage=2` (from stage 2 on; `stage=2..3` only in 2 and 3, `stage=..1` gone after 1), `along=<shape name>@<0..1>`, `move=<dx>,<dy>`, `~ label`.
 - Colors: black, gray, white, accent, yellow, blue, red, green, purple, orange.
 - Prefer `~ label` over `text`: Sketchy places labels clear of the drawing. Coordinates may be math, such as `50+30*cos(1),50`.
-- In steps, `| pic[name]` circles a named shape and `pic=2` shows only shapes up to stage 2, so a picture can build up. Start with `pic=1`. `a=0.5` glides a slider there, which is how things move. Draw a moving shape at its start and shift it with `move=40*a,0`; a shape with `along=wire@a` rides on the shape named `wire`. Every step should end in a clear picture: move things all the way, one idea per step, never stop a motion halfway.
+- In steps, `| <draw-id>[<shape>]` circles a named shape and `<draw-id>=2` shows only shapes up to stage 2, so a picture can build up. `<draw-id>` is the id after `draw`, never a fixed word. Start with stage 1. `a=0.5` glides a slider there, which is how things move. Draw a moving shape at its start and shift it with `move=40*a,0`; a shape with `along=wire@a` rides on the shape named `wire`. Every step should end in a clear picture: move things all the way, one idea per step, never stop a motion halfway.
+
+A complete drawing with steps; its id is `k`, so every step says `k`:
+
+```
+draw k : A ball rolls down
+slider a 0..1 = 0 hidden
+line ramp 10,20 90,80 stage=1 ~ ramp
+circle ball 0,-4 4 fill=accent along=ramp@a stage=2 ~ ball
+step The ramp: a slope | k=1 k[ramp]
+step The ball: it starts at the top | k=2 k[ball]
+step Rolling: gravity pulls it down | k=2 a=1
+```
 
 Ready-made explanation shapes take only their contents, one entry per line, ended by a blank line. End an entry with `!accent`, `!muted` or `~ small print`:
 
@@ -146,14 +158,14 @@ Quality rules: 3–12 nodes; `!accent` on at most one or two elements; icons spa
 When the user uploads a photo or screenshot and asks about it, draw on the picture itself. Uploads are in `/mnt/user-data/uploads/`. Start a `draw` block with `photo <path>`; the canvas takes the picture's shape (width 100, height to match: 75 for 4:3, 56 for 16:9, 133 for a 3:4 portrait). You can see the picture, so place shapes by eye in those units:
 
 ```
-draw pic : Your breadboard
+draw board : Your breadboard
 photo /mnt/user-data/uploads/board.jpg
 ring led 62,40 6 5 stage=1 ~ LED in backwards
 lasso rail 8,80 92,78 93,88 9,90 color=blue stage=2..2 ~ the minus rail
 arrow 20,70 34,52 color=blue stage=3 ~ add a resistor here
-step The LED: the long leg goes to plus | pic=1 pic[led]:circle
-step The rail: everything here is ground | pic=2
-step The fix: a resistor before the LED | pic=3
+step The LED: the long leg goes to plus | board=1 board[led]:circle
+step The rail: everything here is ground | board=2
+step The fix: a resistor before the LED | board=3
 ```
 
 Circle freely with `ring` and `lasso`, around anything and at any size. Give marks stages, so each step draws its own and hides the ones before; new marks are drawn in like a pen.
