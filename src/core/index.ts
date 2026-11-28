@@ -18,3 +18,4 @@ export { CORE_KEYWORDS, PackError, PackRegistry } from "./registry.js";
 
 /** The registry every scene uses; `src/packs/index.ts` installs the built-in packs. */
 export const registry = new PackRegistry();
+export { helpText, packIndex } from "./help.js";
