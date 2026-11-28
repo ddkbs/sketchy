@@ -105,6 +105,19 @@ describe("edit_sketch", () => {
     compact.callTool({ name, arguments: args }) as Promise<CallToolResult>;
   const sceneOf = (r: CallToolResult) => r._meta![SCENE_META_KEY] as LaidOutScene;
 
+  it("answers help with pack docs instead of drawing", async () => {
+    const all = await callCompact("sketch", { scene: "help" });
+    expect(textOf(all)).toMatch(/general \(/);
+    const one = await callCompact("sketch", { scene: "help circuit" });
+    expect(textOf(one)).toMatch(/search_parts/);
+    expect(one._meta).toBeUndefined();
+  });
+
+  it("notes a misspelled block keyword", async () => {
+    const result = await callCompact("sketch", { scene: "chrt c\na Alpha" });
+    expect(textOf(result)).toMatch(/Sketchy noticed: "chrt" is no block.*"chart" \(pack data\)/);
+  });
+
   it("asks for a whole scene when there is nothing to change", async () => {
     const result = await callCompact("edit_sketch", { changes: "a Alpha" });
     expect(result.isError).toBe(true);

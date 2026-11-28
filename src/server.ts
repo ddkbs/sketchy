@@ -9,6 +9,8 @@ import {
 } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { figureIssues } from "./figures/index.js";
+import { helpText, packIndex, registry } from "./core/index.js";
+import "./packs/index.js";
 import { layoutScene, previousLayout, type PreviousLayout } from "./layout/index.js";
 import type { Editor } from "./layout/links.js";
 import type { PartIndex } from "./parts/index.js";
@@ -112,7 +114,7 @@ export function createServer(options: ServerOptions): McpServer {
 
   // Follow-ups keep the places of what the last drawing already showed.
   let lastLayout: PreviousLayout | undefined;
-  const render = async (): Promise<CallToolResult> => {
+  const render = async (notes: string[] = []): Promise<CallToolResult> => {
     if (builder.isEmpty()) return fail("The scene is empty. Add nodes, parts or images first.");
     const laidOut = await layoutScene(builder.scene, parts, {
       editor: options.editor,
@@ -135,15 +137,13 @@ export function createServer(options: ServerOptions): McpServer {
       .filter(([n]) => n > 0)
       .map(([n, what]) => `${n} ${what}${n === 1 ? "" : "s"}`)
       .join(", ");
-    const issues = figureIssues(s.figures, s.steps).slice(0, 6);
+    const issues = [...notes, ...figureIssues(s.figures, s.steps)].slice(0, 6);
     const canvases = photoCanvases({ figures: s.figures });
     const text =
       (showsViewer() || options.terminal
         ? `Rendered${s.title ? ` "${s.title}"` : ""}: ${summary}. The user now sees the drawing${options.terminal && !showsViewer() ? " in the terminal" : ""}${s.steps.length ? " with step navigation" : ""}; explain it briefly instead of describing it again.`
         : await unseen(laidOut, summary)) +
-      (canvases.length
-        ? ` Photo canvases (shapes use these units): ${canvases.join(", ")}.`
-        : "") +
+      (canvases.length ? ` Photo canvases (shapes use these units): ${canvases.join(", ")}.` : "") +
       (issues.length
         ? ` Sketchy noticed: ${issues.join("; ")}. If that spoils the picture, fix it with ${options.compact ? "edit_sketch" : "another sketch call"} (move or resize those shapes) before explaining.`
         : "");
@@ -182,7 +182,7 @@ export function createServer(options: ServerOptions): McpServer {
   /** The last drawing in the compact form, which edit_sketch changes. */
   let lastScene: CompactScene | undefined;
 
-  const draw = async (input: SketchInput): Promise<CallToolResult> => {
+  const draw = async (input: SketchInput, notes: string[] = []): Promise<CallToolResult> => {
     try {
       const photos = options.photos;
       await resolvePhotos(input, photos?.photo);
@@ -190,7 +190,7 @@ export function createServer(options: ServerOptions): McpServer {
     } catch (error) {
       return failFrom(error);
     }
-    return render();
+    return render(notes);
   };
 
   if (options.compact) {
@@ -199,14 +199,16 @@ export function createServer(options: ServerOptions): McpServer {
       "sketch",
       {
         title: "Sketch a scene",
-        description: COMPACT_SYNTAX,
+        description: `${COMPACT_SYNTAX}\n${packIndex(registry)}`,
         inputSchema: { scene: z.string().describe("The scene, one element per line") },
         _meta: uiMeta,
       },
       async ({ scene }) => {
+        const help = helpText(registry, scene);
+        if (help !== undefined) return { content: [{ type: "text", text: help }] };
         try {
           const parsed = parseCompact(scene);
-          const result = await draw(parsed);
+          const result = await draw(parsed, parsed.notes);
           if (!result.isError) lastScene = parsed;
           return result;
         } catch (error) {
@@ -249,7 +251,7 @@ export function createServer(options: ServerOptions): McpServer {
         inputSchema: sketchShape,
         _meta: uiMeta,
       },
-      draw,
+      (input) => draw(input),
     );
   }
 
@@ -265,7 +267,7 @@ export function createServer(options: ServerOptions): McpServer {
         inputSchema: {},
         _meta: uiMeta,
       },
-      render,
+      () => render(),
     );
 
     tool(server, "new_scene", "Start a new, empty scene.", sceneMetaShape, (input) => {
