@@ -359,7 +359,11 @@ export type FigureSpec =
   | DrawSpec
   | TemplateSpec
   | MoleculeSpec
-  | MapSpec;
+  | MapSpec
+  | PackSpec;
+
+/** A block from a pack; `data` belongs to the pack's block and is opaque to the core. */
+export type PackSpec = { kind: "pack"; pack: string; block: string; data: unknown };
 
 export type SceneFigure = {
   id: string;

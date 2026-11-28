@@ -8,6 +8,8 @@ import { layoutTemplate } from "./templates.js";
 import { layoutPlot } from "./plot.js";
 import { layoutSeq } from "./seq.js";
 import type { FigureLayout, FigureState, SceneFigure } from "./types.js";
+import { registry } from "../core/index.js";
+import "../packs/index.js";
 
 export type { FigureLayout, FigureState, Primitive, SceneFigure } from "./types.js";
 
@@ -31,6 +33,11 @@ export function layoutFigure(fig: SceneFigure, state: FigureState = {}, live?: E
       return layoutMoleculeFigure(fig.id, s, fig.title);
     case "map":
       return layoutMap(fig.id, s, fig.title);
+    case "pack": {
+      const found = registry.figure(`${s.pack}.${s.block}`);
+      if (!found) throw new Error(`Pack block "${s.pack}.${s.block}" is not installed.`);
+      return found.block.layout(fig.id, s.data, fig.title, state, live);
+    }
     default:
       return layoutData(fig.id, s, fig.title, state);
   }
@@ -54,6 +61,12 @@ export function stateAt(steps: { set?: FigureState }[], index: number | undefine
 export function figureIssues(figures: SceneFigure[], steps: { set?: FigureState }[]): string[] {
   const issues: string[] = [];
   for (const fig of figures) {
+    if (fig.spec.kind === "pack") {
+      const spec = fig.spec;
+      const found = registry.figure(`${spec.pack}.${spec.block}`);
+      for (const why of found?.block.validate?.(spec.data) ?? []) issues.push(`${fig.id}: ${why}`);
+      continue;
+    }
     if (fig.spec.kind !== "draw") continue;
     const states = [
       { state: {}, when: "at the start" },
@@ -84,6 +97,7 @@ export function stateNames(fig: SceneFigure): string[] {
       return [fig.id, ...s.pointers.map((p) => p.name)];
     case "tree":
     case "template":
+    case "pack":
       return [fig.id];
     case "draw":
       return [fig.id, ...s.sliders.map((x) => x.name)];
