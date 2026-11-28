@@ -1,4 +1,6 @@
 import { SceneError } from "./builder.js";
+import { registry } from "../core/index.js";
+import "../packs/index.js";
 import { parseTree, parseValues } from "../figures/data.js";
 import { emptyDraw, parseDrawLine } from "../figures/draw.js";
 import { emptyMap, MAP_REGIONS, parseMapLine, regionBox } from "../figures/map.js";
@@ -73,6 +75,10 @@ export type CompactScene = {
   wires: { from: string; to: string; color?: WireColor; label?: string }[];
   /** Photo ids from find_image. */
   images: string[];
+  /** Packs named with `pack <name>`; their layout rules apply. */
+  packs?: string[];
+  /** Hints for "Sketchy noticed", e.g. a misspelled block keyword. */
+  notes?: string[];
 };
 
 type WireColor =
@@ -111,6 +117,7 @@ export function parseCompact(source: string): CompactScene {
   // The figure whose lines follow (plot, chart, seq, array…), until a blank
   // line, "end" or a line that does not belong to it.
   let block: SceneFigure | undefined;
+  const hints: { id: string; text: string }[] = [];
   source.split("\n").forEach((raw, index) => {
     const line = raw.trim();
     if (!line) {
@@ -146,6 +153,19 @@ export function parseCompact(source: string): CompactScene {
       case "subtitle":
         scene.subtitle = tail;
         return;
+      case "pack": {
+        for (const name of tail.split(/[\s,]+/).filter(Boolean)) {
+          if (!registry.pack(name))
+            fail(
+              `unknown pack "${name}"; installed: ${registry
+                .packs()
+                .map((p) => p.manifest.name)
+                .join(", ")}`,
+            );
+          (scene.packs ??= []).push(name);
+        }
+        return;
+      }
       case "dir":
         if (tail !== "right" && tail !== "down") fail('dir must be "right" or "down"');
         scene.direction = tail as "right" | "down";
@@ -239,8 +259,24 @@ export function parseCompact(source: string): CompactScene {
       );
       return;
     }
-    scene.nodes.push(parseNode(line, fail));
+    const node = parseNode(line, fail);
+    // A block header names a lower-case id ("bar b"), a node a label ("Cart Shopping cart").
+    const hint = /^\S+\s+[a-z0-9_-]+(\s*:.*)?$/.test(line) ? registry.suggest(head!) : undefined;
+    if (hint)
+      hints.push({
+        id: node.id,
+        text: `"${head}" is no block, so it became a box; did you mean "${hint.keyword}" (pack ${hint.pack})?`,
+      });
+    scene.nodes.push(node);
   });
+  // A word that is used as a node elsewhere was meant as a node.
+  const used = new Set(scene.edges.flatMap((e) => [e.from, e.to]));
+  const notes = hints.filter((h) => !used.has(h.id)).map((h) => h.text);
+  if (notes.length) scene.notes = notes;
+  for (const name of scene.packs ?? []) {
+    const rules = registry.pack(name)?.manifest.layout;
+    if (rules?.direction && !scene.direction) scene.direction = rules.direction;
+  }
   return scene;
 }
 
@@ -341,7 +377,21 @@ function figureHeader(line: string, fail: (why: string) => never): SceneFigure |
     }
     return { ...base, spec: { kind: m[1] as DataKind, values: parseValues(m[5]!), pointers: [] } };
   }
-  return undefined;
+  return packHeader(line, fail);
+}
+
+/** `<keyword> <id> [args] [in <group>] [: title]` for a block from a pack. */
+function packHeader(line: string, fail: (why: string) => never): SceneFigure | undefined {
+  const m = line.match(
+    new RegExp(`^(${ID}(?:\\.${ID})?)\\s+(${ID})(.*?)(?:\\s+in\\s+(${ID}))?\\s*(?::\\s*(.*))?$`),
+  );
+  const found = m && registry.figure(m[1]!);
+  if (!m || !found) return undefined;
+  const data = found.block.create(m[3]!.trim(), { fail });
+  return {
+    ...strip({ id: m[2]!, group: m[4], title: m[5]?.trim() || undefined }),
+    spec: { kind: "pack", pack: found.pack, block: found.block.keyword, data },
+  };
 }
 
 const SCENE_LINE =
@@ -351,11 +401,17 @@ const SCENE_LINE =
 function endsTemplate(line: string): boolean {
   return (
     SCENE_LINE.test(line) ||
+    isPackHeader(line) ||
     /^label\s+\S+\s/.test(line) ||
     (/^step\s/.test(line) && line.includes("|")) ||
     /^wire\s/.test(line) ||
     EDGE.test(line)
   );
+}
+
+function isPackHeader(line: string): boolean {
+  const m = line.match(new RegExp(`^(${ID}(?:\\.${ID})?)\\s+${ID}`));
+  return !!m && !!registry.figure(m[1]!);
 }
 
 /** One line inside a figure block; false when the line does not belong to it. */
@@ -370,6 +426,11 @@ function figureLine(
   if (s.kind === "template") return !endsTemplate(line) && parseTemplateLine(s, line, fail);
   if (s.kind === "map") return !endsTemplate(line) && parseMapLine(s, line, fail);
   if (s.kind === "molecule") return false;
+  if (s.kind === "pack") {
+    if (endsTemplate(line)) return false;
+    const found = registry.figure(`${s.pack}.${s.block}`);
+    return !!found && found.block.line(s.data, line, { fail });
+  }
   const [head, ...rest] = line.split(/\s+/);
   const tail = rest.join(" ");
   const toneOf = (text: string) => {
