@@ -193,3 +193,13 @@ defineThing({
   summary: "a wooden spoon, standing (stir it with fx=stir)",
   draw: () => ["rect -0.8,-16 1.6 20 fill=orange", "ellipse 0,7 2.6 3.6 fill=orange"],
 });
+
+defineThing({
+  name: "whisk",
+  summary: "a whisk",
+  draw: () => [
+    "rect -0.9,-14 1.8 9 fill=gray",
+    "curve -0.8,-5 -4,2 0,7 4,2 0.8,-5",
+    "curve -0.4,-5 -2,2 0,7 2,2 0.4,-5",
+  ],
+});
