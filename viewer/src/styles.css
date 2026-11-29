@@ -568,3 +568,27 @@ button:disabled {
   transform-box: fill-box;
   transform-origin: center;
 }
+
+.fx-steam,
+.fx-smoke {
+  transform-origin: center bottom;
+  animation: fx-rise 2.6s ease-in infinite;
+}
+
+.fx-smoke {
+  animation-duration: 3.8s;
+}
+
+@keyframes fx-rise {
+  0% {
+    transform: translateY(6px) scaleY(0.9);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-16px) scaleY(1.1);
+    opacity: 0;
+  }
+}
