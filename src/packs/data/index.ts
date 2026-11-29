@@ -29,8 +29,14 @@ export const data: Pack = {
         summary: "A comparison table.",
       },
     ],
-    docs: `Use chart for measured or made-up values, plot for functions (fn sin(x), slider a 0..2) and matrix for comparing options side by side. Mark the one value that matters with !accent.`,
+    docs: `Use chart for measured or made-up values, plot for functions (fn sin(x), slider a 0..2) and matrix for comparing options side by side. Mark the one value that matters with !accent.
+Chart rows: one per line, the label, then one value per series ("Q1 | 10", or "Q1 | 10 | 12" after "series 2025, 2026"); "x", "y" and "unit" name the axes.`,
     examples: [
+      {
+        title: "Sales",
+        scene:
+          "chart c bar : Sales per quarter\nunit k€\nQ1 | 10\nQ2 | 14\nQ3 | 9\nQ4 | 21 !accent",
+      },
       { title: "Sine", scene: "plot p : Sine\nx -6..6\nfn sin(x) ~ sin" },
       {
         title: "Options",

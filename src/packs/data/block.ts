@@ -38,9 +38,22 @@ export const chartBlock: FigureBlock<ChartSpec> = {
     }
     const toneMatch = line.match(TONE);
     const tone = toneMatch?.[1] as "accent" | "muted" | undefined;
-    const words = (toneMatch ? line.replace(TONE, " ").trim() : line).split(/\s+/);
+    const plain = toneMatch ? line.replace(TONE, " ").trim() : line;
     let values: number[];
     let label: string;
+    // "Q1 | 10 | 12": the label comes first, one value per series after it.
+    if (plain.includes("|")) {
+      const [first, ...cells] = plain.split("|").map((c) => c.trim());
+      const nums = cells.flatMap((c) => c.split(/\s+/)).filter(Boolean);
+      if (!nums.length || !nums.every(isNum)) return false;
+      s.rows.push({
+        label: first!.replace(/:$/, ""),
+        values: nums.map(num),
+        ...(tone ? { tone } : {}),
+      });
+      return true;
+    }
+    const words = plain.split(/\s+/);
     if (isNum(words[0]!)) {
       let k = 0;
       while (k < words.length && isNum(words[k]!)) k++;
