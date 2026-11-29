@@ -293,6 +293,11 @@ export class SceneBuilder {
         const number = Number(part![2]);
         return !(Number.isInteger(number) && number >= 1 && number <= owner.spec.items.length);
       }
+      if (owner && owner.spec.kind === "pack") {
+        const spec = owner.spec;
+        const names = registry.figure(`${spec.pack}.${spec.block}`)?.block.parts?.(spec.data);
+        return names ? !names.includes(part![2]!) : false;
+      }
       if (owner) return false;
       return !this.scene.figures.some((f) => stateNames(f).slice(1).includes(id));
     });
