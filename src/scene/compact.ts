@@ -1,5 +1,5 @@
 import { SceneError } from "./builder.js";
-import { registry } from "../core/index.js";
+import { isTheme, registry, THEME_NAMES } from "../core/index.js";
 import "../packs/index.js";
 import { parseTree, parseValues } from "../figures/data.js";
 import { emptyDraw, parseDrawLine } from "../figures/draw.js";
@@ -43,6 +43,7 @@ export type CompactScene = {
   title?: string;
   subtitle?: string;
   direction?: "right" | "down";
+  theme?: string;
   groups: { id: string; label: string; parent?: string }[];
   nodes: {
     id: string;
@@ -152,6 +153,10 @@ export function parseCompact(source: string): CompactScene {
         return;
       case "subtitle":
         scene.subtitle = tail;
+        return;
+      case "theme":
+        if (!isTheme(tail)) fail(`unknown theme; themes: ${THEME_NAMES.join(", ")}`);
+        scene.theme = tail;
         return;
       case "pack": {
         for (const name of tail.split(/[\s,]+/).filter(Boolean)) {

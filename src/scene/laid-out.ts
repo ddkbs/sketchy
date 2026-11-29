@@ -79,6 +79,8 @@ export type LaidOutScene = {
   kind: "scene";
   /** The flow the layout used; a follow-up keeps it. */
   direction?: "right" | "down";
+  /** Paper and pens; the viewer applies it before drawing. */
+  theme?: string;
   width: number;
   height: number;
   title?: TextBox;

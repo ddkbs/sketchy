@@ -740,6 +740,7 @@ function collect(
     direction: result.layoutOptions?.["elk.direction"] === "DOWN" ? "down" : "right",
     width: Math.ceil(right + margin),
     height: Math.ceil((result.height ?? 0) + dy + margin),
+    ...(scene.theme ? { theme: scene.theme } : {}),
     ...(title ? { title } : {}),
     ...(subtitle ? { subtitle } : {}),
     groups,

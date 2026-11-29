@@ -4,6 +4,7 @@ import { evaluate, ExprError } from "../figures/expr.js";
 import { parseTree, parseValues } from "../figures/data.js";
 import { validatePlot } from "../figures/plot.js";
 import { stateNames } from "../figures/index.js";
+import { isTheme, THEME_NAMES } from "../core/theme.js";
 import type { FigureState, SceneFigure } from "../figures/types.js";
 import {
   emptyScene,
@@ -69,18 +70,28 @@ export type GroupInput = { id: string; label: string; parent?: string; descripti
  * Accumulates a scene from tool calls and enforces its invariants: unique
  * ids, valid references and known parts and pins. Positions never enter here.
  */
+export type SceneMeta = {
+  title?: string;
+  subtitle?: string;
+  direction?: Direction;
+  theme?: string;
+};
+
 export class SceneBuilder {
   scene: Scene = emptyScene();
 
   constructor(private readonly parts: PartIndex) {}
 
-  reset(meta: { title?: string; subtitle?: string; direction?: Direction } = {}): void {
+  reset(meta: SceneMeta = {}): void {
     this.scene = emptyScene();
     this.stateOwners.clear();
     this.setMeta(meta);
   }
 
-  setMeta(meta: { title?: string; subtitle?: string; direction?: Direction }): void {
+  setMeta(meta: SceneMeta): void {
+    if (meta.theme !== undefined && !isTheme(meta.theme))
+      throw new SceneError(`Unknown theme "${meta.theme}"; themes: ${THEME_NAMES.join(", ")}.`);
+    if (meta.theme !== undefined) this.scene.theme = meta.theme;
     if (meta.title !== undefined) this.scene.title = meta.title;
     if (meta.subtitle !== undefined) this.scene.subtitle = meta.subtitle;
     if (meta.direction !== undefined) this.scene.direction = meta.direction;

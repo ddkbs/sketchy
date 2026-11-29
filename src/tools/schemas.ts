@@ -1,3 +1,4 @@
+import { THEME_NAMES, type ThemeName } from "../core/theme.js";
 import { z } from "zod";
 
 /** Zod shapes shared by the single-element tools and the `sketch` tool. */
@@ -89,6 +90,10 @@ export const sceneMetaShape = {
     .enum(["right", "down"])
     .optional()
     .describe("Main flow direction; omit to let Sketchy choose the most readable"),
+  theme: z
+    .enum(THEME_NAMES as [ThemeName, ...ThemeName[]])
+    .optional()
+    .describe("Paper and pens; paper is the default"),
 };
 
 export const sketchShape = {

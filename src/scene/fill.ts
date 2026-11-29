@@ -7,6 +7,7 @@ export type SketchInput = {
   title?: string;
   subtitle?: string;
   direction?: Direction;
+  theme?: string;
   groups?: Parameters<SceneBuilder["addGroup"]>[0][];
   nodes?: Parameters<SceneBuilder["addNode"]>[0][];
   parts?: Parameters<SceneBuilder["addPart"]>[0][];
@@ -27,7 +28,12 @@ export async function fillScene(
   input: SketchInput,
   image?: (id: string) => Promise<SceneImage>,
 ): Promise<void> {
-  builder.reset({ title: input.title, subtitle: input.subtitle, direction: input.direction });
+  builder.reset({
+    title: input.title,
+    subtitle: input.subtitle,
+    direction: input.direction,
+    theme: input.theme,
+  });
   for (const g of input.groups ?? []) builder.addGroup(g);
   for (const n of input.nodes ?? []) builder.addNode(n);
   for (const p of input.parts ?? []) builder.addPart(p);

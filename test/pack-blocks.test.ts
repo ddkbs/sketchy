@@ -67,3 +67,10 @@ describe("pack blocks in the scene format", () => {
     expect(parseCompact("bar b\nbar -> x").notes).toBeUndefined();
   });
 });
+
+describe("themes", () => {
+  it("parses a theme line and rejects unknown themes", () => {
+    expect(parseCompact("theme chalk\na A").theme).toBe("chalk");
+    expect(() => parseCompact("theme neon")).toThrow(/unknown theme/);
+  });
+});

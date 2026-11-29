@@ -105,7 +105,14 @@ export type MarkStyle = "box" | "circle" | "underline" | "marker" | "arrow";
 export type MarkColor = "red" | "blue" | "green" | "orange" | "purple" | "yellow";
 
 export const MARK_STYLES: readonly MarkStyle[] = ["box", "circle", "underline", "marker", "arrow"];
-export const MARK_COLORS: readonly MarkColor[] = ["red", "blue", "green", "orange", "purple", "yellow"];
+export const MARK_COLORS: readonly MarkColor[] = [
+  "red",
+  "blue",
+  "green",
+  "orange",
+  "purple",
+  "yellow",
+];
 
 export type StepMark = { style?: MarkStyle; color?: MarkColor };
 
@@ -125,6 +132,8 @@ export type Scene = {
   subtitle?: string;
   /** Main flow direction; when unset the layout picks the more readable one. */
   direction?: Direction;
+  /** Paper and pens; see src/core/theme.ts. */
+  theme?: string;
   nodes: SceneNode[];
   edges: SceneEdge[];
   groups: SceneGroup[];
