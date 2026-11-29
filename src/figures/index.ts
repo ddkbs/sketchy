@@ -1,5 +1,5 @@
 import type { Env } from "./expr.js";
-import type { FigureLayout, FigureState, SceneFigure } from "./types.js";
+import type { FigureLayout, FigureState, SceneFigure, Slider } from "./types.js";
 import { registry } from "../core/index.js";
 // Installs the built-in packs, which own the layouts of the figure kinds.
 import "../packs/index.js";
@@ -109,4 +109,12 @@ export function followSteps<T extends { figures?: SceneFigure[]; steps: { set?: 
       set: { ...Object.fromEntries(ids.map((id) => [id, String(i + 1)])), ...step.set },
     })),
   };
+}
+
+/** The sliders a figure offers its reader: plots and drawings, and pack blocks that carry some. */
+export function figureSliders(fig: SceneFigure): Slider[] {
+  const s = fig.spec;
+  if (s.kind === "plot" || s.kind === "draw") return s.sliders;
+  if (s.kind === "pack") return (s.data as { sliders?: Slider[] } | undefined)?.sliders ?? [];
+  return [];
 }
