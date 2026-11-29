@@ -149,6 +149,16 @@ modal Delete? | Cancel | Delete`,
     expect(cards().flatMap((d) => d.sub)).not.toContain("19 € !accent");
   });
 
+  it("taps only the card a step names", () => {
+    const row = screen("browser material", "cards Free ~ 0 € | Pro ~ 19 € !accent | Team ~ 49 €");
+    const cards = (state?: Record<string, string>) =>
+      customs(row, state)
+        .filter((p) => (p.data as UiPaint).part === "card")
+        .map((p) => p.data as UiPaint);
+    expect(cards({ s: "tap:1.2" }).map((d) => !!d.tap)).toEqual([false, true, false]);
+    expect(cards({ s: "tap:1" }).map((d) => !!d.tap)).toEqual([true, false, false]);
+  });
+
   it("reports a step that names no page", () => {
     const scene = parseCompact(
       "screen a phone\nheader Hi\npage Two\nheader There\nstep One | a=tow",

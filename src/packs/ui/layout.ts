@@ -162,8 +162,10 @@ export function layoutScreen(
   const out: Out = [];
   const notes: { y: number; text: string; n: number }[] = [];
   const visible = (w: Widget) => state.reveal === undefined || w.n <= state.reveal;
-  const put = (w: Widget, rect: Rect, paint: Partial<UiPaint>) => {
-    const tapped = state.taps.has(w.n);
+  /** `box` numbers the boxes of a widget drawn as several (cards), so tap:N.k hits one. */
+  const put = (w: Widget, rect: Rect, paint: Partial<UiPaint>, box?: number) => {
+    const k = state.taps.get(w.n);
+    const tapped = state.taps.has(w.n) && (box === undefined || box === (k ?? 1));
     out.push({
       t: "custom",
       painter: "ui",
@@ -176,7 +178,9 @@ export function layoutScreen(
         accent: w.accent,
         muted: w.muted,
         ...paint,
-        ...(tapped && !paint.tap ? { tap: tapPoint(w, rect, paint, state.taps.get(w.n)) } : {}),
+        ...(tapped && !paint.tap
+          ? { tap: tapPoint(w, rect, paint, box === undefined ? k : undefined) }
+          : {}),
         ...(state.loading.has(w.n) ? { loading: true } : {}),
       } satisfies UiPaint,
       key: `${id}[${w.n}]`,
@@ -518,6 +522,7 @@ export function layoutScreen(
                   icon: icon(c.it.icon),
                   accent: c.it.accent || undefined,
                 },
+                row * across + i + 1,
               );
           });
           total += h + 12;
