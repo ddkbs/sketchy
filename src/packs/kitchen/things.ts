@@ -240,3 +240,23 @@ defineThing({
     return out;
   },
 });
+
+defineThing({
+  name: "oven",
+  summary: "an oven; things go in it",
+  props: { heat: "0 (off) to 3; the window glows" },
+  inside: { x: -18, y: -11, w: 36, h: 24 },
+  top: -26,
+  draw(props) {
+    const heat = numberProp(props, "heat", 0) > 0;
+    const out: ThingPiece[] = [
+      "rect -28,-26 56 52 fill=white",
+      heat ? "rect -20,-12 40 26 hatch=orange" : "rect -20,-12 40 26",
+      "line -18,-16.5 18,-16.5 width=2.4",
+      "circle -20,-22 1.4 fill=gray",
+      "circle -14,-22 1.4 fill=gray",
+    ];
+    if (heat) out.push({ lines: ["line -14,11 14,11 color=red width=2.4"], fx: "flicker" });
+    return out;
+  },
+});
