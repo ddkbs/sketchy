@@ -56,7 +56,7 @@ Chemistry gets structural formulas from a SMILES string, rings, double bonds and
 
 ### Processes, screens and themes
 
-Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Wireframes sketch phone, browser and desktop screens from a list of widgets, with notes in the margin. Every drawing can switch from paper to whiteboard, blueprint or chalk, and from the handwriting to a more serious rounded sans (Nunito).
+Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Wireframes sketch phone, browser and desktop screens from a list of widgets, with notes in the margin. Every drawing can switch from paper to whiteboard, blueprint or chalk.
 
 ![An online order as a flowchart in two swimlanes](docs/images/process.png)
 
@@ -297,7 +297,6 @@ Measured on November 2, 2026 in Claude Code with an empty project. Run it yourse
 | -------------------- | ------------- | --------------------------------------------------------------------------------- |
 | `SKETCHY_EDITOR`     | `vscode`      | Editor for file links: `vscode`, `cursor`, `windsurf`, `vscode-insiders`, `zed`   |
 | `SKETCHY_PHOTOS`     | `on`          | `off` disables photo search and labeling                                          |
-| `SKETCHY_FONT`       | `hand`        | Lettering when a drawing names none: `hand` or `rounded`                          |
 | `SKETCHY_DATA_DIR`   | `~/.sketchy`  | Models, cached photos and the local SQLite database                               |
 | `SKETCHY_EXPORT_DIR` | `~/Downloads` | Folder the save dialog opens in, and where exports go when no dialog is available |
 | `SKETCHY_FORMAT`     | `compact`     | `json` restores the JSON scene tools of earlier versions                          |
