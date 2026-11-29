@@ -1147,6 +1147,67 @@ function drawMark(
   }
 }
 
+/** Where lines drawn elsewhere go: their origin at x,y, scaled by k, turned and mirrored. */
+export type Placement = { x: number; y: number; k: number; degrees?: number; flip?: boolean };
+
+/** Lines are parsed once per text. */
+const parsedLines = new Map<string, DrawShape[]>();
+
+/**
+ * Draws lines in the draw syntax (shapes and objects; no text, labels or
+ * marks) at a spot of another figure. Things on a stage are drawn with it,
+ * so they share the hand-drawn shapes of free drawings.
+ */
+export function drawLinesAt(
+  lines: string[],
+  at: Placement,
+  tone?: "muted" | "accent",
+): Primitive[] {
+  const key = lines.join("\n");
+  let shapes = parsedLines.get(key);
+  if (!shapes) {
+    const spec = emptyDraw(100, 100);
+    for (const line of lines)
+      parseDrawLine(spec, line, (why) => {
+        throw new Error(`${why} (in "${line}")`);
+      });
+    shapes = spec.shapes;
+    parsedLines.set(key, shapes);
+  }
+  const outer = { degrees: 0, flip: false, ...at };
+  const prims: Primitive[] = [];
+  const paint = (geo: Solved, style: Style) =>
+    prims.push(...drawSolved(placePart(geo, outer), style, 1).prims);
+  for (const shape of shapes) {
+    const style: Style = { ...shape, tone: tone === "muted" ? "muted" : shape.tone };
+    const g = shape.geo;
+    if (g.g === "object") {
+      // An object inside the lines: its parts go through both placements.
+      const inner = {
+        x: num(g.x, {}),
+        y: num(g.y, {}),
+        k: num(g.size, {}) / 100,
+        degrees: g.rotate ? num(g.rotate, {}) : 0,
+        flip: !!g.flip,
+      };
+      for (const part of objectParts(g.type)) {
+        const solved = solve(part, {});
+        if (!solved) continue;
+        paint(placePart(solved, inner), {
+          ...part,
+          stroke: shape.stroke ?? part.stroke,
+          fill: part.fill && shape.fill ? shape.fill : part.fill,
+          tone: style.tone === "muted" ? "muted" : undefined,
+        });
+      }
+      continue;
+    }
+    const solved = solve(shape, {});
+    if (solved) paint(solved, style);
+  }
+  return prims;
+}
+
 function drawShape(shape: DrawShape, env: Env, scale: number): Drawn | undefined {
   const g = shape.geo;
   if (g.g === "text") return undefined;
