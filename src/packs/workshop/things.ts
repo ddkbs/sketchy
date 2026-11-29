@@ -406,3 +406,660 @@ define({
     ),
   ],
 });
+
+// Hand tools.
+
+define({
+  name: "hammer",
+  aliases: ["claw-hammer"],
+  summary: "a claw hammer",
+  draw: () => [
+    rect(-1.5, -8, 3, 24, `fill=${WOOD}`),
+    rect(-5, -14, 11, 6, "fill=gray"),
+    rect(6, -14.6, 2.6, 7.2, "fill=gray"),
+    shape(
+      [
+        [-5, -14],
+        [-11, -12],
+        [-13.4, -7.6],
+        [-11.2, -8.4],
+        [-8, -10.6],
+        [-5, -9],
+      ],
+      "fill=gray",
+    ),
+    line(
+      [
+        [-1.5, 10],
+        [1.5, 10],
+      ],
+      "width=1.2",
+    ),
+    line(
+      [
+        [-1.5, 13],
+        [1.5, 13],
+      ],
+      "width=1.2",
+    ),
+  ],
+});
+
+define({
+  name: "mallet",
+  aliases: ["rubber-mallet"],
+  summary: "a mallet with a wooden head",
+  draw: () => [
+    rect(-1.5, -3, 3, 20, `fill=${WOOD}`),
+    rect(-7.5, -12, 15, 9, `fill=${WOOD_TOP}`),
+    line(
+      [
+        [-5, -12],
+        [-5, -3],
+      ],
+      "width=1.4",
+    ),
+    line(
+      [
+        [5, -12],
+        [5, -3],
+      ],
+      "width=1.4",
+    ),
+  ],
+});
+
+define({
+  name: "screwdriver",
+  summary: "a screwdriver, tip down (state=flat|phillips)",
+  props: { state: "flat or phillips tip" },
+  draw(props) {
+    const tip: ThingPiece[] =
+      state(props) === "flat"
+        ? [
+            shape(
+              [
+                [-0.6, 9],
+                [0.6, 9],
+                [1.4, 12],
+                [-1.4, 12],
+              ],
+              "fill=gray",
+            ),
+          ]
+        : [
+            shape(
+              [
+                [-0.9, 9],
+                [0.9, 9],
+                [0, 12],
+              ],
+              "fill=gray",
+            ),
+            line(
+              [
+                [-0.5, 9.4],
+                [0.5, 9.4],
+              ],
+              "width=1",
+            ),
+          ];
+    return [
+      rect(-0.6, -3, 1.2, 12, "fill=gray"),
+      ellipse(0, -10, 3.2, 7, "fill=blue"),
+      line(
+        [
+          [-2.4, -8],
+          [2.4, -8],
+        ],
+        "width=1.2",
+      ),
+      line(
+        [
+          [-2.8, -12],
+          [2.8, -12],
+        ],
+        "width=1.2",
+      ),
+      ...tip,
+    ];
+  },
+});
+
+define({
+  name: "wrench",
+  aliases: ["spanner"],
+  summary: "an open-end wrench",
+  draw: () => [
+    rect(-1.7, -3, 3.4, 18, "fill=gray"),
+    shape(
+      [
+        [-5.6, -6],
+        [-5, -12],
+        [-2.6, -15.6],
+        [-2, -15.6],
+        [-2, -9.4],
+        [2, -9.4],
+        [2, -15.6],
+        [2.6, -15.6],
+        [5, -12],
+        [5.6, -6],
+        [3, -2],
+        [-3, -2],
+      ],
+      "fill=gray",
+    ),
+    circle(0, 12.4, 0.9, "fill=white"),
+  ],
+});
+
+define({
+  name: "pliers",
+  summary: "a pair of pliers with red grips",
+  draw: () => [
+    shape(
+      [
+        [-2.6, -2],
+        [-0.4, -13],
+        [0, -13],
+        [0, -2],
+      ],
+      "fill=gray",
+    ),
+    shape(
+      [
+        [2.6, -2],
+        [0.4, -13],
+        [0, -13],
+        [0, -2],
+      ],
+      "fill=gray",
+    ),
+    shape(
+      [
+        [-1, 1],
+        [-3.6, 16],
+        [-7, 15.4],
+        [-3.4, 0.4],
+      ],
+      "fill=red",
+    ),
+    shape(
+      [
+        [1, 1],
+        [3.6, 16],
+        [7, 15.4],
+        [3.4, 0.4],
+      ],
+      "fill=red",
+    ),
+    line(
+      [
+        [-1.6, 2],
+        [1.6, -2],
+      ],
+      "width=1.4",
+    ),
+    line(
+      [
+        [1.6, 2],
+        [-1.6, -2],
+      ],
+      "width=1.4",
+    ),
+    circle(0, 0, 1.1, "fill=white"),
+  ],
+});
+
+define({
+  name: "saw",
+  aliases: ["handsaw"],
+  summary: "a hand saw with a toothed blade and a wooden handle",
+  draw() {
+    const teeth: P[] = [];
+    for (let x = -26; x <= 10; x += 2.4)
+      teeth.push([x, 6 + (Math.round((x + 26) / 2.4) % 2) * 1.6]);
+    return [
+      shape(
+        [
+          [-26, 6],
+          [10, 6],
+          [10, -5],
+          [-26, 2],
+        ],
+        "fill=white",
+      ),
+      line(teeth, "width=1.2"),
+      shape(
+        [
+          [10, -7],
+          [22, -7],
+          [25, 0],
+          [21, 8],
+          [10, 8],
+        ],
+        `fill=${WOOD}`,
+      ),
+      ellipse(17, 0.4, 3, 2.8, "fill=white"),
+    ];
+  },
+});
+
+define({
+  name: "hacksaw",
+  summary: "a hacksaw: a bow frame with a thin blade",
+  draw: () => [
+    line(
+      [
+        [-19, 4],
+        [-19, -8],
+        [14, -8],
+      ],
+      "width=2",
+    ),
+    shape(
+      [
+        [14, -9],
+        [21, -9],
+        [23, 5],
+        [15, 5],
+      ],
+      "fill=red",
+    ),
+    line(
+      [
+        [-19, 3],
+        [16, 3],
+      ],
+      "color=gray width=1.4",
+    ),
+    circle(-19, 3, 0.9, "fill=gray"),
+  ],
+});
+
+define({
+  name: "chisel",
+  summary: "a wood chisel, edge down",
+  draw: () => [
+    rect(-2.2, -14, 4.4, 12, `fill=${WOOD}`),
+    line(
+      [
+        [-2.2, -3.4],
+        [2.2, -3.4],
+      ],
+      "width=1.4",
+    ),
+    shape(
+      [
+        [-2, -2],
+        [2, -2],
+        [2.4, 12],
+        [-2.4, 12],
+      ],
+      "fill=gray",
+    ),
+    line(
+      [
+        [-2.4, 10],
+        [2.4, 12],
+      ],
+      "width=1.2",
+    ),
+  ],
+});
+
+define({
+  name: "file",
+  aliases: ["rasp"],
+  summary: "a metal file with a handle",
+  draw() {
+    const ticks = [0, 1, 2, 3, 4, 5].map((i) =>
+      line(
+        [
+          [-1.8, 0 + i * 2.6],
+          [1.8, 1.2 + i * 2.6],
+        ],
+        "width=1",
+      ),
+    );
+    return [
+      shape(
+        [
+          [-1.6, -4],
+          [1.6, -4],
+          [2.2, -12],
+          [-2.2, -12],
+        ],
+        `fill=${WOOD}`,
+      ),
+      shape(
+        [
+          [-2.4, -4],
+          [2.4, -4],
+          [1.6, 16],
+          [-1.6, 16],
+        ],
+        "fill=gray",
+      ),
+      ...ticks,
+    ];
+  },
+});
+
+define({
+  name: "tape-measure",
+  aliases: ["measuring-tape"],
+  summary: "a tape measure; out=1 pulls the tape out",
+  props: { out: "how far the tape is pulled out, 0..1" },
+  draw(props) {
+    const out: ThingPiece[] = [
+      rect(-4.5, -4.5, 9, 9, "fill=yellow"),
+      circle(0, 0, 1.6, "fill=white"),
+      rect(-3.2, 3.2, 6.4, 1.3, "fill=gray"),
+    ];
+    const length = 32 * clamp(numberProp(props, "out", 0), 0, 1);
+    if (length > 1) {
+      out.push(
+        rect(4.5, 3, length, 1.2, "fill=white"),
+        rect(4.5 + length, 2.4, 0.9, 2.4, "fill=gray"),
+      );
+      for (let x = 7; x < length; x += 3)
+        out.push(
+          line(
+            [
+              [4.5 + x, 3],
+              [4.5 + x, 4.2],
+            ],
+            "width=1",
+          ),
+        );
+    }
+    return out;
+  },
+});
+
+define({
+  name: "ruler",
+  summary: "a 30 cm ruler lying flat",
+  draw() {
+    const ticks: ThingPiece[] = [];
+    for (let i = 0; i <= 30; i++)
+      ticks.push(
+        line(
+          [
+            [-15 + i, -1.2],
+            [-15 + i, i % 5 === 0 ? 0 : -0.2],
+          ],
+          "width=1",
+        ),
+      );
+    return [rect(-15.5, -1.4, 31, 2.8, "fill=yellow"), ...ticks];
+  },
+});
+
+define({
+  name: "spirit-level",
+  aliases: ["level"],
+  summary: "a spirit level; tilt=-5..5 moves the bubble, green when level",
+  props: { tilt: "-5 to 5; 0 is level" },
+  draw(props) {
+    const tilt = clamp(numberProp(props, "tilt", 0), -5, 5);
+    const level = Math.abs(tilt) < 0.3;
+    return [
+      rect(-30, -3.4, 60, 6.8, "fill=yellow"),
+      rect(-25, -1.2, 6, 2.4, "fill=white"),
+      rect(19, -1.2, 6, 2.4, "fill=white"),
+      rect(-8, -2, 16, 4, "fill=white"),
+      line(
+        [
+          [-2, -2],
+          [-2, 2],
+        ],
+        "width=1",
+      ),
+      line(
+        [
+          [2, -2],
+          [2, 2],
+        ],
+        "width=1",
+      ),
+      ellipse(tilt * 0.9, 0, 1.6, 1.1, `fill=${level ? "green" : "orange"}`),
+    ];
+  },
+});
+
+define({
+  name: "square",
+  aliases: ["set-square", "try-square"],
+  summary: "a carpenter's square (an L with a scale)",
+  draw() {
+    const ticks = [0, 1, 2, 3, 4, 5, 6].map((i) =>
+      line(
+        [
+          [-9, -12 + i * 3.4],
+          [-7, -12 + i * 3.4],
+        ],
+        "width=1",
+      ),
+    );
+    return [
+      shape(
+        [
+          [-9, -15],
+          [-5.4, -15],
+          [-5.4, 11.4],
+          [10, 11.4],
+          [10, 15],
+          [-9, 15],
+        ],
+        "fill=white",
+      ),
+      ...ticks,
+    ];
+  },
+});
+
+define({
+  name: "clamp",
+  aliases: ["g-clamp"],
+  summary: "a G-clamp with a screw and a handle",
+  draw: () => [
+    shape(
+      [
+        [8, -11],
+        [-6.4, -11],
+        [-10, -7.4],
+        [-10, 7.4],
+        [-6.4, 11],
+        [8, 11],
+        [8, 8],
+        [-5.4, 8],
+        [-7, 6.4],
+        [-7, -6.4],
+        [-5.4, -8],
+        [8, -8],
+      ],
+      "fill=gray",
+    ),
+    line(
+      [
+        [0, -14],
+        [0, 1],
+      ],
+      "width=2",
+    ),
+    line(
+      [
+        [-3.8, -14],
+        [3.8, -14],
+      ],
+      "width=2.4",
+    ),
+    rect(-2.6, 1, 5.2, 1.8, "fill=gray"),
+  ],
+});
+
+define({
+  name: "vise",
+  aliases: ["vice"],
+  summary: "a bench vise; things put in it are held between the jaws, things on it sit on top",
+  inside: { x: -5, y: -6, w: 10, h: 10 },
+  top: -6,
+  draw: () => [
+    shape(
+      [
+        [-15, 12],
+        [15, 12],
+        [13, 4],
+        [-13, 4],
+      ],
+      "fill=gray",
+    ),
+    rect(-13, -6, 8, 11, "fill=gray"),
+    rect(5, -6, 8, 11, "fill=gray"),
+    rect(-22, 3, 8, 3.4, "fill=gray"),
+    line(
+      [
+        [13, -0.6],
+        [24, -0.6],
+      ],
+      "width=2",
+    ),
+    circle(25, -0.6, 1.6, "fill=gray"),
+  ],
+});
+
+define({
+  name: "utility-knife",
+  aliases: ["box-cutter", "stanley-knife"],
+  summary: "a utility knife with a snap-off blade",
+  draw: () => [
+    rect(-9, -2.2, 14, 4.4, "fill=yellow"),
+    rect(-9, -2.2, 3, 4.4, "fill=orange"),
+    shape(
+      [
+        [5, -2.2],
+        [12, -2.2],
+        [14.4, 2.2],
+        [5, 2.2],
+      ],
+      "fill=gray",
+    ),
+    line(
+      [
+        [8, -2.2],
+        [8, 2.2],
+      ],
+      "width=1",
+    ),
+    rect(-1, -3, 4, 1, "fill=gray"),
+  ],
+});
+
+define({
+  name: "scissors",
+  summary: "a pair of scissors with red handles",
+  draw: () => [
+    shape(
+      [
+        [-4.8, -14],
+        [-3.2, -14],
+        [3.6, 4],
+        [1.6, 5.2],
+      ],
+      "fill=gray",
+    ),
+    shape(
+      [
+        [4.8, -14],
+        [3.2, -14],
+        [-3.6, 4],
+        [-1.6, 5.2],
+      ],
+      "fill=gray",
+    ),
+    ellipse(4, 9, 3, 4, "fill=red"),
+    ellipse(-4, 9, 3, 4, "fill=red"),
+    circle(0, -4.5, 0.9, "fill=white"),
+  ],
+});
+
+define({
+  name: "allen-key",
+  aliases: ["hex-key"],
+  summary: "an allen (hex) key",
+  draw: () => [
+    shape(
+      [
+        [-6.8, -14],
+        [-5.2, -14],
+        [-5.2, 8.2],
+        [11, 8.2],
+        [11, 9.8],
+        [-6.8, 9.8],
+      ],
+      "fill=gray",
+    ),
+  ],
+});
+
+define({
+  name: "pencil",
+  aliases: ["carpenter-pencil"],
+  summary: "a carpenter's pencil, tip down",
+  draw: () => [
+    shape(
+      [
+        [-1.1, -9],
+        [1.1, -9],
+        [1.1, 6],
+        [0, 8.4],
+        [-1.1, 6],
+      ],
+      "fill=red",
+    ),
+    shape(
+      [
+        [-1.1, 6],
+        [1.1, 6],
+        [0, 8.4],
+      ],
+      "fill=orange",
+    ),
+    line(
+      [
+        [-0.2, 7.6],
+        [0.2, 7.6],
+      ],
+      "width=1.2",
+    ),
+    line(
+      [
+        [-1.1, -6],
+        [1.1, -6],
+      ],
+      "width=1",
+    ),
+  ],
+});
+
+define({
+  name: "staple-gun",
+  aliases: ["tacker"],
+  summary: "a staple gun",
+  draw: () => [
+    rect(-9, 0, 18, 3.4, "fill=gray"),
+    shape(
+      [
+        [-10, 0],
+        [-9, -4],
+        [4, -6],
+        [10, 0],
+      ],
+      "fill=red",
+    ),
+    circle(8, -0.4, 0.9, "fill=white"),
+    rect(9, 0.6, 2, 2.8, "fill=gray"),
+  ],
+});
