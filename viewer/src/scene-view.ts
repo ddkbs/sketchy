@@ -7,6 +7,7 @@ import { slug, toPngBase64, toSvgString } from "./export.js";
 import { fitText, renderScene, type RenderedScene } from "./render.js";
 import { pictureHtml, stepSvg } from "./step-export.js";
 import { applyStep, drawHighlights } from "./steps.js";
+import { enableInteraction } from "./interact.js";
 import { el, mathLine } from "./draw.js";
 import { layoutLabel, splitMath } from "../../src/math/inline.js";
 import { fmtValue } from "../../src/packs/data/plot.js";
@@ -51,6 +52,7 @@ export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): 
   const tooltip = div("tooltip");
   tooltip.hidden = true;
   const rendered = renderScene(scene, FONT_CSS);
+  enableInteraction(rendered);
   rendered.svg.style.maxWidth = `${scene.width}px`;
   // Wide screens: large scenes scroll sideways rather than shrinking text into illegibility.
   // Phones: fit the whole drawing to the width; a tap opens it fullscreen, where it can be panned.
@@ -434,6 +436,8 @@ function wireInteractions(
         event,
       );
     }
+    const tip = target.closest("[data-tip]")?.getAttribute("data-tip");
+    if (tip) return show(esc(tip), event);
     const g = target.closest<SVGGElement>(".element");
     const id = g?.getAttribute("data-id") ?? "";
     const node = nodes.get(id);

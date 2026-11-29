@@ -20,7 +20,11 @@ export function applyStep(
   rendered.step = index;
   // Figures show the values the steps so far assigned.
   const state = stateAt(scene.steps, index);
-  rendered.figures.forEach((view) => view.setState(state, animate));
+  const keys = index === undefined ? [] : (scene.steps[index]?.highlight ?? []);
+  rendered.figures.forEach((view) => {
+    view.interaction?.focus?.(keys, animate);
+    view.setState(state, animate);
+  });
   drawHighlights(scene, rendered, index, animate);
 }
 
@@ -64,11 +68,22 @@ export function drawHighlights(
     const view = rendered.figures.get(f.id);
     if (!view) continue;
     // Where they end up: a slider may still be gliding there, or the reader is dragging one.
-    const prims = layoutFigure(view.fig, view.state, view.live).prims;
+    const state = { ...view.state, ...view.interaction?.state?.() };
+    const prims = layoutFigure(view.fig, state, view.live).prims;
     const keys = new Set(prims.map((p) => p.key).filter((k): k is string => !!k));
+    // A zoomable map keeps its marks inside the camera, so they fly along.
+    const camera = view.interaction?.markLayer?.();
     for (const key of step.highlight) {
       if (!keys.has(key)) continue;
       const b = bounds(prims.filter((p) => p.key === key));
+      if (camera) {
+        const r = { x: b.x, y: b.y, width: b.w, height: b.h };
+        for (const m of markRect(rendered, `hl-${f.id}-${key}-${index}`, r, marks[key])) {
+          m.classList.add("cam-mark");
+          camera.appendChild(m);
+        }
+        continue;
+      }
       circle(`${f.id}-${key}`, { x: f.x + b.x, y: f.y + b.y, width: b.w, height: b.h }, key);
     }
   }

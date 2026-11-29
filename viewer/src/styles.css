@@ -474,3 +474,44 @@ button:disabled {
 .frame.tap-zoom .canvas > svg {
   cursor: zoom-in;
 }
+
+/* Maps: hover names a country, a click flies to it, wheel/pinch zoom, drag pans. */
+.map-figure {
+  outline: none;
+  touch-action: pan-y;
+}
+.map-figure.zoomed {
+  touch-action: none;
+  cursor: grab;
+}
+.map-figure.panning {
+  cursor: grabbing;
+}
+.map-shape {
+  cursor: pointer;
+  outline: none;
+}
+.map-shape path {
+  pointer-events: visible;
+  transition:
+    stroke 0.15s,
+    stroke-width 0.15s;
+}
+.map-shape:hover path,
+.map-shape:focus-visible path {
+  stroke: var(--accent);
+  stroke-width: 2.2px;
+}
+.map-cam path {
+  vector-effect: non-scaling-stroke;
+}
+.map-figure:focus-visible .map-view {
+  outline: 2px solid var(--control);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-shape path {
+    transition: none;
+  }
+}

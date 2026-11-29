@@ -69,6 +69,21 @@ onTheme(() => {
 type Anchor = { x: number; y: number };
 
 /**
+ * What the live viewer adds to a figure (a map's camera, a timeline's folds).
+ * Exports render without one, so they show the full, static drawing.
+ */
+export interface FigureInteraction {
+  /** Extra layout state, such as which timeline details are open. */
+  state?(): FigureState;
+  /** Called after every paint with the primitives and the nodes drawn for them. */
+  painted(root: SVGGElement, drawn: Map<Element, Primitive>, animate: boolean): void;
+  /** The step's highlights, before the figure repaints for the step. */
+  focus?(keys: string[], animate: boolean): void;
+  /** Where step marks for this figure go, when they must move with it. */
+  markLayer?(): SVGGElement | undefined;
+}
+
+/**
  * One figure in the drawing: it lays itself out for the current step state
  * and slider values and repaints, animating what moved.
  */
@@ -77,6 +92,9 @@ export class FigureView {
   /** Slider values the user dragged; they win over the step's values. */
   live: Env = {};
   prims: Primitive[] = [];
+  /** The zoomable frame the layout reported, if any. */
+  camera?: { x: number; y: number; w: number; h: number };
+  interaction?: FigureInteraction;
   private anchors = new Map<string, Anchor>();
   private tween = 0;
 
@@ -117,7 +135,10 @@ export class FigureView {
   }
 
   redraw(animate: boolean): void {
-    this.prims = layoutFigure(this.fig, this.state, this.live).prims;
+    const state = { ...this.state, ...this.interaction?.state?.() };
+    const layout = layoutFigure(this.fig, state, this.live);
+    this.prims = layout.prims;
+    this.camera = layout.camera;
     this.paint(this.prims, animate);
   }
 
@@ -148,6 +169,7 @@ export class FigureView {
     this.g.appendChild(root);
     const groups = new Map<string, SVGGElement>();
     const anchors = new Map<string, Anchor>();
+    const drawn = new Map<Element, Primitive>();
     prims.forEach((p, i) => {
       let parent: SVGGElement = root;
       if (p.move) {
@@ -162,9 +184,16 @@ export class FigureView {
       }
       const node = paintPrimitive(this.pen, p, `${this.fig.id}:${p.move ?? p.key ?? i}`);
       if (p.key) node.setAttribute("data-key", p.key);
+      if (p.tip) {
+        node.setAttribute("data-tip", p.tip);
+        // Exports show the tip as the browser's tooltip; the live viewer has its own.
+        if (!this.interaction) node.appendChild(el("title")).textContent = p.tip;
+      }
+      drawn.set(node, p);
       parent.appendChild(node);
     });
     this.anchors = anchors;
+    this.interaction?.painted(root, drawn, animate);
     if (!animate) return;
     // Painted packs (UI screens) animate their own pieces: pages slide, sheets rise.
     const custom = (g: SVGGElement) =>
