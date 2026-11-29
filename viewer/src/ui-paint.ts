@@ -971,7 +971,7 @@ const PARTS: Record<string, PartFn> = {
     const before = memory.get(c.seed) as boolean | undefined;
     set(before ?? !!d.on, false);
     memory.set(c.seed, !!d.on);
-    if (before !== undefined && before !== !!d.on)
+    if (before !== undefined && before !== !!d.on && typeof requestAnimationFrame === "function")
       requestAnimationFrame(() => requestAnimationFrame(() => set(!!d.on, true)));
     let on = !!d.on;
     const flip = () => {
@@ -1068,7 +1068,7 @@ const PARTS: Record<string, PartFn> = {
     const before = memory.get(c.seed) as number | undefined;
     select(before ?? active, false);
     memory.set(c.seed, active);
-    if (before !== undefined && before !== active)
+    if (before !== undefined && before !== active && typeof requestAnimationFrame === "function")
       requestAnimationFrame(() => requestAnimationFrame(() => select(active, true)));
   },
 
