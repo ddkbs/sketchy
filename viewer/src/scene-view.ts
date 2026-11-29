@@ -1,3 +1,4 @@
+import { figureSliders } from "../../src/figures/index.js";
 import type { LaidOutScene } from "../../src/scene/laid-out.js";
 import { createAnnotator, describeMarks, type Annotator, type Tool } from "./annotate.js";
 import { FONT_CSS } from "./fonts.js";
@@ -299,9 +300,7 @@ function sliderPanel(
 ): { panel: HTMLElement; sync: () => void } | undefined {
   const rows: { sync: () => void; el: HTMLElement }[] = [];
   for (const view of rendered.figures.values()) {
-    const spec = view.fig.spec;
-    if (spec.kind !== "plot" && spec.kind !== "draw") continue;
-    for (const s of spec.sliders) {
+    for (const s of figureSliders(view.fig)) {
       if (s.hidden) continue;
       const row = div("slider");
       const name = document.createElement("span");
