@@ -214,3 +214,20 @@ function readItem(text: string, fail: (why: string) => never): StageItem {
     ...(parsed.tone ? { tone: parsed.tone } : {}),
   };
 }
+
+/** Targets that do not exist and things that would end up inside themselves. */
+export function stageIssues(data: StageData): string[] {
+  const issues: string[] = [];
+  const ids = new Set(data.items.map((i) => i.id));
+  const rels = [
+    ...data.items.map((i) => ({ id: i.id, rel: i.rel })),
+    ...data.changes.map((c) => ({ id: c.id, rel: c.rel ?? undefined })),
+  ];
+  for (const { id, rel } of rels) {
+    if (!rel) continue;
+    if (!ids.has(rel.target))
+      issues.push(`${id} is ${rel.kind} "${rel.target}", which is no thing here`);
+    else if (rel.target === id) issues.push(`${id} cannot be ${rel.kind} itself`);
+  }
+  return issues;
+}
