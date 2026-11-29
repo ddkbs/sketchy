@@ -1,5 +1,5 @@
-import { lineHeight, measureText } from "../layout/text.js";
-import { FIG_FONT, SERIES, bounds, measure, shift, titlePrims } from "./common.js";
+import { lineHeight, measureText } from "../../layout/text.js";
+import { FIG_FONT, SERIES, bounds, measure, shift, titlePrims } from "../../figures/common.js";
 import type {
   FigureLayout,
   FigureState,
@@ -8,7 +8,7 @@ import type {
   TemplateItem,
   TemplateKind,
   TemplateSpec,
-} from "./types.js";
+} from "../../figures/types.js";
 
 /**
  * Layout templates: familiar explanation shapes where Claude only names the

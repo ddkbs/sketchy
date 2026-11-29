@@ -10,8 +10,8 @@ import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json" with { type: "json" };
-import { FIG_FONT, bounds, measure, shift, titlePrims } from "./common.js";
-import type { FigureLayout, Ink, MapSpec, Primitive } from "./types.js";
+import { FIG_FONT, bounds, measure, shift, titlePrims } from "../../figures/common.js";
+import type { FigureLayout, Ink, MapSpec, Primitive } from "../../figures/types.js";
 
 /**
  * Maps from Natural Earth country outlines (via world-atlas): the model names

@@ -1,6 +1,6 @@
 import type { Env } from "../../src/figures/expr.js";
 import { layoutFigure } from "../../src/figures/index.js";
-import { sliderEnv } from "../../src/figures/plot.js";
+import { sliderEnv } from "../../src/packs/data/plot.js";
 import type { FigureState, Ink, Primitive } from "../../src/figures/types.js";
 import type { LaidOutFigure } from "../../src/scene/laid-out.js";
 import { arrowHead, el, fadeOut, mathLine, opts, penIn, text, type Pen } from "./draw.js";

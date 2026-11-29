@@ -1,11 +1,11 @@
 import { SceneError } from "./builder.js";
 import { isTheme, registry, THEME_NAMES } from "../core/index.js";
 import "../packs/index.js";
-import { parseTree, parseValues } from "../figures/data.js";
-import { emptyDraw, parseDrawLine } from "../figures/draw.js";
-import { emptyMap, MAP_REGIONS, parseMapLine, regionBox } from "../figures/map.js";
-import { parseSmiles, SmilesError } from "../figures/molecule.js";
-import { emptyTemplate, parseTemplateLine, TEMPLATE_KINDS } from "../figures/templates.js";
+import { parseTree, parseValues } from "../packs/general/structures.js";
+import { emptyDraw, parseDrawLine } from "../packs/general/draw.js";
+import { emptyMap, MAP_REGIONS, parseMapLine, regionBox } from "../packs/geo/map.js";
+import { parseSmiles, SmilesError } from "../packs/science/molecule.js";
+import { emptyTemplate, parseTemplateLine, TEMPLATE_KINDS } from "../packs/general/templates.js";
 import { splitTop } from "../figures/expr.js";
 import type {
   ChartSpec,

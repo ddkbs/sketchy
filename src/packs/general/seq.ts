@@ -3,8 +3,8 @@
  * messages in time order (self calls loop back), notes over participants.
  * Columns widen until every message label fits between its ends.
  */
-import { FIG_FONT, measure, round1, titlePrims } from "./common.js";
-import type { FigureLayout, Primitive, SeqSpec } from "./types.js";
+import { FIG_FONT, measure, round1, titlePrims } from "../../figures/common.js";
+import type { FigureLayout, Primitive, SeqSpec } from "../../figures/types.js";
 
 const HEAD_H = 42;
 const ROW_H = 46;

@@ -1,4 +1,4 @@
-import { OBJECT_NAMES } from "./figures/draw.js";
+import { OBJECT_NAMES } from "./packs/general/draw.js";
 
 /**
  * Explanation patterns shipped to Claude as server instructions and prompts.

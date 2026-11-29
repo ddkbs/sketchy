@@ -3,7 +3,7 @@
  * queues and trees. Steps may replace the contents or move pointers; equal
  * values keep a move id so the viewer can animate swaps and pushes.
  */
-import { FIG_FONT, measure, round1, titlePrims } from "./common.js";
+import { FIG_FONT, measure, round1, titlePrims } from "../../figures/common.js";
 import type {
   DataSpec,
   FigureLayout,
@@ -11,7 +11,7 @@ import type {
   Primitive,
   TreeNode,
   TreeSpec,
-} from "./types.js";
+} from "../../figures/types.js";
 
 /** "[5, 2, 8]", "5 2 8" or "Ann, Bob Smith" → values. Commas win over spaces. */
 export function parseValues(text: string): string[] {

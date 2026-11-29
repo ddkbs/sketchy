@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { layoutFigure } from "../src/figures/index.js";
-import { findCountry, regionBox } from "../src/figures/map.js";
-import { parseSmiles } from "../src/figures/molecule.js";
+import { findCountry, regionBox } from "../src/packs/geo/map.js";
+import { parseSmiles } from "../src/packs/science/molecule.js";
 import type { MapSpec, Primitive } from "../src/figures/types.js";
 import { parseCompact } from "../src/scene/compact.js";
 

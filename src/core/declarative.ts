@@ -16,7 +16,7 @@
  * A symbol is used like any block: "beaker b1 [in <group>] [: title]"; draw
  * lines below it paint on top, so a scene can add labels and arrows.
  */
-import { emptyDraw, parseDrawLine } from "../figures/draw.js";
+import { emptyDraw, parseDrawLine } from "../packs/general/draw.js";
 import type { DrawSpec } from "../figures/types.js";
 import { CORE_VERSION, type FigureBlock, type Pack, type PackManifest } from "./pack.js";
 import { PackError } from "./registry.js";

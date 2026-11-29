@@ -9,7 +9,7 @@ import { pictureHtml, stepSvg } from "./step-export.js";
 import { applyStep, drawHighlights } from "./steps.js";
 import { el, mathLine } from "./draw.js";
 import { layoutLabel, splitMath } from "../../src/math/inline.js";
-import { fmtValue } from "../../src/figures/plot.js";
+import { fmtValue } from "../../src/packs/data/plot.js";
 import { INK } from "./palette.js";
 
 /** What the view needs from its surroundings (the MCP host or a dev page). */

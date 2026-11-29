@@ -1,7 +1,14 @@
-import { FIG_FONT, bounds, measure, round1, shift, titlePrims } from "./common.js";
-import { compile, evaluate, ExprError, isReservedName, splitTop, type Env } from "./expr.js";
+import { FIG_FONT, bounds, measure, round1, shift, titlePrims } from "../../figures/common.js";
+import {
+  compile,
+  evaluate,
+  ExprError,
+  isReservedName,
+  splitTop,
+  type Env,
+} from "../../figures/expr.js";
 import { OBJECTS } from "./objects.js";
-import { sliderEnv } from "./plot.js";
+import { sliderEnv } from "../data/plot.js";
 import type {
   DrawGeometry,
   DrawShape,
@@ -11,7 +18,7 @@ import type {
   Ink,
   MarkKind,
   Primitive,
-} from "./types.js";
+} from "../../figures/types.js";
 
 /**
  * Free drawing: shapes on a small canvas of their own, for what boxes and

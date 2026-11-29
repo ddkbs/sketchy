@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bounds, measure } from "../src/figures/common.js";
-import { fitLines } from "../src/figures/draw.js";
+import { fitLines } from "../src/packs/general/draw.js";
 import { layoutFigure } from "../src/figures/index.js";
 import type { DrawSpec } from "../src/figures/types.js";
 import { parseCompact } from "../src/scene/compact.js";

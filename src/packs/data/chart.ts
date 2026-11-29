@@ -11,8 +11,8 @@ import {
   round1,
   shift as offset,
   titlePrims,
-} from "./common.js";
-import type { ChartSpec, FigureLayout, Ink, Primitive } from "./types.js";
+} from "../../figures/common.js";
+import type { ChartSpec, FigureLayout, Ink, Primitive } from "../../figures/types.js";
 
 const PLOT_H = 220;
 

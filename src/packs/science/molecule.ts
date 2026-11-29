@@ -1,5 +1,5 @@
-import { FIG_FONT, bounds, shift, titlePrims } from "./common.js";
-import type { FigureLayout, Ink, MoleculeSpec, Primitive } from "./types.js";
+import { FIG_FONT, bounds, shift, titlePrims } from "../../figures/common.js";
+import type { FigureLayout, Ink, MoleculeSpec, Primitive } from "../../figures/types.js";
 
 /**
  * Structural formulas from SMILES, the line notation models know well:

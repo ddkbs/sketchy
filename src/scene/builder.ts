@@ -1,8 +1,8 @@
 import type { PartIndex } from "../parts/index.js";
 import { resolveIcon } from "../icons.js";
 import { evaluate, ExprError } from "../figures/expr.js";
-import { parseTree, parseValues } from "../figures/data.js";
-import { validatePlot } from "../figures/plot.js";
+import { parseTree, parseValues } from "../packs/general/structures.js";
+import { validatePlot } from "../packs/data/plot.js";
 import { stateNames } from "../figures/index.js";
 import { isTheme, THEME_NAMES } from "../core/theme.js";
 import type { FigureState, SceneFigure } from "../figures/types.js";

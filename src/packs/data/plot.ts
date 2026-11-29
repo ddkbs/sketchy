@@ -3,7 +3,7 @@
  * asymptotes, parametric curves, shaded areas, points, guide lines, vectors
  * and slider values. Everything is in figure-local pixels.
  */
-import { compile, evaluate, ExprError, type Env } from "./expr.js";
+import { compile, evaluate, ExprError, type Env } from "../../figures/expr.js";
 import {
   FIG_FONT,
   SERIES,
@@ -13,8 +13,8 @@ import {
   piTicks,
   round1,
   titlePrims,
-} from "./common.js";
-import type { FigureLayout, FigureState, Ink, PlotSpec, Primitive } from "./types.js";
+} from "../../figures/common.js";
+import type { FigureLayout, FigureState, Ink, PlotSpec, Primitive } from "../../figures/types.js";
 
 const BODY_W = 440;
 const BODY_H = 300;
