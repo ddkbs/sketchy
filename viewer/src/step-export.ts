@@ -18,6 +18,9 @@ export function freezeStep(scene: LaidOutScene, rendered: RenderedScene, index: 
     g.classList.remove("dim");
     g.setAttribute("opacity", DIM_OPACITY);
   }
+  // A step's glow is part of its picture too, so the export keeps the lit ink.
+  rendered.svg.querySelectorAll("[data-ink]").forEach((n) => n.removeAttribute("data-ink"));
+  rendered.svg.querySelectorAll(".lit").forEach((n) => n.classList.remove("lit"));
   // Exports drop the live overlay; here the marks are part of the picture.
   rendered.overlay.setAttribute("class", "layer-marks");
 }
