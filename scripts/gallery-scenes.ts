@@ -139,23 +139,6 @@ Customers`,
   },
   {
     section: "Stages",
-    title: "Chopping vegetables",
-    scene: `stage c : Mise en place
-board b
-onion o on b ~ Onion
-carrot r on b ~ Carrot
-knife k right of b
-@1 k on b
-@2 o state=chopped
-@3 r state=chopped
-@3 k right of b
-
-step Knife: Take the knife to the board. | c[k]
-step Onion: Chop the onion finely. | c[o]:pulse:orange
-step Carrot: Then the carrot. | c[r]`,
-  },
-  {
-    section: "Stages",
     title: "Everyday things and icons",
     scene: `stage d : On the way to school
 house h ~ Home

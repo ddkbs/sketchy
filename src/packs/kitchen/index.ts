@@ -78,6 +78,22 @@ step Boil: Bubbles and steam: it boils. | t[p]:pulse
 step Pour: Pour the water over the tea. | t[m]
 step Steep: Let it steep for three minutes. | t[m]:wiggle`,
       },
+      {
+        title: "Chopping vegetables",
+        scene: `stage c : Mise en place
+board b
+onion o on b ~ Onion
+carrot r on b ~ Carrot
+knife k right of b
+@1 k on b
+@2 o state=chopped
+@3 r state=chopped
+@3 k right of b
+
+step Knife: Take the knife to the board. | c[k]
+step Onion: Chop the onion finely. | c[o]:pulse:orange
+step Carrot: Then the carrot. | c[r]`,
+      },
     ],
   },
   figures: [recipeBlock],
