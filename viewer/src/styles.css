@@ -680,3 +680,14 @@ button:disabled {
     transform: rotate(360deg);
   }
 }
+
+.fx-flow {
+  stroke-dasharray: 5 4;
+  animation: fx-flow 0.6s linear infinite;
+}
+
+@keyframes fx-flow {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
