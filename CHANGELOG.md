@@ -11,8 +11,10 @@ All notable changes to this project are documented here. The format follows
 - Packs: Sketchy's blocks now come in packs with a manifest (name, blocks, layout rules, docs, examples): `general` as the fallback, `circuit`, `data`, `science`, `geo`, and the new `process` and `ui`. It stays one `sketch` tool; a block keyword finds its pack, `<pack>.<block>` works too, and `pack <name>` applies the pack's layout rules.
 - `help` and `help <pack>` as the whole scene return the pack docs, and the tool description lists the installed packs in one line.
 - Flowcharts (`process` pack): start, task, decision, input/output, event, timer and end items ranked along their arrows, with optional swimlanes (`lane <name>`).
-- Wireframes (`ui` pack): phone, browser and desktop screens from widgets (nav, header, text, input, buttons, image, list, card, toggle, checkbox, tabs) with margin notes.
-- Themes: `theme whiteboard`, `theme blueprint` and `theme chalk` next to the default `paper`, for every pack.
+- App and web screens (`ui` pack): `screen <id> phone|tablet|browser|desktop clean|ios|material|wireframe [dark]` with nav and tab bars, headers, inputs, search, buttons, images, lists, cards, toggles, checkboxes, radios, tabs, badges, avatars, modals, sheets, toasts and hand-written margin notes. Pages, taps, toggles, loading lists and modals animate from step to step, hover and press respond in the viewer, and several screens with arrows make a user flow. Older `wireframe` blocks still render, in the new default look.
+- Themes: `theme whiteboard`, `theme blueprint` and `theme chalk` next to the default `paper`, for every pack. The viewer's toolbar, steps, sliders, download panel and tooltips follow the theme with readable contrast.
+- Interactive maps: hovering names a country, a click flies to it, the wheel or a pinch zooms, dragging pans, a double click resets, and steps fly the map to the countries they mark. Keyboard: Tab, Enter, + and −, arrows and 0.
+- Interactive timelines: entries open their small print on hover, click or Enter, steps open the entry they mark, and `timeline <id> scroll` keeps a long timeline readable and scrolls to each step's entry.
 - Your own packs: JSON files in `~/.sketchy/packs` or `SKETCHY_PACKS` with symbols written in the draw language; they cannot run code. `sketchy pack init`, `pack validate` and `pack list` help writing them.
 - "Sketchy noticed" now catches a misspelled block keyword that fell back to a box and names the block that was probably meant.
 - Download single steps: in drawings with steps, **Download** lets you pick steps and PNG, SVG or HTML, and saves one file per step.
@@ -22,8 +24,15 @@ All notable changes to this project are documented here. The format follows
 - Draw on your own pictures: a `photo` line puts a picture under a `draw` block, from a file path, an https URL or a `find_image` id, and circles, arrows, text and step marks go on top. The canvas takes the picture's shape. In the chat skill, uploaded files work the same way.
 - Step marks: a step can mark each target its own way instead of the red box, with a circle, a short underline, a highlighter stroke or a pointing arrow, in red, blue, green, orange, purple or yellow (`step Title: text | dns:circle:blue db:underline a->b:marker`).
 
+### Changed
+
+- Flowcharts stay on paper unless a theme is asked for, and read more cleanly: steps keep to their row, yes/no labels sit at the decision, loops run back below their lane, and lanes have tinted heads.
+- Exports draw the whole drawing afresh, so a zoomed map or folded timeline still exports complete and readable without scripts.
+
 ### Fixed
 
+- The did-you-mean hint now also covers misspelled block headers with arguments, survives an error further down, and points chart types to `chart <id> <type>`. A line that ends a plot or chart block early gets a note, and `help data` shows chart rows (`Q1 | 10`).
+- Terminal images drew only part of some icons (a circle after a path went missing).
 - Steps that set or circle an unknown id now name the scene's drawings and sliders and suggest the right one ("did you mean k?"). The docs use `<draw-id>` instead of the example name `pic`, which models copied literally.
 - Exporting a step keeps its marks and dimmed elements; before, every export showed the whole drawing.
 - Long photo credits no longer stretch a drawing without end: they are shortened and wrapped to two lines under the photo.
