@@ -185,6 +185,11 @@ export class FigureView {
       }
       const node = paintPrimitive(this.pen, p, `${this.fig.id}:${p.move ?? p.key ?? i}`);
       if (p.key) node.setAttribute("data-key", p.key);
+      if (p.fx) {
+        node.classList.add("fx", `fx-${p.fx}`);
+        // Out of step with each other, like real steam and bubbles.
+        node.style.animationDelay = `${-((i * 0.37) % 2.6).toFixed(2)}s`;
+      }
       if (p.tip) {
         node.setAttribute("data-tip", p.tip);
         // Exports show the tip as the browser's tooltip; the live viewer has its own.
