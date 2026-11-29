@@ -158,8 +158,10 @@ function plan(data: StageData, stage: number): Plan {
       const [ix, iy] = rel(g, t.inside.x, t.inside.y + t.inside.h);
       row(byKind("in"), ix + (t.inside.w * g.s) / 2, iy, t.inside.w * g.s * 0.96);
     } else row(byKind("in"), 0, 0, w * 0.9);
+    // Hovering things keep a clear gap, a tenth of their own height at least.
     let above = topY - 4;
     for (const k of byKind("above")) {
+      above -= Math.max(0, -kidExt.get(k)!.t * 0.1);
       put(k, 0, above);
       above += kidExt.get(k)!.t - 3;
     }
@@ -295,7 +297,8 @@ function fxPieces(g: Geometry, props: Record<string, string>): { lines: string[]
         [0.05, -1.25],
       ] as const) {
         const [cx, cy] = [sx * w, sy * h];
-        const r = 2.2 * f;
+        // Stars grow with the thing, so a person sparkles as visibly as an egg.
+        const r = Math.max(2.2 * f, Math.max(w, h) * 0.07);
         const q = r * 0.3;
         out.push({
           lines: [
