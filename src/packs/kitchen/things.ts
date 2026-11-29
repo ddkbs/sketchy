@@ -272,3 +272,16 @@ defineThing({
     "line 44,-42 44,0 width=2.4",
   ],
 });
+
+defineThing({
+  name: "timer",
+  aliases: ["clock"],
+  summary: "a kitchen timer whose hand runs",
+  draw: () => [
+    "circle 0,0 4.5 fill=white",
+    "rect -0.8,-6.4 1.6 1.4 fill=gray",
+    { lines: ["line 0,-3.4 0,3.4 width=1.6", "circle 0,-3.2 0.5 fill=red"], fx: "spin" },
+  ],
+});
+
+// Ingredients.
