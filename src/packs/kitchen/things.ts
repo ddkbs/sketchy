@@ -495,3 +495,13 @@ defineThing({
     "rect -4,0 8 4 fill=blue",
   ],
 });
+
+defineThing({
+  name: "oil",
+  aliases: ["bottle"],
+  summary: "a bottle of oil",
+  draw: () => [
+    "shape -3,-2 -1,-6 -1,-10 1,-10 1,-6 3,-2 3,10 -3,10 fill=yellow",
+    "rect -1.2,-11.4 2.4 1.6 fill=gray",
+  ],
+});
