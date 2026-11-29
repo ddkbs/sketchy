@@ -144,3 +144,73 @@ function readRest(text: string, fail: (why: string) => never, usage: string): Re
   }
   return out;
 }
+
+/** Reads one line of a stage block; false when it is not a stage line. */
+export function parseStageLine(
+  data: StageData,
+  line: string,
+  fail: (why: string) => never,
+): boolean {
+  const text = line.trim();
+  if (!text) return false;
+  const change = /^@(\d+)\s+(\S+)(?:\s+(.*))?$/.exec(text);
+  if (change) {
+    const at = Number(change[1]);
+    const [first, rest = ""] = [change[2]!, change[3] ?? ""];
+    // "@3 egg e2 in b" brings a new thing in at stage 3.
+    const second = rest.split(/\s+/)[0] ?? "";
+    const known = data.items.some((i) => i.id === first);
+    if (
+      !known &&
+      isThingType(first) &&
+      ID.test(second) &&
+      !data.items.some((i) => i.id === second)
+    ) {
+      const item = readItem(`${first} ${rest}`, fail);
+      data.items.push({ ...item, from: at });
+      return true;
+    }
+    if (!known)
+      return fail(`@${at} names "${first}", which is no thing on this stage yet; ${CHANGE_USAGE}`);
+    const parsed = readRest(rest, fail, CHANGE_USAGE);
+    data.changes.push({ at, id: first, ...parsed });
+    return true;
+  }
+  // A line that names no thing ends the stage (a step, a node); one shaped like a stage line is a slip.
+  const first = text.split(/\s+/)[0]!;
+  if (!isThingType(first) && !STAGE_SHAPED.test(text)) return false;
+  const item = readItem(text, fail);
+  if (data.items.some((i) => i.id === item.id))
+    return fail(`"${item.id}" is on this stage already; change it with @<stage> ${item.id} …`);
+  data.items.push(item);
+  return true;
+}
+
+/** Looks like "<thing> <id> on <id>" or carries props, so an unknown thing name is a typo. */
+const STAGE_SHAPED =
+  /^\S+\s+[A-Za-z][\w-]*\s+(on|in|into|over|above|beside|left|right|next|onto|inside)\s|^\S+\s+[A-Za-z][\w-]*\s+\S*=/;
+
+const isThingType = (word: string) => word.startsWith("@") || !!findThing(word);
+
+function readItem(text: string, fail: (why: string) => never): StageItem {
+  const m = /^(\S+)\s+(\S+)(?:\s+(.*))?$/.exec(text);
+  if (!m) return fail(`expected: ${LINE_USAGE}`);
+  const [type, id, rest = ""] = [m[1]!, m[2]!, m[3] ?? ""];
+  if (!isThingType(type))
+    return fail(
+      `unknown thing "${type}"; use one of ${thingNames().join(", ")}, or @<lucide icon> for anything else`,
+    );
+  if (!ID.test(id)) return fail(`"${id}" is no id; ids are letters, digits, _ or -`);
+  const parsed = readRest(rest, fail, LINE_USAGE);
+  if (parsed.gone)
+    return fail("a thing starts on the stage; take it off later with @<n> <id> gone");
+  return {
+    id,
+    type: findThing(type)?.name ?? type,
+    props: parsed.props,
+    from: 0,
+    ...(parsed.rel ? { rel: parsed.rel } : {}),
+    ...(parsed.label ? { label: parsed.label } : {}),
+    ...(parsed.tone ? { tone: parsed.tone } : {}),
+  };
+}
