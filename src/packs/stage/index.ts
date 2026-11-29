@@ -15,6 +15,7 @@ import { allThings, thingNames } from "./things.js";
 export const stageBlock: FigureBlock<StageData> = {
   keyword: "stage",
   followsSteps: true,
+  parts: (data) => data.items.map((i) => i.id),
   create(args, { fail }) {
     const words = args.split(/\s+/).filter(Boolean);
     if (words.some((w) => w !== "plain")) return fail("expected: stage <id> [plain] [: title]");
