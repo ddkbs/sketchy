@@ -93,7 +93,7 @@ export const COMPACT_INSTRUCTIONS = `Sketchy draws hand-sketched, interactive di
 
 Patterns: flow (left-to-right chain + one step per stage), structure (groups for areas, dir down for hierarchies), comparison (one group per option, parallel nodes, !accent on the key difference), metaphor (real vs everyday group, dashed links), picture (a draw block of the thing itself, for atoms, forces, cells, orbits, geometry, machines; prefer it whenever boxes and arrows would hide the idea). 3-12 nodes, labels 1-4 words, details after ~. Icons sparingly; !accent on 1-2 elements. 3-7 steps.
 
-Timelines, cycles, pyramids, funnels, Venn diagrams, tables and mind maps have ready-made blocks; prefer them to building those shapes from boxes. Chemistry gets molecule blocks, geography and history get map blocks, geometry and physics get draw blocks with angle, measure, brace and axes. Pick the block that shows the idea, any subject.
+Timelines, cycles, pyramids, funnels, Venn diagrams, tables and mind maps have ready-made blocks; prefer them to building those shapes from boxes. Chemistry gets molecule blocks, geography and history get map blocks, geometry and physics get draw blocks with angle, measure, brace and axes. Processes and algorithms get flowchart blocks (with swimlanes), app and web screens get wireframe blocks. Pick the block that shows the idea, any subject; a scene that is just "help <pack>" explains a pack.
 If the reply says "Sketchy noticed", fix those spots with edit_sketch before you explain.
 
 Follow-ups: use edit_sketch to change the last drawing; send only what changes. For a new drawing, or after an error about a missing drawing, call sketch with the whole scene and the same ids; elements that stay keep their places.
@@ -107,7 +107,7 @@ remove <id> | remove <a> -> <b> | remove <drawing>[<shape name or number, counte
 Inside "draw <id>" lines, named shapes are replaced, an unnamed text with the same words is moved, others are added. Any step line replaces all steps. Other figures are replaced whole.`;
 
 export const COMPACT_SYNTAX = `Draw a whole scene and show it. One element per line:
-title <text> | subtitle <text> | dir right|down
+title <text> | subtitle <text> | dir right|down | theme paper|whiteboard|blueprint|chalk | pack <name> (its layout rules)
 group <id> <label> [in <parent>]
 <id> <label> [@icon] [(cylinder|person|note|circle|rounded|text)] [in <group>] [!accent|!muted] [file=<absolute path>] [~ hover text]
 <a> -> <b> [label] [!accent|!muted]   (--> dashed, <-> both ends)
