@@ -52,6 +52,8 @@ export const VIEWER_URL = new URL("../build/viewer.html", import.meta.url);
 export { SCENE_META_KEY } from "./views.js";
 
 export type ServerOptions = {
+  /** Lettering for scenes that name no font (SKETCHY_FONT). */
+  font?: string;
   parts: PartIndex;
   editor?: Editor;
   /** Photo search and grounding; omitted where only the drawing core runs. */
@@ -183,6 +185,7 @@ export function createServer(options: ServerOptions): McpServer {
   let lastScene: CompactScene | undefined;
 
   const draw = async (input: SketchInput, notes: string[] = []): Promise<CallToolResult> => {
+    if (!input.font && options.font) input = { ...input, font: options.font };
     try {
       const photos = options.photos;
       await resolvePhotos(input, photos?.photo);
