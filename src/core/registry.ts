@@ -35,6 +35,7 @@ export const CORE_KEYWORDS = new Set([
 export class PackRegistry {
   private readonly byName = new Map<string, Pack>();
   private readonly figures = new Map<string, { pack: string; block: FigureBlock }>();
+  private readonly coreBlocks = new Map<string, FigureBlock>();
   private readonly kindLayouts = new Map<string, KindLayout>();
   private readonly kindChecks = new Map<string, KindCheck>();
   /** Keywords a pack documents but the core still parses itself. */
@@ -65,6 +66,9 @@ export class PackRegistry {
       this.kindLayouts.set(kind, layout);
     for (const [kind, check] of Object.entries(pack.checks ?? {})) this.kindChecks.set(kind, check);
     for (const block of pack.figures ?? [])
+      if (block.core && block.kind && !this.coreBlocks.has(block.kind))
+        this.coreBlocks.set(block.kind, block);
+    for (const block of pack.figures ?? [])
       this.figures.set(block.keyword, { pack: m.name, block });
     const own = new Set((pack.figures ?? []).map((b) => b.keyword));
     for (const doc of m.blocks) if (!own.has(doc.name)) this.documented.set(doc.name, m.name);
@@ -82,6 +86,11 @@ export class PackRegistry {
       return found && found.pack === keyword.slice(0, dot) ? found : undefined;
     }
     return this.figures.get(keyword);
+  }
+
+  /** The block that parses the lines of a core figure kind, if a pack does. */
+  coreBlock(kind: string): FigureBlock | undefined {
+    return this.coreBlocks.get(kind);
   }
 
   /** The layout a pack registered for a core figure kind. */

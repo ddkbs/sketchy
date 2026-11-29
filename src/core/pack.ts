@@ -64,6 +64,8 @@ export type FigureBlock<Data = unknown> = {
    * also work where the pack is not installed, like the viewer.
    */
   core?: boolean;
+  /** For core blocks: the spec kind — its later lines go to this block. */
+  kind?: string;
   /** Data for a fresh block; `args` is the header text between the id and `in`/`:`. */
   create(args: string, ctx: BlockContext): Data;
   /** Reads one content line; false when the line does not belong to the block. */
