@@ -2149,3 +2149,607 @@ define({
     return out;
   },
 });
+
+// Electronics bench.
+
+define({
+  name: "breadboard",
+  summary: "a solderless breadboard; parts put in it are plugged into its holes",
+  inside: { x: -8, y: -7, w: 16, h: 5 },
+  top: -2,
+  draw() {
+    const rows: ThingPiece[] = [-5.4, -4.7, -4, -3.1, -2.4, -1.7].map((y) =>
+      line(
+        [
+          [-7.6, y],
+          [7.6, y],
+        ],
+        "color=gray --dashed width=1",
+      ),
+    );
+    return [
+      rect(-9, -8, 18, 6.6, "fill=white"),
+      rect(-9, -1.4, 18, 1.4, "fill=gray"),
+      line(
+        [
+          [-8, -7.4],
+          [8, -7.4],
+        ],
+        "color=red width=1.2",
+      ),
+      line(
+        [
+          [-8, -1.9],
+          [8, -1.9],
+        ],
+        "color=blue width=1.2",
+      ),
+      line(
+        [
+          [-8, -3.6],
+          [8, -3.6],
+        ],
+        "color=gray width=1.4",
+      ),
+      ...rows,
+    ];
+  },
+});
+
+define({
+  name: "soldering-iron",
+  aliases: ["solder-iron"],
+  summary: "a soldering iron aimed at its work; heat=0..1 glows the tip and smokes",
+  props: { heat: "0 (cold) to 1 (hot)" },
+  draw(props) {
+    const heat = clamp(numberProp(props, "heat", 0), 0, 1);
+    const at = (points: P[]) => turned(points, 38);
+    const out: ThingPiece[] = [
+      shape(
+        at([
+          [-2.4, -24],
+          [2.4, -24],
+          [2, -9],
+          [-2, -9],
+        ]),
+        "fill=orange",
+      ),
+    ];
+    out.push(
+      shape(
+        at([
+          [-1.4, -9],
+          [1.4, -9],
+          [1, -3.4],
+          [-1, -3.4],
+        ]),
+        "fill=gray",
+      ),
+      shape(
+        at([
+          [-0.9, -3.4],
+          [0.9, -3.4],
+          [0.2, 0],
+          [-0.2, 0],
+        ]),
+        `fill=${heat > 0.05 ? "red" : "gray"}`,
+      ),
+      line(
+        at([
+          [-2, -20],
+          [2, -20],
+        ]),
+        "width=1.2",
+      ),
+      line(
+        at([
+          [-2.1, -16],
+          [2.1, -16],
+        ]),
+        "width=1.2",
+      ),
+      cord(at([[0, -24]])[0]!, [22, -12], 8, "width=1.6"),
+    );
+    if (heat > 0.3) out.push(...smokeAt(-1.4, -1, 1.1 + heat * 0.4));
+    return out;
+  },
+});
+
+define({
+  name: "solder",
+  aliases: ["solder-spool"],
+  summary: "a spool of solder wire",
+  draw: () => [
+    circle(0, 0, 6, "fill=white"),
+    circle(0, 0, 4.8, "fill=gray"),
+    circle(0, 0, 1.8, "fill=white"),
+    curve(
+      [
+        [1, 4.6],
+        [5, 7],
+        [9, 6.4],
+        [12, 5],
+      ],
+      "color=gray width=1.4",
+    ),
+    curve(
+      [
+        [-2.6, -4],
+        [2, -3.6],
+        [3.4, 1],
+      ],
+      "color=white width=1",
+    ),
+  ],
+});
+
+define({
+  name: "multimeter",
+  aliases: ["meter"],
+  summary: "a multimeter with a dial and two probes (state=off|on)",
+  props: { state: "off or on (the display lights and the dial turns)" },
+  draw(props) {
+    const lit = state(props) === "on";
+    const dial = lit ? -50 : 200;
+    const a = (dial * Math.PI) / 180;
+    return [
+      curve(
+        [
+          [-2.4, 6.4],
+          [-8, 9.4],
+          [-11, 3.6],
+          [-11, -2],
+        ],
+        "color=red width=1.6",
+      ),
+      curve(
+        [
+          [2.4, 6.4],
+          [8, 9.4],
+          [11, 3.6],
+          [11, -2],
+        ],
+        "color=black width=1.6",
+      ),
+      rect(-12, -4.4, 2, 2.4, "fill=red"),
+      rect(10, -4.4, 2, 2.4, "fill=gray"),
+      rect(-4.5, -8.5, 9, 17, "fill=yellow"),
+      rect(-3.2, -7.4, 6.4, 3.6, `fill=${lit ? "green" : "white"}`),
+      ...(lit
+        ? [
+            line(
+              [
+                [-2, -5.6],
+                [-0.8, -5.6],
+              ],
+              "width=1.2",
+            ),
+            line(
+              [
+                [0.6, -5.6],
+                [2, -5.6],
+              ],
+              "width=1.2",
+            ),
+          ]
+        : []),
+      circle(0, 0, 3, "fill=white"),
+      line(
+        [
+          [0, 0],
+          [Math.cos(a) * 2.8, Math.sin(a) * 2.8],
+        ],
+        "width=1.6",
+      ),
+      circle(-2.4, 6.4, 0.8, "fill=red"),
+      circle(2.4, 6.4, 0.8, "fill=gray"),
+    ];
+  },
+});
+
+define({
+  name: "battery-pack",
+  aliases: ["battery-holder"],
+  summary: "a battery pack with a red and a black lead",
+  draw: () => [
+    curve(
+      [
+        [-6, -5],
+        [-6.6, -11],
+        [-3, -12.6],
+      ],
+      "color=red width=1.6",
+    ),
+    curve(
+      [
+        [-3, -5],
+        [-3, -9],
+        [0.4, -10],
+      ],
+      "color=black width=1.6",
+    ),
+    rect(-9, -5, 18, 10, "fill=gray"),
+    rect(-7.6, -3.6, 15.2, 3, "fill=white"),
+    rect(-7.6, 0.6, 15.2, 3, "fill=white"),
+    rect(7.6, -2.6, 1, 1, "fill=gray"),
+    rect(7.6, 1.6, 1, 1, "fill=gray"),
+  ],
+});
+
+define({
+  name: "led",
+  aliases: ["diode"],
+  summary: "an LED; on=yes lights it with a glow (color= its color)",
+  props: { on: "on=yes lights it", color: "red, green, yellow, blue" },
+  draw(props) {
+    const lit = on(props, "on");
+    const dome = ellipseArc(0, -1.4, 1.5, 1.7, Math.PI, 2 * Math.PI, 12);
+    const out: ThingPiece[] = [
+      line(
+        [
+          [-0.7, 0.8],
+          [-0.7, 5],
+        ],
+        "width=1.2",
+      ),
+      line(
+        [
+          [0.7, 0.8],
+          [0.7, 4],
+        ],
+        "width=1.2",
+      ),
+      shape(
+        [[-1.5, -1.4], ...dome, [1.5, -1.4], [1.7, 0.4], [-1.7, 0.4]],
+        `fill=${lit ? "yellow" : colorOf(props, "red")}`,
+      ),
+    ];
+    if (lit) {
+      const rays: string[] = [];
+      for (const deg of [-150, -120, -90, -60, -30, 0, 180]) {
+        const a = (deg * Math.PI) / 180;
+        rays.push(
+          line(
+            [
+              [Math.cos(a) * 3.4, -1.2 + Math.sin(a) * 3.4],
+              [Math.cos(a) * 5.2, -1.2 + Math.sin(a) * 5.2],
+            ],
+            "color=yellow width=1.8",
+          ),
+        );
+      }
+      out.push({ lines: rays, fx: "flicker" });
+    }
+    return out;
+  },
+});
+
+define({
+  name: "resistor",
+  summary: "a resistor with colour bands",
+  draw: () => [
+    line(
+      [
+        [-7, 0],
+        [-3, 0],
+      ],
+      "width=1.2",
+    ),
+    line(
+      [
+        [3, 0],
+        [7, 0],
+      ],
+      "width=1.2",
+    ),
+    blob(
+      [
+        [-3.4, 0],
+        [-2.6, -1.4],
+        [2.6, -1.4],
+        [3.4, 0],
+        [2.6, 1.4],
+        [-2.6, 1.4],
+      ],
+      "fill=yellow",
+    ),
+    line(
+      [
+        [-1.8, -1.4],
+        [-1.8, 1.4],
+      ],
+      "color=red width=1.6",
+    ),
+    line(
+      [
+        [-0.6, -1.4],
+        [-0.6, 1.4],
+      ],
+      "color=purple width=1.6",
+    ),
+    line(
+      [
+        [0.6, -1.4],
+        [0.6, 1.4],
+      ],
+      "color=orange width=1.6",
+    ),
+    line(
+      [
+        [2, -1.4],
+        [2, 1.4],
+      ],
+      "color=gray width=1.6",
+    ),
+  ],
+});
+
+define({
+  name: "capacitor",
+  summary: "an electrolytic capacitor",
+  draw: () => [
+    line(
+      [
+        [-0.9, 0],
+        [-0.9, 5],
+      ],
+      "width=1.2",
+    ),
+    line(
+      [
+        [0.9, 0],
+        [0.9, 4],
+      ],
+      "width=1.2",
+    ),
+    rect(-2.4, -7, 4.8, 7, "fill=blue"),
+    ellipse(0, -7, 2.4, 0.7, "fill=white"),
+    rect(-2.4, -6.4, 1.2, 6.4, "fill=white"),
+  ],
+});
+
+define({
+  name: "switch",
+  summary: "a lever switch (state=on|off)",
+  props: { state: "on or off" },
+  draw(props) {
+    const lit = state(props) === "on";
+    return [
+      rect(-5, -1, 10, 4, "fill=gray"),
+      circle(-3.6, 1, 0.7, "fill=white"),
+      circle(3.6, 1, 0.7, "fill=white"),
+      line(
+        [
+          [0, -1],
+          [lit ? 2.4 : -2.4, -7],
+        ],
+        "width=2",
+      ),
+      circle(lit ? 2.4 : -2.4, -7, 1.3, `fill=${lit ? "green" : "red"}`),
+    ];
+  },
+});
+
+define({
+  name: "wire",
+  aliases: ["wire-spool"],
+  summary: "a spool of hookup wire (color= the wire)",
+  props: { color: "wire color, e.g. color=red" },
+  draw(props) {
+    const c = colorOf(props, "red", true);
+    const wraps = [-3, -1, 1, 3].map((x) =>
+      line(
+        [
+          [x, -4.2],
+          [x, 4.2],
+        ],
+        "width=1",
+      ),
+    );
+    return [
+      rect(-5, -6.4, 1.6, 12.8, "fill=white"),
+      rect(3.4, -6.4, 1.6, 12.8, "fill=white"),
+      rect(-3.4, -4.6, 6.8, 9.2, `fill=${c}`),
+      ...wraps,
+      curve(
+        [
+          [0, 4.6],
+          [4, 6.4],
+          [8, 5.8],
+          [10.6, 3],
+        ],
+        `color=${c} width=1.8`,
+      ),
+    ];
+  },
+});
+
+define({
+  name: "pcb",
+  aliases: ["circuit-board"],
+  summary: "a printed circuit board (state=blank|populated)",
+  props: { state: "blank or populated" },
+  inside: { x: -5, y: -2, w: 10, h: 8 },
+  draw(props) {
+    const out: ThingPiece[] = [
+      rect(-6, -8, 12, 16, "fill=green"),
+      line(
+        [
+          [-4, -6],
+          [-4, 0],
+          [-1, 3],
+        ],
+        "color=white width=1",
+      ),
+      line(
+        [
+          [4, -6],
+          [4, 1],
+          [1, 4],
+        ],
+        "color=white width=1",
+      ),
+      line(
+        [
+          [-4, 6],
+          [4, 6],
+        ],
+        "color=white width=1",
+      ),
+    ];
+    for (const [x, y] of [
+      [-4, -6],
+      [4, -6],
+      [-4, 6],
+      [4, 6],
+      [0, 3.5],
+    ] as P[])
+      out.push(circle(x, y, 0.9, "fill=yellow"));
+    if (state(props) !== "blank")
+      out.push(
+        rect(-2.6, -3.4, 5.2, 5.4, "fill=black"),
+        line(
+          [
+            [-2.6, -2.2],
+            [-3.6, -2.2],
+          ],
+          "color=gray width=1",
+        ),
+        line(
+          [
+            [-2.6, 0.4],
+            [-3.6, 0.4],
+          ],
+          "color=gray width=1",
+        ),
+        line(
+          [
+            [2.6, -2.2],
+            [3.6, -2.2],
+          ],
+          "color=gray width=1",
+        ),
+        line(
+          [
+            [2.6, 0.4],
+            [3.6, 0.4],
+          ],
+          "color=gray width=1",
+        ),
+        rect(-4.8, 4.8, 3.2, 1.6, "fill=orange"),
+      );
+    return out;
+  },
+});
+
+define({
+  name: "motor",
+  aliases: ["dc-motor"],
+  summary: "a small DC motor; on=yes spins its shaft",
+  props: { on: "on=yes spins the shaft" },
+  draw(props) {
+    const out: ThingPiece[] = [
+      rect(-9, -3.6, 14, 7.2, "fill=gray"),
+      rect(-10.6, -3.6, 1.6, 7.2, "fill=yellow"),
+      line(
+        [
+          [-10.6, -1.6],
+          [-12.4, -1.6],
+        ],
+        "color=red width=1.4",
+      ),
+      line(
+        [
+          [-10.6, 1.6],
+          [-12.4, 1.6],
+        ],
+        "color=black width=1.4",
+      ),
+      rect(5, -0.7, 4, 1.4, "fill=white"),
+      line(
+        [
+          [-6, -3.6],
+          [-6, 3.6],
+        ],
+        "width=1",
+      ),
+    ];
+    out.push(on(props, "on") ? spinner(9.8, 0, 2.6) : circle(9.8, 0, 0.8, "fill=white"));
+    return out;
+  },
+});
+
+define({
+  name: "servo",
+  summary: "a hobby servo; angle=0..180 turns its horn",
+  props: { angle: "horn angle in degrees, 0..180" },
+  draw(props) {
+    const a = (clamp(numberProp(props, "angle", 90), 0, 180) * Math.PI) / 180;
+    return [
+      rect(-10, -5, 20, 10, "fill=blue"),
+      rect(-14, 1.6, 28, 2, "fill=blue"),
+      circle(-12, 2.6, 0.5, "fill=white"),
+      circle(12, 2.6, 0.5, "fill=white"),
+      rect(-4, -8, 6, 3, "fill=blue"),
+      line(
+        [
+          [-1, -8],
+          [-1, -10],
+        ],
+        "width=2",
+      ),
+      circle(-1, -10, 1.6, "fill=white"),
+      line(
+        [
+          [-1 - Math.cos(a) * 1.2, -10],
+          [-1 + Math.cos(a) * 9, -10 - Math.sin(a) * 4],
+        ],
+        "width=2.4",
+      ),
+    ];
+  },
+});
+
+define({
+  name: "microcontroller",
+  aliases: ["arduino"],
+  summary: "an Arduino-style microcontroller board; on=yes lights its LED",
+  props: { on: "on=yes lights the power LED" },
+  draw(props) {
+    return [
+      rect(-3.6, -2.7, 7.2, 5.4, "fill=blue"),
+      rect(-4.3, -2.2, 2.6, 2.6, "fill=gray"),
+      rect(-4, 0.8, 1.6, 1.4, "fill=black"),
+      rect(-2, -2.4, 5.2, 0.5, "fill=black"),
+      rect(-2.4, 1.9, 5.6, 0.5, "fill=black"),
+      rect(0.4, -0.8, 2.4, 1.4, "fill=black"),
+      circle(-1, 0, 0.35, "fill=red"),
+      on(props, "on")
+        ? { lines: [circle(2.7, 0.3, 0.55, "fill=yellow")], fx: "flicker" as const }
+        : circle(2.7, 0.3, 0.55, "fill=gray"),
+    ];
+  },
+});
+
+define({
+  name: "usb-cable",
+  aliases: ["usb"],
+  summary: "a USB cable with a plug",
+  draw: () => [
+    rect(-5.4, -1.3, 2.8, 2.6, "fill=gray"),
+    rect(-2.6, -1.8, 3.4, 3.6, "fill=white"),
+    curve(
+      [
+        [0.8, 0],
+        [5, 0],
+        [7, 4],
+        [4, 7],
+        [-1, 6.4],
+        [-4, 7.4],
+        [-3, 9.4],
+      ],
+      "width=1.8",
+    ),
+    rect(-5, 9.4, 4, 2.2, "fill=gray"),
+  ],
+});
