@@ -154,8 +154,8 @@ flowcharts and swimlane processes with start/end, tasks, decisions, input/output
 | ----------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
 | `flowchart` | `flowchart <id> [in <group>] [: title], then item and arrow lines` | A flowchart; add lane lines for swimlanes (who does what). |
 
-Inside a flowchart, one line per item: start <id> [label], task <id> <label>, decision <id> <question>, io <id> <label> (input/output), event <id> <label>, timer <id> <label>, end <id> [label]. Arrows after the items: a -> b [label] (--> dashed). "lane <name>" puts the items below it into that swimlane.
-Sketchy ranks the items left to right along the arrows, keeps the first arrow out of a decision on the main line and routes loops underneath. Flowcharts stay on the default paper; write a theme line only when the user asks for that look. Every decision needs two ways out (yes/no). Steps circle items as f[pay] and reveal them in order with f=3.
+Inside a flowchart, one line per item: start <id> [label], task <id> <label>, decision <id> <question>, io <id> <label> (input/output), event <id> <label>, timer <id> <label>, end <id> [label]. Any item may end with !accent or !muted and "~ small print" shown under its label. Arrows after the items: a -> b [label] (--> dashed). "lane <name>" puts the items below it into that swimlane.
+Sketchy ranks the items left to right along the arrows, keeps the first arrow out of a decision on the main line and routes loops underneath. Flowcharts stay on the default paper; write a theme line only when the user asks for that look. Every decision needs two ways out (yes/no). Steps light items up as f[pay] and reveal them in order with f=3.
 
 **Order**
 
@@ -254,11 +254,11 @@ scenes of real things (pots, eggs, people, cars) placed by on, in, over and next
 
 A stage shows real things and what happens to them: cooking, experiments, a day in a life. Say what stands on, in, over or next to what; Sketchy places and scales everything (a pot stays bigger than an egg).
 Lines: <thing> <id> [on|in|over|above|left of|right of|next to <id>] [key=value …] [!accent|!muted] [~ label]
-Changes: @<stage> <id> [on|in|over|above|left of|right of|next to <id> | floor] [key=value …] [gone] [~ label]. Step N shows stage N unless a step sets <id>=<n>; the overview shows the end.
+Changes: @<stage> <id> [on|in|over|above|left of|right of|next to <id> | floor] [key=value …] [gone] [~ label]. Step N shows stage N unless a step sets <id>=<n>; the overview shows the start.
 Moving a thing (@3 b in p) glides it there; "over" holds it tilted above the target and pours (color=yellow for what flows).
 Common props: size (scale, e.g. size=1.5); turn (degrees it is turned, e.g. turn=30); flip (mirrored: flip=yes); fx (looping motion, one or more of steam, smoke, bubble, flicker, sizzle, sparkle, stir, spin, flow (comma separated)).
 Steps highlight things as <id>[<thing>]; the thing's lines glow.
-Things: person, tree, cloud, house, car, bike, gear, sun, bulb, battery, laptop, phone, server, book, heart, drop, flame, mountain, flask, rocket, lock, key, pot (fill, color, lid), pan (fill, color), bowl (fill, color), plate, glass (fill, color), mug (fill, color), board, knife, spoon, whisk, stove (heat), oven (heat), table, timer, egg (state), butter (state), onion (state), tomato (state), carrot (state), potato (state), garlic, cheese (state), bread (state), flour, sugar, salt, milk, oil, lemon, apple (state), pasta (state), meat (state), herbs. Anything else: @<lucide icon>, e.g. "@cheese c on board".
+Things: person, tree, cloud, house, car, bike, gear, sun, bulb, battery, laptop, phone, server, book, heart, drop, flame, mountain, flask, rocket, lock, key, gpu (load), cpu (load), ram, ssd, rack, node (u, state), gpu-node (state), network-switch, cable (color, flow), fan (load), chip (load), power-supply (load), cooling (flow), pot (fill, color, lid), pan (fill, color), bowl (fill, color), plate, glass (fill, color), mug (fill, color), board, knife, spoon, whisk, stove (heat), oven (heat), table, timer, egg (state), butter (state), onion (state), tomato (state), carrot (state), potato (state), garlic, cheese (state), bread (state), flour, sugar, salt, milk, oil, lemon, apple (state), pasta (state), meat (state), herbs, beaker (fill, color), erlenmeyer (fill, color), round-flask (fill, color), test-tube (fill, color), tube-rack, cylinder (fill, color), funnel, petri-dish (fill, color, state), watch-glass (fill, color), burner (heat), tripod, retort-stand, thermometer (temp), pipette (fill, color), dropper (drop, color), balance (reading), microscope, mortar (fill, color), spatula, magnet, crystal (color), workbench, toolbox, bucket (fill, color), shelf, wall (state), ladder, sawhorse, hammer, mallet, screwdriver (state), wrench, pliers, saw, hacksaw, chisel, file, tape-measure (out), ruler, spirit-level (tilt), square, clamp, vise, utility-knife, scissors, allen-key, pencil, staple-gun, drill (on, state), jigsaw (on), sander (on), glue-gun (on), screw (state), nail (state), bolt, nut, washer, dowel, wall-plug, hinge, bracket, cable-tie, plank (state, color), panel (color), brick, pipe (state, color), tile (color), rope, tape (color), glue, sandpaper, paint-can (open, fill, color), brush (color), roller (color), paint-tray (fill, color), breadboard, soldering-iron (heat), solder, multimeter (state), battery-pack, led (on, color), resistor, capacitor, switch (state), wire (color), pcb (state), motor (on), servo (angle), microcontroller (on), usb-cable, gloves (color), goggles, ear-muffs, mask. Anything else: @<lucide icon>, e.g. "@cheese c on board".
 
 **A person and a tree**
 
@@ -268,6 +268,21 @@ person p ~ Ana
 tree t right of p
 sun sun above t
 @2 p fx=sparkle
+```
+
+**Everyday things and icons**
+
+```
+stage d : On the way to school
+house h ~ Home
+person p right of h ~ Mia
+bike b right of p
+@cookie c above p ~ Snack
+@1 p on b
+@2 b right of h fx=sparkle
+
+step Get on: Mia gets on her bike. | d[p]
+step Ride: Off she goes. | d[b]
 ```
 
 ## Kitchen (`kitchen`)
@@ -317,6 +332,506 @@ step Heat the pan: Put the pan on the stove and melt a knob of butter. | k[s] k[
 step Pour in the eggs: Beat them in the bowl, then pour them into the pan. | k[b]:pulse r[1]
 step Stir: Keep the eggs moving so they set softly. | k[w]:wiggle r[3]
 step Off the heat: Take them off while they still look a little wet. | k[p]
+```
+
+**A cup of tea**
+
+```
+stage t : A cup of tea
+stove s ~ Stove
+pot p on s fill=70% color=blue ~ Water
+mug m right of s ~ Mug
+@1 s heat=3
+@2 p fx=bubble,steam
+@3 s heat=0
+@3 p over m color=blue
+@3 m fill=80% color=orange
+@4 p on s
+@4 m fx=steam
+
+step Heat: Put the water on full heat. | t[s]
+step Boil: Bubbles and steam: it boils. | t[p]:pulse
+step Pour: Pour the water over the tea. | t[m]
+step Steep: Let it steep for three minutes. | t[m]:wiggle
+```
+
+**Chopping vegetables**
+
+```
+stage c : Mise en place
+board b
+onion o on b ~ Onion
+carrot r on b ~ Carrot
+knife k right of b
+@1 k on b
+@2 o state=chopped
+@3 r state=chopped
+@3 k right of b
+
+step Knife: Take the knife to the board. | c[k]
+step Onion: Chop the onion finely. | c[o]:pulse:orange
+step Carrot: Then the carrot. | c[r]
+```
+
+**Pancakes with a recipe card**
+
+```
+recipe r : Pancakes
+serves 2
+200 g flour @1
+2 eggs @1
+300 ml milk @2
+- a little oil @3 ~ for the pan
+
+stage k
+bowl b ~ Bowl
+flour f right of b
+egg e right of f
+milk m right of e
+stove s right of m
+pan p on s
+@1 f gone
+@1 e gone
+@1 b fill=50% color=yellow
+@2 m over b color=white
+@2 b fill=80%
+@3 m floor
+@3 s heat=2
+@3 p fill=20% color=yellow fx=sizzle
+@4 b over p color=yellow
+@4 b fill=40%
+@4 p fill=50%
+
+step Dry first: Flour and eggs into the bowl. | k[b] r[1] r[2]
+step Milk: Whisk in the milk until smooth. | k[m] r[3]
+step Hot pan: A little oil, medium heat. | k[p] r[4]
+step Bake: Pour in a ladle and wait for bubbles. | k[p]:pulse
+```
+
+## Trading (`trading`)
+
+candlestick charts with support, resistance, moving averages and risk/reward boxes, and order book ladders where a trade eats the asks.
+
+| Block       | Syntax                     | What for                                                                                                                          |
+| ----------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `candles`   | `candles <id> [: title]`   | A candlestick chart: one candle per line, then levels, zones, moving averages, trend lines and callouts that appear step by step. |
+| `orderbook` | `orderbook <id> [: title]` | An order book ladder: asks above, bids below, the spread between; a trade eats into the ladder from a step on.                    |
+
+Trading figures explain how a chart or an order book works. They teach reading, they never say what to buy or sell.
+candles <id> [: title]: one candle per line, "<label> <open> <high> <low> <close> [volume]" (label like Mon, 9:30 or 1). High must be at least open and close, low at most both. Green candles closed up, red ones down.
+Then annotations, each optionally ending with "@<n>" (shown from step n on) and "~ label":
+
+- support <price>, resistance <price>, entry <price>, stop <price>, target <price> (a plan with all three draws green and red risk/reward boxes right of the last candle and writes the R multiple)
+- zone <low>..<high>
+- sma <n>, ema <n>: moving average of the closes
+- trend <i>..<j>: a line through the lows of candles i and j (or the highs when it falls), run on to the right
+- mark <i> <text>: a callout arrow at candle i
+- volume on its own line adds volume bars.
+  Parts for steps: the candle numbers 1..n, support, resistance, zone, entry, stop, target, sma, ema, trend, mark1, mark2.
+  orderbook <id> [: title]: "ask <price> <size>" and "bid <price> <size>" lines, and "trade <price> <size> @<n>": from step n the trade eats the book (a trade at or above the best ask buys through the asks up to that price, one at or below the best bid sells into the bids). Parts: spread, asks, bids and every level by its price, e.g. ob[100.3].
+  Step N shows stage N. Keep a chart to 8-30 candles.
+
+**Support holds**
+
+```
+candles c : A support level
+1 100 101 99 99.5 900
+2 99.5 100 98.4 98.8 1100
+3 98.8 99.6 98 99.3 1500
+4 99.3 100.4 99 100.1 800
+5 100.1 100.6 99.2 99.4 700
+6 99.4 99.7 98.1 98.3 1200
+7 98.3 98.9 97.9 98.6 1800
+8 98.6 100.2 98.5 100 2100
+9 100 101.8 99.9 101.5 1700
+10 101.5 102.6 101 102.3 1300
+11 102.3 103 101.6 101.9 900
+12 101.9 103.4 101.8 103.2 1400
+support 98 @2
+mark 7 held again @3
+sma 4 @4
+volume
+
+step Falling: Price slides and the lows start to line up. | c[1..3]
+step A floor: Buyers keep showing up near the same price: support. | c[support]
+step A test: The wick dips below the line but the candle closes back above it. | c[mark1]:circle c[7]
+step Average: A moving average smooths the swings and follows the bounce. | c[sma]
+```
+
+**Risk and reward**
+
+```
+candles c : A trade plan on paper
+Mon 100 101.5 99.5 101
+Tue 101 102 100.5 101.8
+Wed 101.8 102.4 101 101.2
+Thu 101.2 101.9 100.4 101.6
+Fri 101.6 102.8 101.4 102.5
+Mon2 102.5 103 101.9 102.1
+Tue2 102.1 102.9 101.8 102.6
+Wed2 102.6 103.5 102.3 103.2
+entry 103 @1 ~ planned entry
+stop 101.5 @2
+target 106 @3
+
+step Entry: A plan starts with the price where the idea begins. | c[entry]
+step Stop: The stop is where the idea is wrong; the red box is the risk, 1R. | c[stop]
+step Target: The green box is the reward; against 1R of risk it is 2R. | c[target]
+```
+
+**Order book**
+
+```
+orderbook b : A market buy
+ask 100.5 300
+ask 100.4 200
+ask 100.3 350
+ask 100.2 150
+bid 100.0 400
+bid 99.9 250
+bid 99.8 500
+trade 100.3 400 @2
+trade 100.4 300 @3
+
+step The ladder: Sellers wait above, buyers below, the spread between them. | b[spread]
+step A market buy: A buyer takes the cheapest asks first, level by level. | b[100.2] b[100.3]
+step Eating on: A bigger order walks further up; the spread widens. | b[100.4] b[spread]
+```
+
+## Lab (`lab`)
+
+chemistry and school experiments on a stage: glassware that fills and changes color, a burner, stands, instruments, and equation cards.
+
+| Block      | Syntax                    | What for                                                                       |
+| ---------- | ------------------------- | ------------------------------------------------------------------------------ |
+| `reaction` | `reaction <id> [: title]` | An equation card: reactants, products, optional condition and type (exothermic | endothermic); formulas get subscripts (H2O becomes H₂O), steps reveal reactants, arrow, products. |
+
+Experiments are stages: stand the glassware on a tripod or in a rack, and let one @<n> line per step change what happens. Step N shows stage N.
+Glassware: beaker, erlenmeyer (conical-flask), round-flask, test-tube, cylinder, funnel, petri-dish, watch-glass. Containers take fill=60% and color=purple (clear, pink and brown work too); a flat liquid level is drawn.
+Heat and stands: burner (Bunsen; heat=0..3 grows a blue or orange flame), tripod (a burner goes in it, glassware on it), retort-stand (a flask put in it is held up), tube-rack (test tubes put in it stand in a row).
+Instruments: thermometer (temp=0..100 raises the red column), balance (reading=yes lights the display; put things on it), microscope, pipette, dropper (drop=yes shows a drop under the tip; put it above a flask), mortar (with pestle), spatula, magnet, crystal.
+Motion: fx=bubble on a boiling liquid, fx=steam above it, fx=sparkle on a crystal. "@2 g color=pink" changes the liquid; "@3 d drop=yes" lets a drop fall.
+Put an equation card next to the stage: "reaction r : Burning hydrogen", then "reactants 2 H2 + O2", "products 2 H2O", optionally "condition heat" (over the arrow) and "type exothermic". Write plain formulas; subscripts are added. Step 1 shows the reactants, step 2 adds the arrow, step 3 the products; r[reactants], r[arrow] and r[products] highlight a part.
+
+**Boiling water**
+
+```
+stage k
+tripod t ~ Tripod
+burner b in t ~ Bunsen burner
+beaker g on t fill=60% color=blue ~ Water
+thermometer m in g temp=20
+@1 b heat=3
+@2 m temp=60
+@3 m temp=100
+@3 g fx=bubble,steam
+
+step Light the burner: A blue flame under the tripod heats the beaker. | k[b]
+step It warms up: The thermometer climbs as the water takes in heat. | k[m]:wiggle
+step Boiling: At 100 degrees the water bubbles and turns to steam. | k[g]
+```
+
+**Indicator turns pink**
+
+```
+stage k
+erlenmeyer e fill=50% color=clear ~ Base solution
+dropper d above e color=purple ~ Indicator
+@1 d drop=yes
+@2 d drop=no
+@2 e color=pink
+@3 e color=red
+
+step Add a drop: One drop of indicator falls into the clear solution. | k[d]
+step Color change: The liquid turns pink where the drop mixed in. | k[e]
+step More indicator: With more drops the pink gets deeper. | k[e]:pulse
+```
+
+**Burning hydrogen**
+
+```
+reaction r : Burning hydrogen
+reactants 2 H2 + O2
+products 2 H2O
+condition heat
+type exothermic
+
+stage k
+burner b ~ Burner
+test-tube t above b ~ Test tube
+@2 b heat=2
+@3 t fill=15% color=blue fx=steam
+
+step Reactants: Hydrogen and oxygen are the starting gases. | r[reactants] k[b]
+step Ignite: Heat starts the reaction; it gives off energy. | r[arrow] k[b]
+step Product: Water forms and collects in the cold tube. | r[products] k[t]
+```
+
+## Inference (`inference`)
+
+how AI models run: GPUs, racks and servers on a stage, and a walk through one step of a language model (tokens, embeddings, layers, attention, next-token odds, KV cache).
+
+| Block | Syntax               | What for                                                                                                                                                                   |
+| ----- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `llm` | `llm <id> [: title]` | One generation step of a transformer: prompt <tokens>, next <word p, word p>, layers <n>, kv; steps walk tokens, embeddings, layers and attention, odds, the chosen token. |
+
+Hardware on a stage: gpu (load=0..1 spins its fans and fills the load bar), gpu-node (4U server with an open bay: gpus go "in" it), node (u=1..3, state=on|off|error), network-switch, rack (nodes stand in it, stack the next ones with "on"), cable (color=blue, flow=yes runs data along it), cpu, chip (load lights its cores), ram, ssd, power-supply (load spins its fan), fan (load=0 stops it), cooling (flow=no stops the coolant).
+Change a thing in a step: "@2 g1 load=0.9". Highlight one with k[g1].
+Language model walk: "llm m : title", then
+prompt The cat sat on the (spaces split tokens; un|believ|able splits a word into pieces)
+next mat 0.62, floor 0.21, sofa 0.09 (the first is chosen; end a word with ! to choose another)
+layers 4 (boxes to draw, default 3)
+kv (show the KV cache)
+Step N shows stage N: 1 tokens, 2 embeddings, 3 layers with attention, 4 next-token odds, 5 the chosen token joins the prompt (and the KV cache grows). Parts to highlight: tokens, t1..tN, embed, layers, attention, probs, next, kv.
+
+**How a model picks the next word**
+
+```
+llm m : How a model picks the next word
+prompt The cat sat on the
+next mat 0.62, floor 0.21, sofa 0.09
+layers 3
+kv
+
+step Tokens: The prompt is cut into tokens, small pieces of text. | m[tokens]
+step Embeddings: Each token becomes a vector of numbers that carries its meaning. | m[embed]
+step Layers: Attention lets the last token look back at the ones before it. | m[layers] m[attention]
+step Odds: The model scores every word it knows; these are the likeliest. | m[probs]
+step Pick: The winner is added to the text, and the cache keeps the work for next time. | m[next] m[kv]
+```
+
+**A GPU server**
+
+```
+stage g : A GPU server
+rack r
+gpu-node n1 in r ~ GPU node
+gpu a in n1
+gpu b in n1
+node n2 on n1 ~ Storage node
+node n3 on n2 ~ Web node
+network-switch s on n3 ~ Switch
+cable c right of r color=blue size=2 ~ Network cable
+@2 a load=0.9
+@2 b load=0.6
+@3 c flow=yes
+
+step Idle: A rack holds servers; one has two GPUs that are not doing anything yet. | g[n1]
+step Busy: A request arrives and the GPU fans spin up as the load rises. | g[a]:pulse g[b]
+step Data flows: The switch connects the node to the network, so answers can leave. | g[c] g[s]
+```
+
+## Body (`body`)
+
+the human body with organs in place and flows between them (food, blood, air), and animal and plant cells with their organelles.
+
+| Block  | Syntax                                | What for                                                                                                                           |
+| ------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `body` | `body <id> [: title]`                 | A front view of the body with organs: show <organ …                                                                                | all>, <organ> [!accent] [~ label], flow <name>: <organ> -> <organ> … [color=red] [@<step>], @<step> <organ>. |
+| `cell` | `cell <id> [animal\|plant] [: title]` | A cell with its organelles: <organelle> [!accent] [~ label] puts a label beside it, @<step> <organelle> makes it appear at a step. |
+
+body draws a friendly front view of the human body. Organs: brain, eyes, mouth, trachea, esophagus, lungs, heart, liver, gallbladder, stomach, spleen, pancreas, kidneys, small-intestine, large-intestine, bladder, spine; also bones and muscles when asked for.
+Without a show line all organs are drawn, the ones you do not mention softly. "show heart lungs" draws only those (plus everything you label, step or flow through); "show all" names every organ; "show bones" adds the skeleton.
+A line with just an organ labels it: "heart ~ Pump" or "heart" (its name); !accent stresses it. Labels stand beside the body on the left or right with a leader line, clear of each other.
+"flow food: mouth -> esophagus -> stomach -> small-intestine -> large-intestine color=green @2" draws an animated path with an arrowhead through the organs' places (lungs and kidneys are visited on both sides, so "heart -> lungs -> heart" is a loop). Colors: red blue green orange yellow. @<n> shows it from step n on.
+"@3 liver" makes the liver appear at step 3 and stresses it there. Step N shows stage N, and the figure shows everything before the first step. Steps highlight parts as b[heart] or b[food] (an organ or a flow name).
+cell draws an animal (default) or plant cell: membrane, cytoplasm, nucleus, nucleolus, mitochondria, ribosomes, rough-er, smooth-er, golgi, lysosome, vacuole; plant cells add cell-wall and chloroplasts and have one big central vacuole (no lysosome). Label with "nucleus ~ Control centre" and bring organelles in step by step with "@2 mitochondria"; steps highlight c[nucleus].
+
+**The way of food**
+
+```
+body b : The way of food
+show mouth esophagus stomach liver pancreas small-intestine large-intestine
+mouth ~ Mouth
+stomach ~ Stomach
+small-intestine ~ Small intestine
+large-intestine ~ Large intestine
+flow chew: mouth -> esophagus color=green @1
+flow food: mouth -> esophagus -> stomach -> small-intestine -> large-intestine color=green @2
+@3 liver
+@3 pancreas
+
+step Bite and swallow: Teeth and saliva break food down, then it slides down the esophagus. | b[chew]
+step To the stomach: Acid and muscles churn it into a paste. | b[stomach]:pulse
+step Nutrients go into the blood: The small intestine does most of the absorbing, helped by liver and pancreas. | b[small-intestine] b[liver] b[pancreas]
+step What is left: The large intestine takes back water and the rest leaves the body. | b[large-intestine]
+```
+
+**Blood circuit**
+
+```
+body b : Blood circuit
+show heart lungs
+heart ~ Heart
+lungs ~ Lungs
+flow oxygen: heart -> lungs -> heart color=blue @1
+flow head: heart -> brain -> heart color=red @2
+flow filter: heart -> kidneys -> heart color=red @2
+
+step To the lungs: Blood without oxygen is pumped to the lungs and comes back red with oxygen. | b[oxygen] b[lungs]
+step Around the body: The heart pushes the fresh blood out to the brain and everything else. | b[head] b[filter] b[heart]:pulse
+```
+
+**Plant cell**
+
+```
+cell c plant : A plant cell
+cell-wall ~ Cell wall
+membrane ~ Cell membrane
+nucleus ~ Nucleus
+nucleolus ~ Nucleolus
+chloroplasts ~ Chloroplast
+vacuole ~ Central vacuole
+mitochondria ~ Mitochondrion
+golgi ~ Golgi apparatus
+rough-er ~ Rough ER
+@1 cell-wall
+@2 nucleus
+@3 chloroplasts
+@4 vacuole
+
+step Wall and membrane: A stiff wall holds the shape, the membrane inside decides what gets in. | c[cell-wall] c[membrane]
+step The nucleus: It keeps the genes and runs the cell. | c[nucleus]:pulse
+step Chloroplasts: They turn light into sugar. | c[chloroplasts]
+step The big vacuole: It stores water and pushes the cell against its wall. | c[vacuole]
+```
+
+## Workshop (`workshop`)
+
+DIY, woodwork, repairs and electronics on a stage: benches, hand and power tools, screws and planks, paint, an electronics bench, safety gear; things glide into place, drills spin, solder smokes.
+
+| Block | Syntax               | What for                                                                                                       |
+| ----- | -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `kit` | `kit <id> [: title]` | A parts-and-tools card: a tools row, then [- ]<qty> [x] <name> [@<step>] [~ note]; ticks off what a step uses. |
+
+Any build or repair is a stage: put the work on the bench or the floor, the tools beside it, and let one @<n> line per step move things into place. Step N shows stage N. Small parts (screws, LEDs) are drawn a bit larger than life; size=2 makes any thing bigger.
+Furniture: workbench (put things on it), toolbox and bucket (in it), shelf and sawhorse and vise (on / in), wall (a backdrop: things put in it hang on it at working height; state=brick), ladder.
+Hand tools: hammer, mallet, screwdriver (state=flat|phillips), wrench, pliers, saw, hacksaw, chisel, file, pencil, tape-measure (out=1 pulls the tape), ruler, spirit-level (tilt=-5..5 moves the bubble; green when level), square, clamp, vise, utility-knife, scissors, allen-key, staple-gun.
+Power tools: drill (on=yes spins the bit; state=drill|driver), jigsaw and sander (on=yes), glue-gun (on=yes lets glue run).
+Hardware: screw and nail (state=driven shows only the head), bolt, nut, washer, dowel, wall-plug, hinge, bracket, cable-tie.
+Materials: plank (state=whole|cut|drilled; color=blue paints it), panel (color=), brick, pipe (state=straight|elbow), tile (color=), rope, tape (color=), glue, sandpaper.
+Paint: paint-can (open=yes, fill=60%, color=red), brush (color= wet tip), roller (color=), paint-tray (fill=, color=). Put a brush in a can ("brush b in c"), a roller in the tray.
+Electronics: breadboard (parts put in it are plugged in), pcb (state=blank|populated; parts in it are soldered on), soldering-iron (heat=0..1 glows and smokes), solder, multimeter (state=off|on), battery-pack, led (on=yes glows; color=), resistor, capacitor, switch (state=on|off), wire (color=), motor (on=yes spins), servo (angle=0..180), microcontroller (on=yes), usb-cable.
+Safety: gloves (color=), goggles, ear-muffs, mask.
+Hold a tool on the work with "on" or "in" (a drill in the wall, a level on the shelf); "@3 d floor" puts it back. Highlight what a step is about (k[d]); its lines glow.
+Put a kit card next to the stage: "kit p : Hang a shelf", "tools drill, spirit level", then one part per line ("4 x screw 4x40 @3", "- glue @2 ~ wood glue"; lines without an amount start with "- "). "tools drill@2" ticks that tool off from step 2; @<step> ticks a part off from that step on; p[2] lights the 2nd part, p[tools] the tools row.
+
+**Hang a shelf**
+
+```
+kit p : Hang a shelf
+tools pencil@1, spirit level@1, drill@2, screwdriver@4
+1 x shelf with brackets @4
+4 x wall plug 6 mm @3
+4 x screw 4x40 @4 ~ stainless
+
+stage k
+wall w state=brick
+shelf s right of w ~ Shelf
+spirit-level l right of s ~ Level
+drill d right of l ~ Drill
+wall-plug u right of d size=3 ~ Plug
+screw c right of u size=3 ~ Screw
+@1 l in w
+@2 l floor
+@2 d in w on=yes
+@3 d floor on=no
+@3 u in w
+@4 u gone
+@4 s in w
+@4 c on s state=driven
+@5 l on s tilt=0
+
+step Mark the line: Hold the level on the wall and mark where the shelf goes. | k[l] p[tools]
+step Drill: Drill a hole at each mark. | k[d] p[2]
+step Plug: Tap a wall plug into every hole. | k[u] p[2]
+step Screw on: Screw the shelf to the wall. | k[s] k[c] p[3]
+step Check: A green bubble means it hangs level. | k[l]:pulse
+```
+
+**Solder an LED**
+
+```
+kit p : Solder an LED
+tools soldering iron@2, solder@3
+1 x blank board @1
+1 x LED @1
+1 x resistor 330 ohm @1
+
+stage k
+pcb b state=blank ~ Board
+resistor r right of b ~ Resistor
+led l right of r ~ LED
+soldering-iron s right of l ~ Iron
+solder w right of s ~ Solder
+battery-pack e right of w ~ Battery
+@1 r in b
+@1 l in b
+@2 s heat=1
+@4 s heat=0
+@4 l on=yes
+
+step Place the parts: Push the resistor and the LED through the board. | k[r] k[l] p[1]
+step Heat the iron: Let the tip get hot; it should smoke a little. | k[s] p[tools]
+step Solder: Touch the tip and the solder to each joint for a second. | k[w]:pulse k[s]
+step Test: Connect the battery; the LED lights up. | k[l] k[e]
+```
+
+**Paint a plank**
+
+```
+kit p : Paint a plank
+tools brush@2, sandpaper@1
+1 x plank @1
+1 x can of paint @2 ~ blue
+
+stage k
+sawhorse h ~ Sawhorse
+plank b on h ~ Plank
+paint-can c right of h ~ Paint
+brush u right of c ~ Brush
+@1 c open=yes color=blue
+@2 u in c color=blue
+@3 u on b color=blue
+@3 b color=blue
+@4 u floor color=blue
+@4 c open=no
+
+step Open the can: Lever off the lid and stir. | k[c] p[2]
+step Dip the brush: Wipe off the extra on the rim. | k[u] p[tools]
+step Paint: Brush with the grain in long strokes. | k[b]:pulse k[u]
+step Let it dry: Put the lid back and leave the plank to dry. | k[b]
+```
+
+**Cut a board to length**
+
+```
+kit p : Cut a board
+tools tape measure@1, square@2, pencil@2, saw@3, clamp@3
+1 x plank @1
+
+stage k
+sawhorse h ~ Sawhorse
+plank b on h ~ Plank
+tape-measure t right of h ~ Tape measure
+square q right of t ~ Square
+saw w right of q ~ Saw
+clamp c right of w ~ Clamp
+goggles g right of c ~ Goggles
+@1 t out=1
+@2 t out=0
+@2 q on b
+@3 q floor
+@3 c on b
+@3 w on b
+@4 w floor
+@4 c floor
+@4 b state=cut
+
+step Measure: Pull out the tape and measure the length you need. | k[t] p[1]
+step Mark: Draw a line along the square. | k[q] p[tools]
+step Saw: Clamp the board, put on the goggles and saw along the line. | k[w] k[g]
+step Done: Two pieces, and a clean edge. | k[b]
 ```
 
 ## Your own packs
