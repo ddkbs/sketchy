@@ -190,3 +190,34 @@ browser -> dns name
 browser -> cdn request
 cdn -> app cache miss
 app -> db query`;
+
+export const METAPHOR = `title CPU caches, explained as a kitchen
+dir right
+group real Computer
+group kitchen Kitchen
+reg Registers @cpu in real ~ < 1 ns
+l1 L1 cache in real ~ ~1 ns
+l3 L3 cache in real ~ ~10 ns
+ram RAM @memory-stick in real ~ ~100 ns
+ssd SSD (cylinder) in real ~ ~100 µs
+hands In your hands @hand in kitchen
+counter Countertop in kitchen
+fridge Fridge @refrigerator in kitchen
+pantry Pantry in kitchen
+store Supermarket @store in kitchen !accent
+reg --> hands
+l1 --> counter
+l3 --> fridge
+ram --> pantry
+ssd --> store a trip!`;
+
+/** One small scene, drawn once per theme. */
+export const themed = (theme: string) => `theme ${theme}
+title How a request finds your app
+browser Browser @globe
+cdn CDN @zap !accent ~ Answers most static files
+app App server @server
+db Database (cylinder)
+browser -> cdn request
+cdn -> app cache miss
+app -> db query`;

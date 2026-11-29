@@ -9,11 +9,14 @@ import { layoutScene } from "../src/layout/index.js";
 import { PartIndex } from "../src/parts/index.js";
 import { SceneBuilder } from "../src/scene/builder.js";
 import { parseCompact } from "../src/scene/compact.js";
+import { fillScene } from "../src/scene/fill.js";
+import { BUILTIN_PACKS } from "../src/packs/index.js";
 import { SAMPLES } from "../test/fixtures.js";
 import {
   BLUEPRINT,
   CAFFEINE,
   DROPLET,
+  METAPHOR,
   NIGHT_TRAIN,
   ORDER_FLOW,
   PYTHAGORAS,
@@ -23,6 +26,7 @@ import {
   TRANSFORMER,
   WATER_CYCLE,
   WEB_TIMELINE,
+  themed,
 } from "./screenshot-scenes.js";
 
 const root = new URL("..", import.meta.url);
@@ -31,20 +35,29 @@ const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/M
 const PORT = 5191;
 const DARK = "#1f1f1f";
 
-type SceneInput = Record<string, any>;
-type Fill = (b: SceneBuilder) => void;
+type Fill = (b: SceneBuilder) => Promise<void>;
+/** Website demo scenes, in the compact syntax. */
 const demo = JSON.parse(readFileSync(at("website/scripts/scenes.input.json"), "utf8")) as Record<
   string,
-  SceneInput
+  string
 >;
-const fromDemo =
-  (name: string): Fill =>
-  (b) =>
-    fill(b, demo[name]!);
 const fromCompact =
   (source: string): Fill =>
   (b) =>
-    fill(b, parseCompact(source));
+    fillScene(b, parseCompact(source));
+const fromSample =
+  (name: string): Fill =>
+  async (b) =>
+    SAMPLES[name]!(b);
+const fromDemo = (name: string): Fill => fromCompact(demo[name]!);
+/** A pack's own example, so the README shows what the pack docs promise. */
+const fromExample = (pack: string, title: string): Fill => {
+  const found = BUILTIN_PACKS.find((p) => p.manifest.name === pack)?.manifest.examples.find(
+    (e) => e.title === title,
+  );
+  if (!found) throw new Error(`no example "${title}" in pack ${pack}`);
+  return fromCompact(found.scene);
+};
 
 type Shot = {
   scene: Fill;
@@ -65,16 +78,17 @@ type Shot = {
 /** Each screenshot: a scene, how it is shown, and where the image goes. */
 const SHOTS: Record<string, Shot> = {
   chat: {
-    scene: fromDemo("web"),
+    scene: fromDemo("llm"),
     mode: "chat",
-    prompt: "What happens when I open a web page? Walk me through it.",
-    before: "Here is the whole path, from your browser to the database:",
+    prompt: "How does a language model pick the next word?",
+    before:
+      "It never sees whole words, only tokens, and then it bets on what comes next. Here is one pass:",
     after:
-      "Step through it with the arrows: the CDN answers most static files on its own, and only cache misses reach your servers. Slow jobs wait in a queue, so the page never does.",
+      "Every token runs through the same layers. The model scores all words it knows, takes one and starts over with the longer text. Click through the five steps.",
     files: ["docs/images/chat.png", "website/public/gallery/chat.png"],
   },
   draw: {
-    scene: fromDemo("web"),
+    scene: fromCompact(REQUEST),
     mode: "draw",
     circle: ["cdn"],
     note: "why not the server?",
@@ -103,9 +117,13 @@ const SHOTS: Record<string, Shot> = {
     mode: "plain",
     files: ["docs/images/esp32.png", "website/public/gallery/esp32.png"],
   },
-  circuit: { scene: SAMPLES.circuit!, mode: "plain", files: ["docs/images/circuit.png"] },
-  comparison: { scene: SAMPLES.comparison!, mode: "plain", files: ["docs/images/comparison.png"] },
-  metaphor: { scene: fromDemo("metaphor"), mode: "plain", files: ["docs/images/metaphor.png"] },
+  circuit: { scene: fromSample("circuit"), mode: "plain", files: ["docs/images/circuit.png"] },
+  comparison: {
+    scene: fromSample("comparison"),
+    mode: "plain",
+    files: ["docs/images/comparison.png"],
+  },
+  metaphor: { scene: fromCompact(METAPHOR), mode: "plain", files: ["docs/images/metaphor.png"] },
   droplet: {
     scene: fromCompact(DROPLET),
     mode: "plain",
@@ -124,28 +142,61 @@ const SHOTS: Record<string, Shot> = {
     mode: "plain",
     files: ["docs/images/timeline.png"],
   },
+  stage: {
+    scene: fromExample("lab", "Boiling water"),
+    mode: "plain",
+    step: 1,
+    files: ["docs/images/stage.png", "website/public/gallery/stage.png"],
+  },
+  recipe: {
+    scene: fromExample("kitchen", "Scrambled eggs"),
+    mode: "plain",
+    step: 1,
+    files: ["docs/images/recipe.png", "website/public/gallery/recipe.png"],
+  },
+  workshop: {
+    scene: fromDemo("shelf"),
+    mode: "plain",
+    step: 1,
+    files: ["docs/images/workshop.png", "website/public/gallery/workshop.png"],
+  },
+  inference: {
+    scene: fromDemo("llm"),
+    mode: "plain",
+    step: 2,
+    files: ["docs/images/inference.png", "website/public/gallery/inference.png"],
+  },
+  trading: {
+    scene: fromExample("trading", "Risk and reward"),
+    mode: "plain",
+    files: ["docs/images/trading.png", "website/public/gallery/trading.png"],
+  },
+  body: {
+    scene: fromExample("body", "The way of food"),
+    mode: "plain",
+    step: 1,
+    files: ["website/public/gallery/body.png"],
+  },
+  ...Object.fromEntries(
+    ["paper", "whiteboard", "blueprint", "chalk"].map((theme) => [
+      `theme-${theme}`,
+      {
+        scene: fromCompact(themed(theme)),
+        mode: "plain",
+        files: [`website/public/gallery/theme-${theme}.png`],
+      } satisfies Shot,
+    ]),
+  ),
 };
 
 const only = process.argv.slice(2);
 const shots = Object.entries(SHOTS).filter(([name]) => !only.length || only.includes(name));
 
-function fill(b: SceneBuilder, s: SceneInput): void {
-  b.reset({ title: s.title, subtitle: s.subtitle, direction: s.direction, theme: s.theme });
-  for (const g of s.groups ?? []) b.addGroup(g);
-  for (const n of s.nodes ?? []) b.addNode(n);
-  for (const p of s.parts ?? []) b.addPart(p);
-  for (const f of s.figures ?? []) b.addFigure(f);
-  for (const e of s.edges ?? []) b.addEdge(e);
-  for (const w of s.wires ?? []) b.connect(w);
-  for (const l of s.labels ?? []) b.addLabel(l);
-  for (const st of s.steps ?? []) b.addStep(st);
-}
-
 const parts = await PartIndex.load();
 const capture: Record<string, unknown> = {};
 for (const [name, { scene, files: _files, ...shot }] of shots) {
   const builder = new SceneBuilder(parts);
-  scene(builder);
+  await scene(builder);
   capture[name] = { ...shot, scene: await layoutScene(builder.scene, parts) };
 }
 mkdirSync(at("build/preview"), { recursive: true });
