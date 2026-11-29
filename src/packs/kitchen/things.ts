@@ -526,3 +526,17 @@ defineThing({
     ];
   },
 });
+
+defineThing({
+  name: "pasta",
+  aliases: ["spaghetti", "noodles"],
+  summary: "pasta",
+  props: { state: "dry or cooked" },
+  draw(props) {
+    if (state(props) === "cooked")
+      return [0, 1, 2, 3].map(
+        (i) => `curve -5,${i - 1.5} -2,${i - 3} 1,${i} 4,${i - 2} 6,${i - 1} color=orange`,
+      );
+    return [-2, -1, 0, 1, 2].map((i) => `line ${i * 0.8},-10 ${i * 0.6},10 color=orange width=1.4`);
+  },
+});
