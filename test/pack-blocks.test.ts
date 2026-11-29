@@ -74,3 +74,14 @@ describe("themes", () => {
     expect(() => parseCompact("theme neon")).toThrow(/unknown theme/);
   });
 });
+
+describe("ui wireframes", () => {
+  it("keeps widgets named like core lines inside the block", () => {
+    const scene = parseCompact(
+      "wireframe w phone\nimage Hero\nheader Hi\nwireframe v\nbutton Go\nw -> v",
+    );
+    expect(scene.figures).toHaveLength(2);
+    expect(scene.nodes).toHaveLength(0);
+    expect(scene.edges).toEqual([{ from: "w", to: "v" }]);
+  });
+});

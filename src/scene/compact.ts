@@ -5,13 +5,7 @@ import { parseTree, parseValues } from "../packs/general/structures.js";
 import { emptyDraw, parseDrawLine } from "../packs/general/draw.js";
 import { emptyTemplate, parseTemplateLine, TEMPLATE_KINDS } from "../packs/general/templates.js";
 import { splitTop } from "../figures/expr.js";
-import type {
-  DataKind,
-  PlotSpec,
-  SceneFigure,
-  SeqSpec,
-  TemplateKind,
-} from "../figures/types.js";
+import type { DataKind, PlotSpec, SceneFigure, SeqSpec, TemplateKind } from "../figures/types.js";
 import {
   MARK_COLORS,
   MARK_STYLES,
@@ -396,8 +390,9 @@ function figureLine(
   const owner = registry.coreBlock(s.kind);
   if (owner) return !endsTemplate(line) && owner.line(s, line, { fail });
   if (s.kind === "pack") {
-    // Arrows go to the block first: it keeps those between its own items.
-    if (endsTemplate(line) && !EDGE.test(line)) return false;
+    // The block sees every line first (its widgets may share core words like
+    // "image"); only the next block header ends it for sure.
+    if (isPackHeader(line)) return false;
     const found = registry.figure(`${s.pack}.${s.block}`);
     return !!found && found.block.line(s.data, line, { fail });
   }
