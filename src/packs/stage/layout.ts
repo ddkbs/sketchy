@@ -483,7 +483,10 @@ function placeLabels(
       .filter((o) => o.id !== d.id && !ancestors.get(d.id)?.has(o.id))
       .map((o) => o.box);
     const gap = 6;
+    // Things on the floor get a caption under it; things on or in others a label beside them.
+    const caption = { x: b.x + b.w / 2 - w / 2, y: b.y + b.h + gap, w, h };
     const spots: Box[] = [
+      ...(d.depth === 0 ? [caption] : []),
       { x: b.x + b.w + gap, y: b.y + b.h / 2 - h / 2, w, h },
       { x: b.x - gap - w, y: b.y + b.h / 2 - h / 2, w, h },
       { x: b.x + b.w / 2 - w / 2, y: b.y - gap - h, w, h },
