@@ -88,6 +88,16 @@ export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): 
   frame.appendChild(tooltip);
   root.appendChild(frame);
 
+  // A wide scene that scrolls sideways fades out at the edge that hides more, so the
+  // reader sees there is more to it (overlay scrollbars stay invisible on macOS).
+  const edges = () => {
+    const rest = canvas.scrollWidth - canvas.clientWidth;
+    canvas.classList.toggle("more-left", rest > 1 && canvas.scrollLeft > 1);
+    canvas.classList.toggle("more-right", rest > 1 && canvas.scrollLeft < rest - 1);
+  };
+  canvas.addEventListener("scroll", edges, { passive: true });
+  new ResizeObserver(edges).observe(canvas);
+
   fit();
   window.addEventListener("resize", fit);
   window.addEventListener("sketchy-context", fit);
