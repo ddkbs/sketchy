@@ -6,7 +6,7 @@ Sketchy's core draws boxes, arrows, groups and steps. Packs add the building blo
 The model never picks a pack by hand: a block keyword finds its pack, and `pack <name>` only applies the pack's layout rules.
 Ask for details inside the chat with a scene that is just `help` or `help <pack>`.
 
-Themes for every pack: `paper`, `whiteboard`, `blueprint`, `chalk` (`theme blueprint`). Fonts: `hand`, `rounded` (`font rounded`).
+Themes for every pack: `paper`, `whiteboard`, `blueprint`, `chalk` (`theme blueprint`).
 
 ## General (`general`)
 
@@ -82,6 +82,18 @@ bar, line, pie and scatter charts, function plots with sliders, comparison table
 | `matrix` | `matrix <id>, then cols A \| B, then rows`                 | A comparison table.                   |
 
 Use chart for measured or made-up values, plot for functions (fn sin(x), slider a 0..2) and matrix for comparing options side by side. Mark the one value that matters with !accent.
+Chart rows: one per line, the label, then one value per series ("Q1 | 10", or "Q1 | 10 | 12" after "series 2025, 2026"); "x", "y" and "unit" name the axes.
+
+**Sales**
+
+```
+chart c bar : Sales per quarter
+unit k€
+Q1 | 10
+Q2 | 14
+Q3 | 9
+Q4 | 21 !accent
+```
 
 **Sine**
 
