@@ -3,7 +3,17 @@ import { layoutFigure } from "../../src/figures/index.js";
 import { sliderEnv } from "../../src/packs/data/plot.js";
 import type { FigureState, Ink, Primitive } from "../../src/figures/types.js";
 import type { LaidOutFigure } from "../../src/scene/laid-out.js";
-import { arrowHead, el, fadeOut, mathLine, opts, penIn, text, type Pen } from "./draw.js";
+import {
+  arrowHead,
+  el,
+  fadeOut,
+  mathLine,
+  opts,
+  penIn,
+  roundedRectPath,
+  text,
+  type Pen,
+} from "./draw.js";
 import {
   ANNOTATION,
   CARD,
@@ -218,7 +228,13 @@ export function paintPrimitive(pen: Pen, p: Primitive, seed: string): SVGGElemen
             fill: CARD,
           }),
         );
-      g.appendChild(pen.rc.rectangle(p.x, p.y, p.w, p.h, o));
+      // Rounded corners (pills, phone frames) need a path; plain boxes stay rough rectangles.
+      const r = Math.min(p.radius ?? 0, p.w / 2, p.h / 2);
+      g.appendChild(
+        r > 2
+          ? pen.rc.path(roundedRectPath(p.x, p.y, p.w, p.h, r), o)
+          : pen.rc.rectangle(p.x, p.y, p.w, p.h, o),
+      );
       break;
     }
     case "line": {
