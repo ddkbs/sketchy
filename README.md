@@ -56,13 +56,13 @@ Chemistry gets structural formulas from a SMILES string, rings, double bonds and
 
 ### Processes, screens and themes
 
-Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Wireframes sketch phone, browser and desktop screens from a list of widgets, with notes in the margin. Every drawing can switch from paper to whiteboard, blueprint or chalk.
+Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Screens show phone, tablet, browser and desktop apps from a list of widgets, in a clean, iOS, Material or wireframe look, light or dark, with pages, modals and taps that animate step by step. Every drawing can switch from paper to whiteboard, blueprint or chalk.
 
 ![An online order as a flowchart in two swimlanes](docs/images/process.png)
 
 <table>
   <tr>
-    <td width="55%"><img alt="Two phone wireframes, sign-up and welcome, joined by a tap arrow" src="docs/images/wireframe.png"></td>
+    <td width="55%"><img alt="Two iOS phone screens, sign-up and welcome, joined by a tap arrow" src="docs/images/ui.png"></td>
     <td width="45%"><img alt="A request path drawn in the blueprint theme" src="docs/images/blueprint.png"></td>
   </tr>
 </table>

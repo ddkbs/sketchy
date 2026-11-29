@@ -162,21 +162,21 @@ ship -> e
 refund -> e`;
 
 export const SIGNUP_FLOW = `title Sign-up in two screens
-wireframe signup phone : Sign up
+screen signup phone ios : Sign up
 nav Acme
-header Create your account
+header Create your account ~ It takes a minute
 input E-mail
 input Password
 note At least 8 characters
-checkbox I accept the terms
+checkbox I accept the terms on
 button Continue !accent
-wireframe done phone : Welcome
+screen done phone ios : Welcome
 nav Acme
 image Illustration
 header You are in!
 text We sent a confirmation link to your inbox.
 button Start the tour !accent
-tabs *Home | Search | Profile
+tabbar *Home | Search | Profile
 signup -> done tap Continue`;
 
 export const BLUEPRINT = `theme blueprint

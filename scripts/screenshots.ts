@@ -117,11 +117,7 @@ const SHOTS: Record<string, Shot> = {
   map: { scene: fromCompact(NIGHT_TRAIN), mode: "plain", files: ["docs/images/map.png"] },
   cycle: { scene: fromCompact(WATER_CYCLE), mode: "plain", files: ["docs/images/cycle.png"] },
   process: { scene: fromCompact(ORDER_FLOW), mode: "plain", files: ["docs/images/process.png"] },
-  wireframe: {
-    scene: fromCompact(SIGNUP_FLOW),
-    mode: "plain",
-    files: ["docs/images/wireframe.png"],
-  },
+  ui: { scene: fromCompact(SIGNUP_FLOW), mode: "plain", files: ["docs/images/ui.png"] },
   blueprint: { scene: fromCompact(BLUEPRINT), mode: "plain", files: ["docs/images/blueprint.png"] },
   timeline: {
     scene: fromCompact(WEB_TIMELINE),
