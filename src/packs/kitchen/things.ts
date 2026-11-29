@@ -149,3 +149,26 @@ defineThing({
     return out;
   },
 });
+
+defineThing({
+  name: "mug",
+  aliases: ["cup"],
+  summary: "a mug",
+  props: { fill: CONTENT, color: COLOR },
+  inside: { x: -4.5, y: -5, w: 9, h: 10.5 },
+  opening: { x: 0, y: -5, w: 9 },
+  draw(props) {
+    const out: ThingPiece[] = [
+      "curve 5,-3 8.8,-2 8.8,2.4 5,3.6 width=2",
+      "rect -5,-5 10 11 fill=white",
+    ];
+    const f = fillOf(props);
+    if (f > 0) {
+      const h = 10.4 * f;
+      out.push(
+        `rect -4.6,${(5.6 - h).toFixed(1)} 9.2 ${h.toFixed(1)} fill=${colorOf(props, "orange")}`,
+      );
+    }
+    return out;
+  },
+});
