@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { bounds } from "../src/figures/common.js";
 import { layoutFigure } from "../src/figures/index.js";
 import type { Primitive, SceneFigure } from "../src/figures/types.js";
+import { layoutScene } from "../src/layout/index.js";
+import type { PartIndex } from "../src/parts/index.js";
+import { SceneBuilder } from "../src/scene/builder.js";
 import { parseCompact } from "../src/scene/compact.js";
+import { fillScene } from "../src/scene/fill.js";
 import { lastStage, stageAt } from "../src/packs/stage/layout.js";
 import type { StageData } from "../src/packs/stage/parse.js";
 
@@ -79,5 +83,20 @@ describe("stage layout", () => {
     const { prims } = layoutFigure(fig, {});
     expect(prims.some((p) => p.fx === "sparkle" && p.key === "k[p]")).toBe(true);
     expect(prims.some((p) => p.key === "k[c]")).toBe(true);
+  });
+});
+
+describe("stages and steps", () => {
+  const laidOut = async (source: string) => {
+    const builder = new SceneBuilder(undefined as unknown as PartIndex);
+    await fillScene(builder, parseCompact(source));
+    return layoutScene(builder.scene, undefined as unknown as PartIndex);
+  };
+
+  it("moves a stage to each step's number unless a step sets it", async () => {
+    const auto = await laidOut("stage k\nperson p\n@2 p fx=spin\nstep One | k[p]\nstep Two | k[p]");
+    expect(auto.steps.map((s) => s.set?.k)).toEqual(["1", "2"]);
+    const own = await laidOut("stage k\nperson p\n@2 p fx=spin\nstep One | k=2\nstep Two | k[p]");
+    expect(own.steps.map((s) => s.set?.k)).toEqual(["2", undefined]);
   });
 });
