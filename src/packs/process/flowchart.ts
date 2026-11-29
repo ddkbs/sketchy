@@ -87,6 +87,14 @@ export const flowchart: FigureBlock<Flowchart> = {
 const GAP_X = 64;
 const GAP_Y = 30;
 const LANE_HEAD = 120;
+
+/** The lane head grows so its longest word ("Geschäftsführung") never breaks mid-word. */
+function laneHead(lanes: string[]): number {
+  const words = lanes.flatMap((l) => l.split(/\s+/)).filter(Boolean);
+  // Lane names are bold; the measure is for regular weight, so leave some slack.
+  const widest = Math.max(0, ...words.map((w) => textBox(w, FIG_FONT.label, 10_000).w * 1.12));
+  return Math.max(LANE_HEAD, Math.ceil(widest) + 20 + 28 + 4);
+}
 const PAD = 22;
 /** Room under a lane for each loop that runs back through it. */
 const LOOP_STEP = 16;
@@ -149,6 +157,7 @@ export function layoutFlowchart(
 ) {
   const { rank, back } = ranks(data);
   const hasLanes = data.lanes.length > 0;
+  const headW = hasLanes ? laneHead(data.lanes) : 0;
   const lanes: (string | undefined)[] = hasLanes ? data.lanes : [undefined];
   const laneOf = (i: Item) => (hasLanes ? (i.lane ?? data.lanes[0]) : undefined);
   const cols = Math.max(0, ...rank.values()) + 1;
@@ -165,7 +174,7 @@ export function layoutFlowchart(
     if (c !== undefined) gapAfter[c] = Math.max(gapAfter[c]!, labelWidth(l.label) + 40);
   }
   const colX: number[] = [];
-  let x = hasLanes ? LANE_HEAD : 0;
+  let x = headW;
   colW.forEach((w, c) => {
     colX.push(x);
     x += w + gapAfter[c]!;
@@ -241,7 +250,7 @@ export function layoutFlowchart(
       });
     }
     if (lane !== undefined) {
-      const head = LANE_HEAD - 28;
+      const head = headW - 28;
       // A tinted head column names the lane; thin lines keep the bands calm.
       prims.push({
         t: "rect",

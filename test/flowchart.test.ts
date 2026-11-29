@@ -76,4 +76,21 @@ describe("flowchart layout", () => {
     const out = layoutFlowchart("f", lanes, undefined, {}).prims;
     expect(out.filter((p) => p.t === "rect" && p.fill === "group")).toHaveLength(2);
   });
+
+  it("widens the lane head so a long lane name keeps its words whole", () => {
+    const lanes = chart(`
+      lane Geschäftsführung
+      start s
+      lane Bank
+      end e
+      s -> e
+    `);
+    const out = layoutFlowchart("f", lanes, undefined, {}).prims;
+    const words = out
+      .filter((p) => p.t === "text" && p.key === "f[Geschäftsführung]")
+      .map((p) => (p.t === "text" ? p.text : ""));
+    expect(words.join(" ")).toBe("Geschäftsführung");
+    const head = out.find((p) => p.t === "rect" && p.fill === "group");
+    expect(head && head.t === "rect" && head.w).toBeGreaterThan(100);
+  });
 });
