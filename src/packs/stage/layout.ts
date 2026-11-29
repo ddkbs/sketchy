@@ -62,3 +62,178 @@ export function lastStage(data: StageData): number {
 export function stageOf(data: StageData, value: string | undefined): number {
   return value !== undefined && /^\d+$/.test(value) ? Number(value) : lastStage(data);
 }
+
+type Geometry = {
+  thing?: Thing;
+  icon?: string;
+  /** The drawing's box at rest, in thing units. */
+  box: Box;
+  /** Own size factor. */
+  s: number;
+};
+
+function geometry(live: Live): Geometry {
+  const s = numberProp(live.props, "size", 1) || 1;
+  if (live.type.startsWith("@")) {
+    const half = ICON_SIZE / 2;
+    return { icon: live.type.slice(1), box: { x: -half, y: -half, w: ICON_SIZE, h: ICON_SIZE }, s };
+  }
+  const thing = findThing(live.type);
+  return { thing, box: thing ? thingBox(thing, live.props) : { x: -5, y: -5, w: 10, h: 10 }, s };
+}
+
+/** Extent of a thing and all it carries around its base (bottom middle); y up is negative. */
+type Ext = { l: number; r: number; t: number };
+
+/** Where a thing sits relative to its parent's base, and how much smaller it is drawn. */
+type Offset = { dx: number; dy: number; k: number; degrees: number };
+
+type Plan = {
+  live: Map<string, Live>;
+  geo: Map<string, Geometry>;
+  parent: Map<string, string>;
+  children: Map<string, string[]>;
+  offset: Map<string, Offset>;
+  ext: Map<string, Ext>;
+  roots: string[];
+  /** World position of each base, in units, with the size factor it inherits. */
+  world: Map<string, { x: number; y: number; k: number; degrees: number }>;
+};
+
+const CARRIED = new Set(["on", "in", "over", "above"]);
+
+/** Base-relative position of a point given in thing units. */
+function rel(g: Geometry, x: number, y: number): [number, number] {
+  const bx = g.box.x + g.box.w / 2;
+  const by = g.box.y + g.box.h;
+  return [(x - bx) * g.s, (y - by) * g.s];
+}
+
+function plan(data: StageData, stage: number): Plan {
+  const live = stageAt(data, stage);
+  const geo = new Map([...live].map(([id, l]) => [id, geometry(l)]));
+  const parent = new Map<string, string>();
+  for (const [id, l] of live) {
+    if (!l.rel || !CARRIED.has(l.rel.kind) || !live.has(l.rel.target)) continue;
+    // A thing cannot end up inside itself, however the lines chain.
+    let up: string | undefined = l.rel.target;
+    while (up && up !== id) up = parent.get(up);
+    if (up !== id) parent.set(id, l.rel.target);
+  }
+  const children = new Map<string, string[]>();
+  for (const [id, p] of parent) children.set(p, [...(children.get(p) ?? []), id]);
+
+  const offset = new Map<string, Offset>();
+  const ext = new Map<string, Ext>();
+  const measureTree = (id: string): Ext => {
+    const g = geo.get(id)!;
+    const w = g.box.w * g.s;
+    const h = g.box.h * g.s;
+    const e: Ext = { l: -w / 2, r: w / 2, t: -h };
+    const kids = children.get(id) ?? [];
+    const kidExt = new Map(kids.map((k) => [k, measureTree(k)]));
+    const byKind = (kind: string) => kids.filter((k) => live.get(k)!.rel!.kind === kind);
+    const width = (k: string) => kidExt.get(k)!.r - kidExt.get(k)!.l;
+    const put = (k: string, dx: number, dy: number, scale = 1, degrees = 0) => {
+      offset.set(k, { dx, dy, k: scale, degrees });
+      const ke = kidExt.get(k)!;
+      e.l = Math.min(e.l, dx + ke.l * scale);
+      e.r = Math.max(e.r, dx + ke.r * scale);
+      e.t = Math.min(e.t, dy + ke.t * scale);
+    };
+    const row = (ks: string[], cx: number, y: number, room: number) => {
+      const gap = 1.5;
+      const total = ks.reduce((sum, k) => sum + width(k), 0) + gap * Math.max(0, ks.length - 1);
+      const scale = room > 0 && total > room ? room / total : 1;
+      let x = cx - (total * scale) / 2;
+      for (const k of ks) {
+        put(k, x - kidExt.get(k)!.l * scale, y, scale);
+        x += (width(k) + gap) * scale;
+      }
+    };
+    const t = g.thing;
+    const [, topY] = rel(g, 0, t?.top ?? g.box.y);
+    row(byKind("on"), 0, topY, 0);
+    if (t?.inside) {
+      const [ix, iy] = rel(g, t.inside.x, t.inside.y + t.inside.h);
+      row(byKind("in"), ix + (t.inside.w * g.s) / 2, iy, t.inside.w * g.s * 0.96);
+    } else row(byKind("in"), 0, 0, w * 0.9);
+    let above = topY - 4;
+    for (const k of byKind("above")) {
+      put(k, 0, above);
+      above += kidExt.get(k)!.t - 3;
+    }
+    const opening = openingOf(g);
+    let lift = topY - 6;
+    for (const k of byKind("over")) {
+      const turn = live.get(k)!.props.turn;
+      const degrees = turn !== undefined ? Number(turn) || 0 : POUR_DEGREES;
+      put(k, opening[0] + width(k) * 0.45 + 2, lift, 1, degrees);
+      lift += kidExt.get(k)!.t - 2;
+    }
+    ext.set(id, e);
+    return e;
+  };
+
+  // Things on the floor, in order; "left of", "right of" and "next to" slot in beside their target.
+  const rootOf = (id: string) => {
+    let r = id;
+    while (parent.has(r)) r = parent.get(r)!;
+    return r;
+  };
+  const side = (id: string) => {
+    const r = live.get(id)!.rel;
+    return !parent.has(id) && r && !CARRIED.has(r.kind) && live.has(r.target) ? r : undefined;
+  };
+  const roots = [...live.keys()].filter((id) => !parent.has(id) && !side(id));
+  const rightCount = new Map<string, number>();
+  for (const id of live.keys()) {
+    const r = side(id);
+    if (!r) continue;
+    const target = rootOf(r.target);
+    const at = roots.indexOf(target);
+    if (at < 0) {
+      roots.push(id);
+      continue;
+    }
+    if (r.kind === "left-of") roots.splice(at, 0, id);
+    else {
+      const n = rightCount.get(target) ?? 0;
+      roots.splice(at + 1 + n, 0, id);
+      rightCount.set(target, n + 1);
+    }
+  }
+  const world: Plan["world"] = new Map();
+  let cursor = 0;
+  for (const id of roots) {
+    const e = measureTree(id);
+    const x = cursor - e.l;
+    cursor = x + e.r + GAP;
+    const place = (n: string, at: { x: number; y: number; k: number; degrees: number }) => {
+      world.set(n, at);
+      for (const k of children.get(n) ?? []) {
+        const o = offset.get(k);
+        if (!o) continue;
+        place(k, {
+          x: at.x + o.dx * at.k,
+          y: at.y + o.dy * at.k,
+          k: at.k * o.k,
+          degrees: o.degrees,
+        });
+      }
+    };
+    place(id, { x, y: 0, k: 1, degrees: 0 });
+  }
+  return { live, geo, parent, children, offset, ext, roots, world };
+}
+
+/** Where steam leaves a thing, base-relative: its opening or the middle of its top. */
+function openingOf(g: Geometry): [number, number, number] {
+  const o = g.thing?.opening;
+  if (o) {
+    const [x, y] = rel(g, o.x, o.y);
+    return [x, y, o.w * g.s];
+  }
+  const [x, y] = rel(g, g.box.x + g.box.w / 2, g.box.y);
+  return [x, y, g.box.w * g.s * 0.6];
+}
