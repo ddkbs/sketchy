@@ -670,3 +670,13 @@ button:disabled {
     transform: rotate(9deg);
   }
 }
+
+.fx-spin {
+  animation: fx-spin 3s linear infinite;
+}
+
+@keyframes fx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
