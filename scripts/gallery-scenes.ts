@@ -74,4 +74,15 @@ step The core: Nearly all the mass sits in the tiny nucleus. | atom[core] atom=1
 step First electron | atom[e1] atom=2
 step Second electron | atom[e2] atom=3`,
   },
+  {
+    section: "Ready-made shapes",
+    title: "Timeline",
+    scene: `timeline t : Web history
+1991 | First website
+1995 | JavaScript
+2004 | Web 2.0 ~ Pages become apps
+2015 | HTTP/2 !accent
+step Start | t[1] t=1
+step Scripting | t[2] t=2`,
+  },
 ];
