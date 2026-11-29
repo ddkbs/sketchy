@@ -107,7 +107,7 @@ remove <id> | remove <a> -> <b> | remove <drawing>[<shape name or number, counte
 Inside "draw <id>" lines, named shapes are replaced, an unnamed text with the same words is moved, others are added. Any step line replaces all steps. Other figures are replaced whole.`;
 
 export const COMPACT_SYNTAX = `Draw a whole scene and show it. One element per line:
-title <text> | subtitle <text> | dir right|down | theme paper|whiteboard|blueprint|chalk | pack <name> (its layout rules)
+title <text> | subtitle <text> | dir right|down | theme paper|whiteboard|blueprint|chalk (only when the user asks for that look; the default paper suits every subject, processes too) | pack <name> (its layout rules)
 group <id> <label> [in <parent>]
 <id> <label> [@icon] [(cylinder|person|note|circle|rounded|text)] [in <group>] [!accent|!muted] [file=<absolute path>] [~ hover text]
 <a> -> <b> [label] [!accent|!muted]   (--> dashed, <-> both ends)
