@@ -14,6 +14,7 @@ import { allThings, thingNames } from "./things.js";
 /** `stage <id> [plain] [in <group>] [: title]`; thing lines and @<n> changes follow. */
 export const stageBlock: FigureBlock<StageData> = {
   keyword: "stage",
+  followsSteps: true,
   create(args, { fail }) {
     const words = args.split(/\s+/).filter(Boolean);
     if (words.some((w) => w !== "plain")) return fail("expected: stage <id> [plain] [: title]");
