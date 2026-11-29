@@ -1,4 +1,5 @@
 import type { Pack } from "../../core/index.js";
+import { chartBlock } from "./block.js";
 import type { ChartSpec, PlotSpec } from "../../figures/types.js";
 import { layoutChart } from "./chart.js";
 import { layoutPlot } from "./plot.js";
@@ -37,6 +38,7 @@ export const data: Pack = {
       },
     ],
   },
+  figures: [chartBlock],
   layouts: {
     chart: (fig) => layoutChart(fig.spec as ChartSpec, fig.title),
     plot: (fig, state, live) => layoutPlot(fig.spec as PlotSpec, fig.title, state, live),

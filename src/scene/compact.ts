@@ -6,8 +6,6 @@ import { emptyDraw, parseDrawLine } from "../packs/general/draw.js";
 import { emptyTemplate, parseTemplateLine, TEMPLATE_KINDS } from "../packs/general/templates.js";
 import { splitTop } from "../figures/expr.js";
 import type {
-  ChartSpec,
-  ChartType,
   DataKind,
   PlotSpec,
   SceneFigure,
@@ -287,7 +285,6 @@ export function parseCompact(source: string): CompactScene {
 
 const RANGE = /^(\S+?)\.\.(\S+)$/;
 const TONE = /(?:^|\s)!(accent|muted)(?=\s|$)/;
-const CHART_TYPES = new Set(["bar", "hbar", "line", "area", "pie", "scatter"]);
 
 /** Figure headers: "plot p: Title", "chart c bar: Sales", "array a = 5 2 8". */
 function figureHeader(line: string, fail: (why: string) => never): SceneFigure | undefined {
@@ -329,11 +326,6 @@ function figureHeader(line: string, fail: (why: string) => never): SceneFigure |
       ...strip({ id: m[1]!, group: m[4], title: m[5]?.trim() || undefined }),
       spec: emptyDraw(width, height),
     };
-  }
-  m = line.match(new RegExp(`^chart\\s+(${ID})\\s+(\\w+)${tail}$`));
-  if (m && CHART_TYPES.has(m[2]!)) {
-    const spec: ChartSpec = { kind: "chart", type: m[2] as ChartType, series: [], rows: [] };
-    return { ...strip({ id: m[1]!, group: m[3], title: m[4]?.trim() || undefined }), spec };
   }
   m = line.match(
     new RegExp(
@@ -527,45 +519,6 @@ function figureLine(
       return true;
     }
     return false;
-  }
-  if (s.kind === "chart") {
-    switch (head) {
-      case "series":
-        s.series = tail
-          .split(",")
-          .map((x) => x.trim())
-          .filter(Boolean);
-        return true;
-      case "x":
-        s.xLabel = tail;
-        return true;
-      case "y":
-        s.yLabel = tail;
-        return true;
-      case "unit":
-        s.unit = tail;
-        return true;
-    }
-    const { tone, text } = toneOf(line);
-    const words = text.split(/\s+/);
-    const isNum = (w: string) => /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?%?$/i.test(w);
-    const num = (w: string) => Number(w.replace(/%$/, ""));
-    let values: number[];
-    let label: string;
-    if (isNum(words[0]!)) {
-      let k = 0;
-      while (k < words.length && isNum(words[k]!)) k++;
-      values = words.slice(0, k).map(num);
-      label = words.slice(k).join(" ");
-    } else {
-      let k = words.length;
-      while (k > 0 && isNum(words[k - 1]!)) k--;
-      if (k === words.length) return false;
-      values = words.slice(k).map(num);
-      label = words.slice(0, k).join(" ").replace(/:$/, "");
-    }
-    s.rows.push(strip({ label, values, tone }));
-    return true;
   }
   if (s.kind === "seq") {
     const actor = (id: string) => {
