@@ -433,3 +433,23 @@ defineThing({
     ];
   },
 });
+
+defineThing({
+  name: "bread",
+  aliases: ["loaf"],
+  summary: "a loaf of bread",
+  props: { state: "loaf or sliced" },
+  draw(props) {
+    if (state(props) === "sliced")
+      return [0, 1, 2].map(
+        (i) =>
+          `blob ${-6 + i * 6},4 ${-8 + i * 6},0 ${-7 + i * 6},-3 ${-5 + i * 6},-3 ${-4 + i * 6},0 fill=orange`,
+      );
+    return [
+      "blob -10,3 -9,-2 -4,-4.6 4,-4.6 9,-2 10,3 fill=orange",
+      "curve -5,-3.6 -3.6,-1.6",
+      "curve 0,-4 1.4,-2",
+      "curve 5,-3.6 6.4,-1.6",
+    ];
+  },
+});
