@@ -85,4 +85,13 @@ step Second electron | atom[e2] atom=3`,
 step Start | t[1] t=1
 step Scripting | t[2] t=2`,
   },
+  {
+    section: "Ready-made shapes",
+    title: "Cycle",
+    scene: `cycle c : Water cycle
+Evaporation
+Condensation
+Rain
+Runoff`,
+  },
 ];
