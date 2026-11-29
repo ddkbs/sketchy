@@ -134,6 +134,21 @@ modal Delete? | Cancel | Delete`,
     expect(stateIssues(s, "2+tap:1.1+off:3")).toEqual([]);
   });
 
+  it("marks one card with !accent", () => {
+    const row = screen("browser material", "cards Free ~ 0 € | Pro ~ 19 € !accent | Team ~ 49 €");
+    expect(row.pages[0]!.widgets[0]!.items.map((it) => [it.sub, it.accent])).toEqual([
+      ["0 €", undefined],
+      ["19 €", true],
+      ["49 €", undefined],
+    ]);
+    const cards = (state?: Record<string, string>) =>
+      customs(row, state)
+        .filter((p) => (p.data as UiPaint).part === "card")
+        .map((p) => p.data as UiPaint);
+    expect(cards().map((d) => d.accent ?? false)).toEqual([false, true, false]);
+    expect(cards().flatMap((d) => d.sub)).not.toContain("19 € !accent");
+  });
+
   it("reports a step that names no page", () => {
     const scene = parseCompact(
       "screen a phone\nheader Hi\npage Two\nheader There\nstep One | a=tow",

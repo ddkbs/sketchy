@@ -47,7 +47,7 @@ input <placeholder> [= value] [@icon]   search [placeholder]
 button <label> [!accent]   buttons Cancel | Save   (the last one is the primary button)
 image [caption]   avatar <name> [~ subtitle]   badge New | Sale
 list Inbox (3), Sent, Drafts   (items may have @icon, "~ detail" and a "(n)" count)
-card <title> [~ text] [@icon] [!accent]   cards Basic ~ 0 € | Pro ~ 9 € | Team ~ 29 €
+card <title> [~ text] [@icon] [!accent]   cards Basic ~ 0 € | Pro ~ 9 € !accent | Team ~ 29 €   (!accent after a card makes it stand out)
 toggle <label> [on]   checkbox <label> [on]   radio <label> [on]
 tabs Day | *Week | Month   (tabs under the header)   tabbar *Home | Search | Profile   (the bar at the bottom; common labels get icons)
 modal <title> [~ text] | Cancel | Delete   sheet <title> | Share | Copy | Delete   toast <text> [| Undo]

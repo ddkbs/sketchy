@@ -53,6 +53,8 @@ export type Item = {
   badge?: string;
   /** "*Home": the active tab or link. */
   active?: boolean;
+  /** "Pro ~ 19 € !accent": the one card or entry to stand out. */
+  accent?: boolean;
 };
 
 export type Widget = {
@@ -131,7 +133,8 @@ function parseWidget(kind: WidgetKind, raw: string, n: number): Widget {
     if (hit) text = text.replace(re, "").trim();
     return hit;
   };
-  if (flag(/(?:^|\s)!accent$/)) w.accent = true;
+  // In card rows, !accent marks the card it follows, not the whole row.
+  if (kind !== "cards" && flag(/(?:^|\s)!accent$/)) w.accent = true;
   if (flag(/(?:^|\s)!muted$/)) w.muted = true;
   if (["toggle", "checkbox", "radio"].includes(kind)) {
     if (flag(/(?:^|\s)on$/)) w.on = true;
@@ -223,6 +226,11 @@ function splitSub(text: string): [string, string | undefined] {
 function item(raw: string): Item {
   const out: Item = { text: "" };
   let rest = raw.trim();
+  const accent = /(?:^|\s)!accent(?=\s|$)/;
+  if (accent.test(rest)) {
+    out.accent = true;
+    rest = rest.replace(accent, " ").replace(/\s+/g, " ").trim();
+  }
   if (rest.startsWith("*")) {
     out.active = true;
     rest = rest.slice(1).trim();

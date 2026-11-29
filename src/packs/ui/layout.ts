@@ -516,7 +516,7 @@ export function layoutScreen(
                   lines: c.lines,
                   sub: c.sub,
                   icon: icon(c.it.icon),
-                  accent: w.accent && row * across + i === 0 ? true : undefined,
+                  accent: c.it.accent || undefined,
                 },
               );
           });
