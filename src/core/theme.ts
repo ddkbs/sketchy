@@ -15,6 +15,11 @@ export type ThemeColors = {
   highlight: string;
   /** Pen color a step lights an element up with: the element's own lines glow in it. */
   glow: string;
+  /**
+   * Squared paper under the drawing: a faint line every `cell` pixels and a
+   * slightly stronger one every `major` cells, in `line` at `opacity`.
+   */
+  squares?: { line: string; cell: number; major: number; opacity: number };
   /** Viewer controls (buttons, panels, tooltips) on this paper; all text pairs reach WCAG AA. */
   ui: {
     surface: string;
@@ -80,6 +85,7 @@ export const THEMES = {
     annotation: "#ffe066",
     highlight: "#ffa94d",
     glow: "#8ce99a",
+    squares: { line: "#cfe2ff", cell: 16, major: 5, opacity: 0.16 },
     ui: { surface: "#163f70", hover: "#2a62a6", accent: "#ffd166", control: "#ffe066", dark: true },
   },
   chalk: {
