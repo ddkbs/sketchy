@@ -15,7 +15,7 @@ const out: string[] = [
   "The model never picks a pack by hand: a block keyword finds its pack, and `pack <name>` only applies the pack's layout rules.",
   "Ask for details inside the chat with a scene that is just `help` or `help <pack>`.",
   "",
-  `Themes for every pack: ${THEME_NAMES.map((t) => `\`${t}\``).join(", ")} (\`theme blueprint\`). Fonts: ${FONT_NAMES.map((f) => `\`${f}\``).join(", ")} (\`font clean\`).`,
+  `Themes for every pack: ${THEME_NAMES.map((t) => `\`${t}\``).join(", ")} (\`theme blueprint\`). Fonts: ${FONT_NAMES.map((f) => `\`${f}\``).join(", ")} (\`font rounded\`).`,
   "",
 ];
 for (const { manifest: m } of BUILTIN_PACKS) {
