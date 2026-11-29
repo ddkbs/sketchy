@@ -96,3 +96,24 @@ defineThing({
     return out;
   },
 });
+
+defineThing({
+  name: "bowl",
+  aliases: ["mixing-bowl"],
+  summary: "a mixing bowl",
+  props: { fill: CONTENT, color: COLOR },
+  inside: { x: -10, y: -5, w: 20, h: 9 },
+  opening: { x: 0, y: -5, w: 24 },
+  top: -5,
+  draw(props) {
+    const outline = ellipseArc(0, -5, 13, 11, 0, Math.PI, 20);
+    const out: ThingPiece[] = [`shape ${pts(outline)} fill=white`];
+    const f = fillOf(props);
+    if (f > 0) {
+      const fill = bowlFill(12.4, -5, 10.4, f);
+      if (fill.length > 2) out.push(`shape ${pts(fill)} fill=${colorOf(props, "yellow")}`);
+    }
+    out.push("ellipse 0,-5 13 1.6");
+    return out;
+  },
+});
