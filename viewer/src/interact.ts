@@ -1,8 +1,9 @@
 /**
- * Live-only behaviour for figures: maps zoom and pan. Exports never attach these, so files stay complete and static.
+ * Live-only behaviour for figures: maps zoom and pan, timelines fold their
+ * small print. Exports never attach these, so files stay complete and static.
  */
 import { bounds } from "../../src/figures/common.js";
-import type { Primitive } from "../../src/figures/types.js";
+import type { FigureState, Primitive, TemplateSpec } from "../../src/figures/types.js";
 import { el } from "./draw.js";
 import type { FigureInteraction, FigureView } from "./figures.js";
 import type { RenderedScene } from "./render.js";
@@ -17,6 +18,8 @@ export function enableInteraction(rendered: RenderedScene): void {
   for (const view of rendered.figures.values()) {
     const spec = view.fig.spec;
     if (spec.kind === "map") view.interaction = new MapCamera(view);
+    else if (spec.kind === "template" && spec.layout === "timeline")
+      view.interaction = new TimelineDetails(view, spec);
     else continue;
     view.redraw(false);
   }
@@ -308,6 +311,124 @@ class MapCamera implements FigureInteraction {
     const next = clamp(k, 1, MAX_ZOOM);
     const r = next / this.k;
     this.flyTo(next, p.x - (p.x - this.tx) * r, p.y - (p.y - this.ty) * r, true);
+  }
+}
+
+/**
+ * Timeline entries show a "…" for their small print; hovering an entry opens
+ * it for a moment, a click or Enter keeps it open. Steps open what they mark.
+ */
+class TimelineDetails implements FigureInteraction {
+  private pinned = new Set<number>();
+  private stepOpen = new Set<number>();
+  private hover?: number;
+  private timer = 0;
+  private shown = new Set<number>();
+  private refocus?: number;
+
+  constructor(
+    private readonly view: FigureView,
+    private readonly spec: TemplateSpec,
+  ) {
+    const g = view.g;
+    g.addEventListener("pointermove", (e) => this.hoverOver(this.itemAt(e.target)));
+    g.addEventListener("pointerleave", () => this.hoverOver(undefined));
+    g.addEventListener("click", (e) => {
+      const i = this.itemAt(e.target);
+      if (i !== undefined) this.toggle(i);
+    });
+    g.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const i = this.itemAt(e.target);
+      if (i === undefined) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.refocus = i;
+      this.toggle(i);
+    });
+  }
+
+  private open(): Set<number> {
+    const open = new Set([...this.pinned, ...this.stepOpen]);
+    if (this.hover !== undefined) open.add(this.hover);
+    return open;
+  }
+
+  state(): FigureState {
+    return {
+      [`${this.view.fig.id}~open`]: [...this.open()]
+        .sort((a, b) => a - b)
+        .map((i) => i + 1)
+        .join(","),
+    };
+  }
+
+  focus(keys: string[]): void {
+    const id = this.view.fig.id;
+    this.stepOpen = new Set(
+      keys.flatMap((k) => {
+        const m = k.startsWith(`${id}[`) ? /\[(\d+)\]$/.exec(k) : null;
+        return m ? [Number(m[1]) - 1] : [];
+      }),
+    );
+  }
+
+  painted(root: SVGGElement): void {
+    const open = this.open();
+    const id = this.view.fig.id;
+    for (const g of root.querySelectorAll<SVGGElement>("[data-move]")) {
+      const m = /-(\d+)$/.exec(g.dataset.move ?? "");
+      if (!m || !g.dataset.move!.startsWith(`${id}-`)) continue;
+      const i = Number(m[1]);
+      const it = this.spec.items[i];
+      if (!it?.detail) continue;
+      const isOpen = open.has(i);
+      g.classList.add("tl-item");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-expanded", String(isOpen));
+      g.setAttribute(
+        "aria-label",
+        `${it.when ? `${it.when}: ` : ""}${it.label}. ${isOpen ? it.detail : "Press Enter for details."}`,
+      );
+      if (isOpen && !this.shown.has(i) && !reducedMotion()) g.classList.add("tl-opening");
+      if (this.refocus === i) {
+        this.refocus = undefined;
+        g.focus({ preventScroll: true });
+      }
+    }
+    this.shown = open;
+  }
+
+  private itemAt(target: EventTarget | null): number | undefined {
+    const g = (target as Element | null)?.closest?.(".tl-item");
+    const m = g ? /-(\d+)$/.exec(g.getAttribute("data-move") ?? "") : null;
+    return m ? Number(m[1]) : undefined;
+  }
+
+  private hoverOver(i: number | undefined): void {
+    if (i === this.hover) {
+      clearTimeout(this.timer);
+      return;
+    }
+    clearTimeout(this.timer);
+    // A short pause, so sweeping across the timeline does not flicker.
+    this.timer = window.setTimeout(
+      () => {
+        this.hover = i;
+        this.view.redraw(true);
+      },
+      i === undefined ? 180 : 140,
+    );
+  }
+
+  private toggle(i: number): void {
+    clearTimeout(this.timer);
+    if (this.pinned.has(i)) {
+      this.pinned.delete(i);
+      if (this.hover === i) this.hover = undefined;
+    } else this.pinned.add(i);
+    this.view.redraw(true);
   }
 }
 

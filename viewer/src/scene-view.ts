@@ -54,14 +54,23 @@ export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): 
   const rendered = renderScene(scene, FONT_CSS);
   enableInteraction(rendered);
   rendered.svg.style.maxWidth = `${scene.width}px`;
+  // A timeline marked "scroll" stays near full size and scrolls sideways, on phones too.
+  const scrolls = (scene.figures ?? []).some((f) => f.spec.kind === "template" && f.spec.scroll);
+  if (scrolls) {
+    canvas.tabIndex = 0;
+    canvas.setAttribute("aria-label", "Drawing; scroll sideways with the arrow keys");
+  }
   // Wide screens: large scenes scroll sideways rather than shrinking text into illegibility.
   // Phones: fit the whole drawing to the width; a tap opens it fullscreen, where it can be panned.
   const fit = () => {
     const fullscreen = document.documentElement.classList.contains("fullscreen");
     const narrow = window.innerWidth < 600;
-    const factor = narrow ? (fullscreen ? 0.75 : 0) : 0.62;
+    const factor = scrolls ? 0.9 : narrow ? (fullscreen ? 0.75 : 0) : 0.62;
     rendered.svg.style.minWidth = factor ? `${Math.round(scene.width * factor)}px` : "0";
-    frame.classList.toggle("tap-zoom", narrow && !fullscreen && Boolean(host.toggleFullscreen));
+    frame.classList.toggle(
+      "tap-zoom",
+      narrow && !fullscreen && !scrolls && Boolean(host.toggleFullscreen),
+    );
   };
   canvas.appendChild(rendered.svg);
   const annotator = createAnnotator(rendered.svg, frame);
@@ -69,7 +78,13 @@ export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): 
   frame.appendChild(drawbar(scene, rendered, host, annotator, frame));
   const sliders = sliderPanel(scene, rendered);
   if (sliders) frame.appendChild(sliders.panel);
-  if (scene.steps.length) frame.appendChild(stepper(scene, rendered, () => sliders?.sync()));
+  if (scene.steps.length)
+    frame.appendChild(
+      stepper(scene, rendered, () => {
+        sliders?.sync();
+        scrollToMarks(rendered, canvas);
+      }),
+    );
   frame.appendChild(tooltip);
   root.appendChild(frame);
 
@@ -392,6 +407,8 @@ function stepper(
   };
   document.addEventListener("keydown", (e) => {
     if (e.target instanceof HTMLInputElement) return;
+    // A focused scrolling canvas uses the arrows to scroll.
+    if (e.target instanceof HTMLElement && e.target.classList.contains("canvas")) return;
     if (e.key === "ArrowRight") go(1);
     if (e.key === "ArrowLeft") go(-1);
     if (e.key === "Escape") {
@@ -477,6 +494,23 @@ function wireInteractions(
       return host.openFile({ path: node.file, line: node.line, link: node.link });
     if (node?.link) host.openLink(node.link);
   });
+}
+
+/** When the drawing is wider than its frame, a step brings its marks into view. */
+function scrollToMarks(rendered: RenderedScene, canvas: HTMLElement): void {
+  if (canvas.scrollWidth <= canvas.clientWidth + 2) return;
+  const marks = [...rendered.overlay.children];
+  if (!marks.length) return;
+  const box = canvas.getBoundingClientRect();
+  let [left, right] = [Infinity, -Infinity];
+  for (const m of marks) {
+    const r = m.getBoundingClientRect();
+    left = Math.min(left, r.left);
+    right = Math.max(right, r.right);
+  }
+  const centre = (left + right) / 2 - box.left + canvas.scrollLeft;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  canvas.scrollTo({ left: centre - canvas.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
 }
 
 function shortPath(path: string): string {

@@ -20,6 +20,11 @@ Germany !accent ~ Hub
 France fill=blue
 step Start | m[Germany]`;
 
+const TIMELINE = `timeline t : Web
+1989 | Proposed ~ A memo at CERN
+1998 | Google ~ Links rank pages
+step Search | t[2]`;
+
 describe("live figures", () => {
   it("exports maps without a camera, with country names as tooltips", async () => {
     const view = renderScene(await scene(MAP), "");
@@ -43,5 +48,18 @@ describe("live figures", () => {
     expect(live.getAttribute("transform")).not.toContain("scale(1.0000)");
     // The step's mark sits inside the camera, so it moves with the map.
     expect(live.querySelector(".cam-mark")).not.toBeNull();
+  });
+
+  it("folds timeline details live, opens the step's entry and exports them all", async () => {
+    const s = await scene(TIMELINE);
+    const text = (svg: Element) => svg.textContent ?? "";
+    expect(text(renderScene(s, "").svg)).toContain("A memo at CERN");
+    const view = renderScene(s, "");
+    enableInteraction(view);
+    expect(text(view.svg)).not.toContain("A memo at CERN");
+    expect(view.svg.querySelectorAll(".tl-item")).toHaveLength(2);
+    applyStep(s, view, 0, false);
+    expect(text(view.svg)).toContain("Links rank pages");
+    expect(text(view.svg)).not.toContain("A memo at CERN");
   });
 });

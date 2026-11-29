@@ -510,7 +510,36 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* Timelines: entries with small print open on hover, click or Enter. */
+.tl-item {
+  cursor: pointer;
+  outline: none;
+}
+.tl-item:hover text,
+.tl-item:focus-visible text {
+  fill: var(--accent);
+}
+.tl-item:focus-visible circle,
+.tl-item:focus-visible path {
+  stroke: var(--control);
+}
+.tl-opening text {
+  animation: tl-open 0.28s ease-out;
+}
+@keyframes tl-open {
+  from {
+    opacity: 0.2;
+    transform: translateY(4px);
+  }
+}
+.canvas:focus-visible {
+  outline: 2px solid var(--control);
+  outline-offset: -2px;
+}
 @media (prefers-reduced-motion: reduce) {
+  .tl-opening text {
+    animation: none;
+  }
   .map-shape path {
     transition: none;
   }
