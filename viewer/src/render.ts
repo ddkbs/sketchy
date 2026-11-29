@@ -11,6 +11,7 @@ import type {
 import { FONT, SPACING } from "../../src/style/metrics.js";
 import { WATERMARK } from "./excalidraw.js";
 import { FigureView } from "./figures.js";
+import { painterCss } from "./painters.js";
 import {
   arrowHead,
   createPen,
@@ -60,7 +61,13 @@ export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene
     "aria-label": scene.title?.lines.join(" ") ?? "Sketchy drawing",
   });
   const style = el("style");
-  style.textContent = fontCss;
+  // Painted packs bring their hover, press and motion rules; exports keep them.
+  const painters = (scene.figures ?? []).flatMap((f) =>
+    [f.prims, ...(f.stepPrims ?? [])].flatMap((ps) =>
+      (ps ?? []).flatMap((p) => (p.t === "custom" ? [p.painter] : [])),
+    ),
+  );
+  style.textContent = [fontCss, painterCss(painters)].filter(Boolean).join("\n");
   svg.appendChild(el("defs", {}, [style]));
   svg.appendChild(
     el("rect", { x: 0, y: 0, width: scene.width, height: scene.height, fill: PAPER }),

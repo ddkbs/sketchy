@@ -14,6 +14,7 @@ import {
   text,
   type Pen,
 } from "./draw.js";
+import { painter } from "./painters.js";
 import {
   ANNOTATION,
   CARD,
@@ -162,10 +163,21 @@ export class FigureView {
     });
     this.anchors = anchors;
     if (!animate) return;
+    // Painted packs (UI screens) animate their own pieces: pages slide, sheets rise.
+    const custom = (g: SVGGElement) =>
+      g.querySelector("[data-painter]")?.getAttribute("data-painter");
+    const handoff = new Map<string, { entering: SVGGElement[]; leaving: SVGGElement[] }>();
+    const slot = (name: string) => {
+      let s = handoff.get(name);
+      if (!s) handoff.set(name, (s = { entering: [], leaving: [] }));
+      return s;
+    };
     for (const [move, g] of shown) {
       if (groups.has(move)) continue;
       root.appendChild(g);
-      fadeOut(g);
+      const name = custom(g);
+      if (name && painter(name)?.transition) slot(name).leaving.push(g);
+      else fadeOut(g);
     }
     // New shapes are drawn in one after another; things that moved slide into place.
     let fresh = 0;
@@ -173,7 +185,9 @@ export class FigureView {
       const was = old.get(move);
       const now = anchors.get(move);
       if (!was || !now) {
-        if (!was) penIn(g, Math.min(fresh++, 6) * 0.18);
+        const name = custom(g);
+        if (!was && name && painter(name)?.transition) slot(name).entering.push(g);
+        else if (!was) penIn(g, Math.min(fresh++, 6) * 0.18);
         continue;
       }
       const dx = was.x - now.x;
@@ -185,6 +199,8 @@ export class FigureView {
         g.style.transform = "translate(0px, 0px)";
       });
     }
+    for (const [name, { entering, leaving }] of handoff)
+      painter(name)!.transition!(entering, leaving, root);
   }
 }
 
@@ -192,6 +208,7 @@ function anchorOf(p: Primitive): Anchor {
   switch (p.t) {
     case "rect":
     case "photo":
+    case "custom":
     case "text":
     case "icon":
       return { x: p.x, y: p.y };
@@ -390,6 +407,11 @@ export function paintPrimitive(pen: Pen, p: Primitive, seed: string): SVGGElemen
           opts(pen, seed, { stroke: PEN.ink, strokeWidth: 1.4, roughness: 0.8 }),
         ),
       );
+      break;
+    }
+    case "custom": {
+      g.setAttribute("data-painter", p.painter);
+      painter(p.painter)?.paint(g, p, pen, seed);
       break;
     }
     case "icon": {
