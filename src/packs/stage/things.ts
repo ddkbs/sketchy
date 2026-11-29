@@ -81,3 +81,41 @@ export function numberProp(props: ThingProps, name: string, fallback = 0): numbe
   if (!Number.isFinite(value)) return fallback;
   return percent ? value / 100 : value;
 }
+
+/** Point lists for the draw syntax, rounded to one decimal. */
+export const pts = (points: [number, number][]): string =>
+  points.map(([x, y]) => `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`).join(" ");
+
+/** Points along an ellipse from one angle to another (radians, y down, 0 = right). */
+export function ellipseArc(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  from: number,
+  to: number,
+  n = 14,
+): [number, number][] {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = from + ((to - from) * i) / n;
+    return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)] as [number, number];
+  });
+}
+
+/**
+ * The part of a bowl-shaped outline (a lower half ellipse below `rimY`) that
+ * lies below `level`: the shape of what fills it.
+ */
+export function bowlFill(
+  rx: number,
+  rimY: number,
+  depth: number,
+  fill: number,
+): [number, number][] {
+  const level = rimY + depth * (1 - Math.max(0, Math.min(1, fill)));
+  const below = ellipseArc(0, rimY, rx, depth, 0, Math.PI, 24).filter(([, y]) => y >= level);
+  if (below.length < 2) return [];
+  // Where the level line meets the outline on both sides.
+  const half = rx * Math.sqrt(Math.max(0, 1 - ((level - rimY) / depth) ** 2));
+  return [[half, level], ...below, [-half, level]];
+}
