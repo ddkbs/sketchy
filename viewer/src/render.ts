@@ -32,6 +32,7 @@ import {
   INK_SOFT,
   MUTED,
   PAPER,
+  SQUARES,
   WIRE,
   toneFill,
   toneStroke,
@@ -49,6 +50,35 @@ export type RenderedScene = {
   /** The step on show; undefined for the whole scene. */
   step?: number;
 };
+
+let squaresId = 0;
+
+/** Faint squared paper over the whole drawing, for themes that have it (blueprint). */
+function paintSquares(svg: SVGSVGElement, width: number, height: number): void {
+  if (!SQUARES) return;
+  const { line, cell, major, opacity } = SQUARES;
+  const id = `squares-${++squaresId}`;
+  const big = cell * major;
+  const pattern = (name: string, size: number, stroke: number) =>
+    el(
+      "pattern",
+      { id: `${id}-${name}`, width: size, height: size, patternUnits: "userSpaceOnUse" },
+      [
+        el("path", {
+          d: `M ${size} 0 L 0 0 0 ${size}`,
+          fill: "none",
+          stroke: line,
+          "stroke-width": stroke,
+        }),
+      ],
+    );
+  svg.querySelector("defs")!.append(pattern("minor", cell, 0.6), pattern("major", big, 1.2));
+  const grid = el("g", { class: "squares", opacity, "pointer-events": "none" }, [
+    el("rect", { x: 0, y: 0, width, height, fill: `url(#${id}-minor)` }),
+    el("rect", { x: 0, y: 0, width, height, fill: `url(#${id}-major)` }),
+  ]);
+  svg.appendChild(grid);
+}
 
 export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene {
   applyTheme(scene.theme);
@@ -73,6 +103,7 @@ export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene
   svg.appendChild(
     el("rect", { x: 0, y: 0, width: scene.width, height: scene.height, fill: PAPER }),
   );
+  paintSquares(svg, scene.width, scene.height);
 
   const pen = createPen(svg);
   const elements = new Map<string, SVGGElement>();
