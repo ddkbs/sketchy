@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Packs: Sketchy's blocks now come in packs with a manifest (name, blocks, layout rules, docs, examples): `general` as the fallback, `circuit`, `data`, `science`, `geo`, and the new `process` and `ui`. It stays one `sketch` tool; a block keyword finds its pack, `<pack>.<block>` works too, and `pack <name>` applies the pack's layout rules.
+- `help` and `help <pack>` as the whole scene return the pack docs, and the tool description lists the installed packs in one line.
+- Flowcharts (`process` pack): start, task, decision, input/output, event, timer and end items ranked along their arrows, with optional swimlanes (`lane <name>`).
+- Wireframes (`ui` pack): phone, browser and desktop screens from widgets (nav, header, text, input, buttons, image, list, card, toggle, checkbox, tabs) with margin notes.
+- Themes: `theme whiteboard`, `theme blueprint` and `theme chalk` next to the default `paper`, for every pack.
+- Your own packs: JSON files in `~/.sketchy/packs` or `SKETCHY_PACKS` with symbols written in the draw language; they cannot run code. `sketchy pack init`, `pack validate` and `pack list` help writing them.
+- "Sketchy noticed" now catches a misspelled block keyword that fell back to a box and names the block that was probably meant.
 - Download single steps: in drawings with steps, **Download** lets you pick steps and PNG, SVG or HTML, and saves one file per step.
 - Free circling in drawings: `ring` draws a pen loop around a spot and `lasso` a loose loop around any area, both in red unless another color is given.
 - Stage ranges: `stage=2..3` shows a shape only in those stages and `stage=..1` hides it after stage 1, so steps can swap marks instead of piling them up.
