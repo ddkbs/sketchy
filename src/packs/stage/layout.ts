@@ -58,9 +58,9 @@ export function lastStage(data: StageData): number {
   return Math.max(1, ...data.items.map((i) => i.from), ...data.changes.map((c) => c.at));
 }
 
-/** The stage a figure state asks for; the finished stage when none is set. */
-export function stageOf(data: StageData, value: string | undefined): number {
-  return value !== undefined && /^\d+$/.test(value) ? Number(value) : lastStage(data);
+/** The stage a figure state asks for; the start, before any step, when none is set. */
+export function stageOf(_data: StageData, value: string | undefined): number {
+  return value !== undefined && /^\d+$/.test(value) ? Number(value) : 0;
 }
 
 type Geometry = {

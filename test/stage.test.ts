@@ -70,7 +70,8 @@ describe("stage layout", () => {
   it("stacks things above others and keeps the frame across stages", () => {
     const fig = stage("stage k\ntree t\nsun s above t\n@2 person p right of t");
     const first = layoutFigure(fig, { k: "1" });
-    const last = layoutFigure(fig, {});
+    const last = layoutFigure(fig, { k: "2" });
+    expect(layoutFigure(fig, {}).prims.some((p) => p.key === "k[p]")).toBe(false);
     const [sun, tree] = [boxOf(first.prims, "k[s]"), boxOf(first.prims, "k[t]")];
     expect(sun.y + sun.h).toBeLessThanOrEqual(tree.y + 1);
     expect(first.width).toBe(last.width);
