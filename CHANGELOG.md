@@ -39,6 +39,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Flowchart items read `!accent` anywhere and `~ small print`, which shows under the label instead of as literal text.
 - Dark themes no longer show light corners around the drawing in the chat: the page takes the paper color and the frame is square.
 - Flowchart swimlanes: the lane head widens to the longest word, so names like "Geschäftsführung" no longer break mid-word.
 - A drawing wider than its card fades out at the hidden edge, so it is clear that it scrolls sideways (overlay scrollbars stay invisible on macOS).
