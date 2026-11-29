@@ -19,7 +19,9 @@ type Section = {
 };
 
 const THEMES = ["scene", "paper", "whiteboard", "blueprint", "chalk"] as const;
-const sections = (await (await fetch("/gallery.json")).json()) as Section[];
+// The saved single-file gallery carries its data; the dev page fetches it.
+const embedded = (globalThis as { __GALLERY__?: Section[] }).__GALLERY__;
+const sections = embedded ?? ((await (await fetch("/gallery.json")).json()) as Section[]);
 const bar = document.getElementById("bar")!;
 const root = document.getElementById("app")!;
 let theme = new URLSearchParams(location.search).get("theme") ?? "scene";
