@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { TAGLINE } from "./shared/content";
 import { ChatDemo } from "./shared/demo/ChatDemo";
 import { Exchange } from "./shared/demo/Exchange";
+import { Gallery, Themes } from "./shared/demo/Gallery";
 import { Docs } from "./shared/Docs";
 import {
   CLAUDE_CODE_INSTALL,
@@ -165,6 +166,26 @@ function Landing() {
         >
           <ChatDemo />
         </motion.div>
+      </section>
+
+      <section className="mx-auto mt-24 flex max-w-[1000px] flex-col gap-24 px-5 sm:mt-32 sm:gap-32">
+        <div className="mx-auto w-full max-w-[760px]">
+          <Exchange prompt="What else can you draw?">
+            <p>
+              Whatever is easier to see than to read. I put real things on a stage and only say
+              where they go: the pan on the stove, the drill in the wall. Sketchy places them, and
+              every step changes the stage. Packs bring the things for each field, and your own repo
+              or Arduino sketch works too.
+            </p>
+            <Gallery />
+          </Exchange>
+        </div>
+        <div className="mx-auto w-full max-w-[760px]">
+          <Exchange prompt="Can it look less like paper?">
+            <p>One line changes the whole drawing. The buttons follow along.</p>
+            <Themes />
+          </Exchange>
+        </div>
       </section>
 
       <Install />
