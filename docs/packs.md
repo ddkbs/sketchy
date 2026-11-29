@@ -177,29 +177,71 @@ ship -> e
 refund -> e
 ```
 
-## UI wireframes (`ui`)
+## UI screens (`ui`)
 
-phone, browser and desktop wireframes with nav bars, inputs, buttons, lists, cards, toggles, tabs and margin notes.
+app and web screens (phone, tablet, browser, desktop) in clean, ios, material or wireframe style, light or dark, with pages, modals, sheets and toasts for user flows.
 
-| Block       | Syntax                                                                               | What for                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `wireframe` | `wireframe <id> [phone\|browser\|desktop] [in <group>] [: title], then widget lines` | A screen; widgets stack top to bottom. Put several in a row with arrows for a user flow. |
+| Block       | Syntax                                                                                                                             | What for                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `screen`    | `screen <id> [phone\|tablet\|browser\|desktop] [clean\|ios\|material\|wireframe] [dark] [in <group>] [: title], then widget lines` | A screen; widgets stack top to bottom. Several screens with arrows between them make a user flow. |
+| `wireframe` | `wireframe <id> [phone\|browser\|desktop] [: title]`                                                                               | Older name for screen; its tabs line is the tab bar.                                              |
 
-Widgets, one per line: nav <title>, header <text>, text <paragraph>, input <placeholder>, button <label> [!accent], buttons Cancel | Save [!accent: the last one], image [caption], list a, b, c, card <title> [~ <text>] [!accent], toggle <label> [on], checkbox <label> [on], tabs Home | _Search | Profile (_ marks the active tab), note <text> (a margin note pointing at the widget above).
-For a flow, draw several wireframes and connect them with scene arrows: login -> home tap Sign in. Steps circle widgets by number (w[3]) and reveal them with w=2.
+Write only what is on the screen, one widget per line, top to bottom:
+nav [<] <title> [| link | *active link] [@icon …] ("<" adds a back arrow; @search @more add actions)
+header <text> [~ subtitle] text <paragraph> divider
+input <placeholder> [= value] [@icon] search [placeholder]
+button <label> [!accent] buttons Cancel | Save (the last one is the primary button)
+image [caption] avatar <name> [~ subtitle] badge New | Sale
+list Inbox (3), Sent, Drafts (items may have @icon, "~ detail" and a "(n)" count)
+card <title> [~ text] [@icon] [!accent] cards Basic ~ 0 € | Pro ~ 9 € | Team ~ 29 €
+toggle <label> [on] checkbox <label> [on] radio <label> [on]
+tabs Day | *Week | Month (tabs under the header) tabbar *Home | Search | Profile (the bar at the bottom; common labels get icons)
+modal <title> [~ text] | Cancel | Delete sheet <title> | Share | Copy | Delete toast <text> [| Undo]
+note <text> (a hand-written margin note pointing at the widget above)
+page <name> starts another page of the same screen.
+Style: clean (default, modern), ios, material or wireframe (a neat sketch), each light or dark ("screen s phone ios dark"). Keep one style per flow.
+Steps: s[3] circles widget 3 (widgets count from 1 over the whole block, notes included). s=<page> slides to that page, s=4 shows widgets 1 to 4 (a modal, sheet or toast animates in when revealed), s=tap:5 shows a tap on widget 5 (tap:5.2 on its second item), s=on:6 / off:6 flips a toggle, s=loading:3 shows a list or card loading. Join them with +: s=checkout+tap:2.
 
 **Login**
 
 ```
-wireframe login phone : Login
+screen login phone ios : Login
 nav Acme
-header Welcome back
+header Welcome back ~ Sign in to continue
 input E-mail
 input Password
 note Show errors right under the field
 button Sign in !accent
 text Forgot your password?
-tabs *Home | Search | Profile
+tabbar *Home | Search | Profile
+```
+
+**Flow**
+
+```
+screen a phone : Inbox
+nav Mail @search
+list Ada ~ Lunch on Friday?, Grace ~ Compiler notes, Linus ~ Patch v2
+tabbar *Inbox | Saved | Settings
+page Delete
+nav < Message
+text Ada wrote: Lunch on Friday?
+button Delete
+modal Delete message? ~ It goes to the trash. | Cancel | Delete
+step Inbox: A tap on the first mail | a=tap:2.1
+step Open: The message slides in | a=delete+6+tap:6
+step Confirm: Deleting asks first | a=delete+tap:7.2
+```
+
+**Pricing**
+
+```
+screen p browser material : Pricing
+nav Acme | Product | *Pricing | Sign in
+header Simple pricing ~ Pick the plan that fits
+cards Free ~ For trying things | Pro ~ For daily work | Team ~ For companies
+toggle Billed yearly on
+button Start free trial !accent
 ```
 
 ## Your own packs
