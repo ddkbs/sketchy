@@ -100,3 +100,12 @@ describe("stages and steps", () => {
     expect(own.steps.map((s) => s.set?.k)).toEqual(["2", undefined]);
   });
 });
+
+describe("stage highlights", () => {
+  it("rejects highlights of things the stage does not have", async () => {
+    const builder = new SceneBuilder(undefined as unknown as PartIndex);
+    await expect(
+      fillScene(builder, parseCompact("stage k\nperson p\nstep One | k[q]")),
+    ).rejects.toThrow(/k\[q\]/);
+  });
+});
