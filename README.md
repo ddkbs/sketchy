@@ -45,7 +45,7 @@ For the classic explanation shapes the AI only names the contents and Sketchy dr
 
 ### Molecules and maps
 
-Chemistry gets structural formulas from a SMILES string, rings, double bonds and hydrogens included. Geography and history get maps of any region, with countries to colour, places by latitude and longitude, and routes between them ([Natural Earth](https://www.naturalearthdata.com) outlines).
+Chemistry gets structural formulas from a SMILES string, rings, double bonds and hydrogens included. Geography and history get maps of any region, with countries to colour, places by latitude and longitude, and routes between them ([Natural Earth](https://www.naturalearthdata.com) outlines). In the viewer, hovering names a country, a click flies to it, the wheel or a pinch zooms, and steps fly the map to what they mark. Timelines open their small print on hover or click, and long ones scroll sideways. Both work from the keyboard, and exported files show everything without scripts.
 
 <table>
   <tr>

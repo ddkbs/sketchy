@@ -121,7 +121,7 @@ venn v: Pets                 set a Cats, set b Dogs, then a | purrs, a,b | pets 
 matrix x: Plans              cols Option | Price, then Cheap | 1 €
 ```
 
-In steps, `| t[2]` circles the 2nd entry and `t=2` shows only the first two.
+In steps, `| t[2]` circles the 2nd entry and `t=2` shows only the first two. Readers open small print by hovering or clicking an entry, and a step opens the entry it circles; `timeline t scroll` keeps a long timeline (8+ entries) readable and scrolls to each step's entry.
 
 Molecules and maps:
 
@@ -133,6 +133,8 @@ France fill=blue                             countries by English name: fill=, h
 place berlin 52.52,13.40 Berlin              a dot with a label, at latitude,longitude
 route r: berlin -> 48.86,2.35 --dashed ~ 8 h
 ```
+
+Readers can hover a country for its name, click to fly to it, zoom and pan; a step that circles `m[Germany]` zooms the map there.
 
 In steps, `| m[Germany]` (spaces as dashes: `m[United-Kingdom]`) circles a country, `m[berlin]` a place or route.
 

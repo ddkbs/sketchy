@@ -18,7 +18,7 @@ export const geo: Pack = {
         summary: "A map; country, place and route lines follow.",
       },
     ],
-    docs: `Lines inside a map: "<English country name> [fill=<color>|!accent] [~ label]", "place [name] lat,lon [label]", "route [name:] <place> -> <place> [--dashed]". Steps circle countries as m[Germany] and places as m[berlin].`,
+    docs: `Lines inside a map: "<English country name> [fill=<color>|!accent] [~ label]", "place [name] lat,lon [label]", "route [name:] <place> -> <place> [--dashed]". Steps circle countries as m[Germany] and places as m[berlin], and the map zooms there. Readers can hover, click, zoom and pan.`,
     examples: [{ title: "Germany", scene: "map m europe : Europe\nGermany !accent ~ Germany" }],
   },
   figures: [mapBlock],

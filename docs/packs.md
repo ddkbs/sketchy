@@ -12,21 +12,21 @@ Themes for every pack: `paper`, `whiteboard`, `blueprint`, `chalk` (`theme bluep
 
 boxes, arrows, groups, free drawings, timelines, cycles, pyramids, funnels, Venn, mind maps, trees, sequences, data structures.
 
-| Block      | Syntax                                               | What for                                                         |
-| ---------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| `draw`     | `draw <id> [WxH] [in <group>] [: title]`             | Free drawing on its own canvas with shapes, objects and sliders. |
-| `timeline` | `timeline <id> [: title], then <when> \| <what>`     | Events in order.                                                 |
-| `cycle`    | `cycle <id> [: title], then one entry per line`      | Steps that repeat.                                               |
-| `pyramid`  | `pyramid <id> [: title], top entry first`            | Layers by importance.                                            |
-| `funnel`   | `funnel <id> [: title], top entry first`             | Something that narrows down.                                     |
-| `venn`     | `venn <id>, then set a Cats / a,b \| shared`         | Overlapping sets (2 or 3).                                       |
-| `mindmap`  | `mindmap <id>, then centre, - branch, -- sub-branch` | Ideas around a centre.                                           |
-| `tree`     | `tree <id> <values>`                                 | A binary tree from level-order values.                           |
-| `array`    | `array <id> <values>`                                | An array with pointers (also list, stack, queue).                |
-| `list`     | `list <id> <values>`                                 | A linked list.                                                   |
-| `stack`    | `stack <id> <values>`                                | A stack.                                                         |
-| `queue`    | `queue <id> <values>`                                | A queue.                                                         |
-| `seq`      | `seq <id> [: title], then A -> B: message`           | A sequence diagram between actors.                               |
+| Block      | Syntax                                                                    | What for                                                                                                 |
+| ---------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `draw`     | `draw <id> [WxH] [in <group>] [: title]`                                  | Free drawing on its own canvas with shapes, objects and sliders.                                         |
+| `timeline` | `timeline <id> [scroll] [: title], then <when> \| <what> [~ small print]` | Events in order. Readers open the small print by hovering or clicking; scroll keeps a long one readable. |
+| `cycle`    | `cycle <id> [: title], then one entry per line`                           | Steps that repeat.                                                                                       |
+| `pyramid`  | `pyramid <id> [: title], top entry first`                                 | Layers by importance.                                                                                    |
+| `funnel`   | `funnel <id> [: title], top entry first`                                  | Something that narrows down.                                                                             |
+| `venn`     | `venn <id>, then set a Cats / a,b \| shared`                              | Overlapping sets (2 or 3).                                                                               |
+| `mindmap`  | `mindmap <id>, then centre, - branch, -- sub-branch`                      | Ideas around a centre.                                                                                   |
+| `tree`     | `tree <id> <values>`                                                      | A binary tree from level-order values.                                                                   |
+| `array`    | `array <id> <values>`                                                     | An array with pointers (also list, stack, queue).                                                        |
+| `list`     | `list <id> <values>`                                                      | A linked list.                                                                                           |
+| `stack`    | `stack <id> <values>`                                                     | A stack.                                                                                                 |
+| `queue`    | `queue <id> <values>`                                                     | A queue.                                                                                                 |
+| `seq`      | `seq <id> [: title], then A -> B: message`                                | A sequence diagram between actors.                                                                       |
 
 The fallback for everything. Nodes are "<id> <label> [@icon] [(shape)] [in <group>] [!accent]", arrows "a -> b [label]" (--> dashed, <-> both ways), groups "group <id> <label>". Anything no other pack knows is drawn with these.
 Use the ready-made shapes for timelines, cycles, pyramids, funnels, Venn diagrams and mind maps instead of building them from boxes. A draw block draws the thing itself (atoms, forces, machines).
@@ -137,7 +137,7 @@ world, continent and country maps with highlighted countries, places and routes.
 | ----- | ------------------------------------------------------------------------- | --------------------------------------------- |
 | `map` | `map <id> [world\|europe\|…\|<country>\|west,south,east,north] [: title]` | A map; country, place and route lines follow. |
 
-Lines inside a map: "<English country name> [fill=<color>|!accent] [~ label]", "place [name] lat,lon [label]", "route [name:] <place> -> <place> [--dashed]". Steps circle countries as m[Germany] and places as m[berlin].
+Lines inside a map: "<English country name> [fill=<color>|!accent] [~ label]", "place [name] lat,lon [label]", "route [name:] <place> -> <place> [--dashed]". Steps circle countries as m[Germany] and places as m[berlin], and the map zooms there. Readers can hover, click, zoom and pan.
 
 **Germany**
 

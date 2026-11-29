@@ -136,9 +136,9 @@ timeline|cycle|pyramid|funnel|venn|matrix|mindmap <id> [in <group>] [: title]   
   mindmap: <centre>, then - <branch>, -- <sub-branch>
   venn: set a Cats, set b Dogs, then a | purrs, a,b | pets   (2 or 3 sets)
   matrix: cols Option | Price | Speed, then Cheap | 1 € | slow
-  In steps: "| t[2]" circles the 2nd entry, "t=2" shows only the first 2.
+  In steps: "| t[2]" circles the 2nd entry, "t=2" shows only the first 2. Readers open small print by hovering or clicking an entry; a step opens the entry it circles. "timeline t scroll" keeps a long timeline (8+ entries) readable and scrolls to each step's entry.
 molecule <id> <SMILES> [full] [in <group>] [: title]   (structural formula, e.g. CCO, c1ccccc1, CC(=O)O; full writes out every C and H; steps circle atoms as m[3], counted in SMILES order)
 map <id> [world|europe|africa|asia|middle-east|north-america|south-america|americas|oceania|<country>|west,south,east,north] [: title]   (lines follow, a blank line ends them)
   <English country name> [fill=<color>|hatch=<color>|!accent] [~ label] | place [name] lat,lon [label] [!accent] | route [name:] <place|lat,lon> -> <place|lat,lon> [--dashed] [~ label]
-  In steps: "| m[Germany]" or "m[United-Kingdom]" circles a country, "m[berlin]" a place or route.
+  In steps: "| m[Germany]" or "m[United-Kingdom]" circles a country, "m[berlin]" a place or route; the map zooms to what a step circles. Readers can hover, click, zoom and pan the map themselves.
 Icons: @globe, @database, @server (Lucide) or @simple-icons:react. Ids: letters, digits, _ or -.`;
