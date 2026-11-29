@@ -75,12 +75,24 @@ export const stepShape = {
     .record(
       z.string(),
       z.object({
-        style: z.enum(["box", "circle", "underline", "marker", "arrow"]).optional(),
+        style: z
+          .enum([
+            "glow",
+            "pulse",
+            "wiggle",
+            "trace",
+            "box",
+            "circle",
+            "underline",
+            "marker",
+            "arrow",
+          ])
+          .optional(),
         color: z.enum(["red", "blue", "green", "orange", "purple", "yellow"]).optional(),
       }),
     )
     .optional()
-    .describe("How a highlighted id is marked; default a red pen box"),
+    .describe("How a highlighted id is marked; by default its lines glow green (edges are traced)"),
 };
 
 export const sceneMetaShape = {
