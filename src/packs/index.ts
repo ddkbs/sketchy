@@ -7,9 +7,10 @@ import { circuit } from "./circuit/index.js";
 import { data } from "./data/index.js";
 import { general } from "./general/index.js";
 import { geo } from "./geo/index.js";
+import { processPack } from "./process/index.js";
 import { science } from "./science/index.js";
 
-export const BUILTIN_PACKS: Pack[] = [general, circuit, data, science, geo];
+export const BUILTIN_PACKS: Pack[] = [general, circuit, data, science, geo, processPack];
 
 for (const pack of BUILTIN_PACKS) if (!registry.pack(pack.manifest.name)) registry.register(pack);
 
