@@ -2,11 +2,10 @@ import kalam400 from "@fontsource/kalam/files/kalam-latin-400-normal.woff2?inlin
 import kalam700 from "@fontsource/kalam/files/kalam-latin-700-normal.woff2?inline";
 import kalam400Ext from "@fontsource/kalam/files/kalam-latin-ext-400-normal.woff2?inline";
 import kalam700Ext from "@fontsource/kalam/files/kalam-latin-ext-700-normal.woff2?inline";
-import patrick400 from "@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2?inline";
-import inter400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?inline";
-import inter700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?inline";
 import nunito400 from "@fontsource/nunito/files/nunito-latin-400-normal.woff2?inline";
 import nunito700 from "@fontsource/nunito/files/nunito-latin-700-normal.woff2?inline";
+import nunito400Ext from "@fontsource/nunito/files/nunito-latin-ext-400-normal.woff2?inline";
+import nunito700Ext from "@fontsource/nunito/files/nunito-latin-ext-700-normal.woff2?inline";
 import { FONTS, isFont, type FontName } from "../../src/core/font.js";
 
 const LATIN =
@@ -14,7 +13,7 @@ const LATIN =
 const LATIN_EXT =
   "U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF";
 
-/** Font files per font: [data URL, weight, unicode range]. Patrick Hand has no bold. */
+/** Font files per font: [data URL, weight, unicode range]. */
 const FILES: Record<FontName, [string, number, string][]> = {
   hand: [
     [kalam400, 400, LATIN],
@@ -22,14 +21,11 @@ const FILES: Record<FontName, [string, number, string][]> = {
     [kalam400Ext, 400, LATIN_EXT],
     [kalam700Ext, 700, LATIN_EXT],
   ],
-  neat: [[patrick400, 400, LATIN]],
-  clean: [
-    [inter400, 400, LATIN],
-    [inter700, 700, LATIN],
-  ],
   rounded: [
     [nunito400, 400, LATIN],
     [nunito700, 700, LATIN],
+    [nunito400Ext, 400, LATIN_EXT],
+    [nunito700Ext, 700, LATIN_EXT],
   ],
 };
 

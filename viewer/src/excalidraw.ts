@@ -29,8 +29,8 @@ type BinaryFile = { id: string; mimeType: string; dataURL: string; created: numb
 
 /** Excalifont, Excalidraw's handwriting font. */
 const HAND = 5;
-/** Excalidraw's Helvetica and Nunito, for the clean and rounded fonts. */
-const FONT_IDS: Record<string, number> = { clean: 2, rounded: 6 };
+/** Excalidraw's Nunito, for the rounded font. */
+const FONT_IDS: Record<string, number> = { rounded: 6 };
 const LINE_HEIGHT = 1.25;
 export const WATERMARK = "sketchy";
 

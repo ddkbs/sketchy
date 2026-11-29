@@ -5,11 +5,7 @@
 export const FONTS = {
   /** Loose handwriting, the classic Sketchy look. */
   hand: { family: "Kalam", fallback: '"Comic Sans MS", cursive' },
-  /** Tidy print handwriting: still drawn, reads more seriously. */
-  neat: { family: "Patrick Hand", fallback: '"Comic Sans MS", cursive' },
-  /** A plain sans for reports and slides. */
-  clean: { family: "Inter", fallback: "system-ui, Helvetica, Arial, sans-serif" },
-  /** A friendly rounded sans. */
+  /** A rounded sans that reads seriously, for work topics, reports and slides. */
   rounded: { family: "Nunito", fallback: "system-ui, Helvetica, Arial, sans-serif" },
 } as const;
 

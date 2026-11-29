@@ -27,11 +27,10 @@ const FONT_FILES = [
   "kalam-latin-700",
   "kalam-latin-ext-400",
   "kalam-latin-ext-700",
-  "patrick-hand-latin-400",
-  "inter-latin-400",
-  "inter-latin-700",
   "nunito-latin-400",
   "nunito-latin-700",
+  "nunito-latin-ext-400",
+  "nunito-latin-ext-700",
 ];
 /** Pixels per scene pixel: crisp on high-density screens, still small files. */
 const ZOOM = 2;

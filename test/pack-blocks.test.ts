@@ -88,9 +88,7 @@ describe("ui wireframes", () => {
 
 describe("fonts", () => {
   it("parses a font line and rejects unknown fonts", () => {
-    expect(parseCompact("font clean\na A").font).toBe("clean");
-    expect(() => parseCompact("font comic")).toThrow(
-      /unknown font; fonts: hand, neat, clean, rounded/,
-    );
+    expect(parseCompact("font rounded\na A").font).toBe("rounded");
+    expect(() => parseCompact("font comic")).toThrow(/unknown font; fonts: hand, rounded/);
   });
 });

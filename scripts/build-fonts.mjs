@@ -1,4 +1,4 @@
-// Converts the font WOFF files (Kalam, Patrick Hand, Inter, Nunito) to TrueType for the server-side renderer:
+// Converts the font WOFF files (Kalam, Nunito) to TrueType for the server-side renderer:
 // resvg reads TrueType and OpenType, not WOFF.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,11 +13,10 @@ const FILES = [
     "kalam",
     `kalam-${f}`,
   ]),
-  ["patrick-hand", "patrick-hand-latin-400"],
-  ["inter", "inter-latin-400"],
-  ["inter", "inter-latin-700"],
   ["nunito", "nunito-latin-400"],
   ["nunito", "nunito-latin-700"],
+  ["nunito", "nunito-latin-ext-400"],
+  ["nunito", "nunito-latin-ext-700"],
 ];
 
 /** WOFF 1.0 is the TrueType tables, each zlib-compressed; this unpacks them. */

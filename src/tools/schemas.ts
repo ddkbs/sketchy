@@ -98,7 +98,7 @@ export const sceneMetaShape = {
   font: z
     .enum(FONT_NAMES as [FontName, ...FontName[]])
     .optional()
-    .describe("Lettering: hand (default), neat, clean or rounded"),
+    .describe("Lettering: hand (default) or rounded"),
 };
 
 export const sketchShape = {

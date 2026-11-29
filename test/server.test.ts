@@ -169,7 +169,7 @@ describe("default font", () => {
       parts: await PartIndex.load(),
       viewerHtml: () => "<html></html>",
       compact: true,
-      font: "clean",
+      font: "rounded",
     });
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
@@ -179,7 +179,7 @@ describe("default font", () => {
       ((await client.callTool({ name: "sketch", arguments: { scene } })) as CallToolResult)._meta![
         SCENE_META_KEY
       ] as LaidOutScene;
-    expect((await call("a Alpha")).font).toBe("clean");
-    expect((await call("font neat\na Alpha")).font).toBe("neat");
+    expect((await call("a Alpha")).font).toBe("rounded");
+    expect((await call("font hand\na Alpha")).font).toBe("hand");
   });
 });
