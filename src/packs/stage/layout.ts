@@ -177,11 +177,17 @@ function plan(data: StageData, stage: number): Plan {
       above += kidExt.get(k)!.t - 3;
     }
     const opening = openingOf(g);
-    let lift = topY - 6;
+    let lift = 0;
     for (const k of byKind("over")) {
       const turn = live.get(k)!.props.turn;
       const degrees = turn !== undefined ? Number(turn) || 0 : POUR_DEGREES;
-      put(k, opening[0] + width(k) * 0.45 + 2, lift, 1, degrees);
+      // The lip (its upper left corner once it leans) ends just above the opening.
+      const kg = geo.get(k)!;
+      const [kw, kh] = [kg.box.w * kg.s, kg.box.h * kg.s];
+      const a = (degrees * Math.PI) / 180;
+      const lipX = (-kw / 2) * Math.cos(a) + (kh / 2) * Math.sin(a);
+      const lipY = -kh / 2 + (-kw / 2) * Math.sin(a) - (kh / 2) * Math.cos(a);
+      put(k, opening[0] + 1 - lipX, opening[1] - 5 - lipY + lift, 1, degrees);
       lift += kidExt.get(k)!.t - 2;
     }
     ext.set(id, e);
