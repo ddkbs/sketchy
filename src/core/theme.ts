@@ -13,6 +13,16 @@ export type ThemeColors = {
   marker: string;
   annotation: string;
   highlight: string;
+  /** Viewer controls (buttons, panels, tooltips) on this paper; all text pairs reach WCAG AA. */
+  ui: {
+    surface: string;
+    hover: string;
+    /** Step count, current step dot and other small accents. */
+    accent: string;
+    /** Sliders and focus rings. */
+    control: string;
+    dark: boolean;
+  };
 };
 
 export const THEMES = {
@@ -27,6 +37,13 @@ export const THEMES = {
     marker: "#ffe58a",
     annotation: "#1a5fb4",
     highlight: "#e8452c",
+    ui: {
+      surface: "#ffffff",
+      hover: "#fff4c2",
+      accent: "#c4321b",
+      control: "#1a5fb4",
+      dark: false,
+    },
   },
   whiteboard: {
     ink: "#1b2a4a",
@@ -39,6 +56,13 @@ export const THEMES = {
     marker: "#b8f2c8",
     annotation: "#d6336c",
     highlight: "#e03131",
+    ui: {
+      surface: "#ffffff",
+      hover: "#e6f7ea",
+      accent: "#c92a2a",
+      control: "#1a5fb4",
+      dark: false,
+    },
   },
   blueprint: {
     ink: "#f1f6ff",
@@ -51,6 +75,7 @@ export const THEMES = {
     marker: "#4f86c6",
     annotation: "#ffe066",
     highlight: "#ffa94d",
+    ui: { surface: "#163f70", hover: "#2a62a6", accent: "#ffd166", control: "#ffe066", dark: true },
   },
   chalk: {
     ink: "#f4f4ef",
@@ -63,6 +88,7 @@ export const THEMES = {
     marker: "#7a8f3c",
     annotation: "#a5d8ff",
     highlight: "#ff8787",
+    ui: { surface: "#253229", hover: "#3f5245", accent: "#ffa8a8", control: "#a5d8ff", dark: true },
   },
 } satisfies Record<string, ThemeColors>;
 
@@ -72,4 +98,24 @@ export const THEME_NAMES = Object.keys(THEMES) as ThemeName[];
 
 export function isTheme(name: string): name is ThemeName {
   return name in THEMES;
+}
+
+/**
+ * CSS custom properties for a drawing's frame, so the viewer's controls
+ * (step navigation, toolbar, download panel, sliders, tooltips) follow the paper.
+ */
+export function themeVars(name: string | undefined): Record<string, string> {
+  const t: ThemeColors = THEMES[name && isTheme(name) ? name : "paper"];
+  return {
+    "--ink": t.ink,
+    "--ink-soft": t.soft,
+    "--paper": t.paper,
+    "--line": t.grid,
+    "--surface": t.ui.surface,
+    "--surface-hover": t.ui.hover,
+    "--accent": t.ui.accent,
+    "--control": t.ui.control,
+    "--shadow": t.ui.dark ? "rgba(0, 0, 0, 0.35)" : "rgba(0, 0, 0, 0.12)",
+    "color-scheme": t.ui.dark ? "dark" : "light",
+  };
 }
