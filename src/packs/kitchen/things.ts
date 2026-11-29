@@ -180,3 +180,9 @@ defineThing({
   top: -1.5,
   draw: () => ["rect -20,-1.5 40 3 fill=orange", "circle 16,0 0.8"],
 });
+
+defineThing({
+  name: "knife",
+  summary: "a kitchen knife",
+  draw: () => ["shape -12,-1.5 4,-1.5 4,1.2 -9,1.2 fill=white", "rect 4,-1.6 9 3 fill=gray"],
+});
