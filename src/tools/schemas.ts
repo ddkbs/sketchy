@@ -92,7 +92,7 @@ export const stepShape = {
       }),
     )
     .optional()
-    .describe("How a highlighted id is marked; by default its lines glow green (edges are traced)"),
+    .describe("How a highlighted id is marked; by default its lines glow red (edges are traced)"),
 };
 
 export const sceneMetaShape = {
