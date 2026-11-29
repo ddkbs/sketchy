@@ -2753,3 +2753,182 @@ define({
     rect(-5, 9.4, 4, 2.2, "fill=gray"),
   ],
 });
+
+// Safety gear.
+
+define({
+  name: "gloves",
+  aliases: ["glove", "work-gloves"],
+  summary: "a work glove (color= its color)",
+  props: { color: "glove color" },
+  draw(props) {
+    const c = colorOf(props, "yellow");
+    const fingers = [0, 1, 2, 3].map((i) => {
+      const h = [6.4, 7.6, 7, 5.6][i]!;
+      return rect(-3.6 + i * 1.85, -3 - h, 1.7, h + 1, `fill=${c}`);
+    });
+    return [
+      shape(
+        [
+          [-4.6, 0],
+          [-8, -2],
+          [-8.4, -5.4],
+          [-6.2, -4.6],
+          [-4.2, -2.4],
+        ],
+        `fill=${c}`,
+      ),
+      ...fingers,
+      blob(
+        [
+          [-4.4, 6],
+          [-4.8, 0],
+          [-3.6, -3],
+          [3.6, -3],
+          [4.8, 0],
+          [4.4, 6],
+        ],
+        `fill=${c}`,
+      ),
+      rect(-4.6, 6, 9.2, 3.2, "fill=gray"),
+    ];
+  },
+});
+
+define({
+  name: "goggles",
+  aliases: ["safety-glasses"],
+  summary: "safety goggles",
+  draw: () => [
+    line(
+      [
+        [-9, -0.4],
+        [-12, 0.4],
+      ],
+      "width=2",
+    ),
+    line(
+      [
+        [9, -0.4],
+        [12, 0.4],
+      ],
+      "width=2",
+    ),
+    blob(
+      [
+        [-8.6, 0],
+        [-8, -3.2],
+        [-1.4, -3.4],
+        [-0.6, 0],
+        [-1.6, 3.2],
+        [-7.8, 3.4],
+      ],
+      "fill=white",
+    ),
+    blob(
+      [
+        [8.6, 0],
+        [8, -3.2],
+        [1.4, -3.4],
+        [0.6, 0],
+        [1.6, 3.2],
+        [7.8, 3.4],
+      ],
+      "fill=white",
+    ),
+    line(
+      [
+        [-0.8, -0.6],
+        [0.8, -0.6],
+      ],
+      "width=1.6",
+    ),
+    line(
+      [
+        [-7, -1.8],
+        [-4.6, -2.2],
+      ],
+      "color=gray width=1",
+    ),
+    line(
+      [
+        [4.6, -2.2],
+        [7, -1.8],
+      ],
+      "color=gray width=1",
+    ),
+  ],
+});
+
+define({
+  name: "ear-muffs",
+  aliases: ["earmuffs", "ear-defenders"],
+  summary: "ear defenders",
+  draw: () => [
+    curve(ellipseArc(0, 0, 9.4, 9, Math.PI, 2 * Math.PI, 12), "width=2"),
+    ellipse(-9.4, 1.6, 3, 4.6, "fill=red"),
+    ellipse(9.4, 1.6, 3, 4.6, "fill=red"),
+    ellipse(-9.4, 1.6, 1.4, 3, "fill=white"),
+    ellipse(9.4, 1.6, 1.4, 3, "fill=white"),
+  ],
+});
+
+define({
+  name: "mask",
+  aliases: ["dust-mask", "respirator"],
+  summary: "a dust mask with straps and a valve",
+  draw: () => [
+    curve(
+      [
+        [-7, -1],
+        [-11, -3],
+        [-12, 1],
+      ],
+      "width=1.2",
+    ),
+    curve(
+      [
+        [7, -1],
+        [11, -3],
+        [12, 1],
+      ],
+      "width=1.2",
+    ),
+    curve(
+      [
+        [-7, 2],
+        [-11, 5],
+        [-12, 1],
+      ],
+      "width=1.2",
+    ),
+    curve(
+      [
+        [7, 2],
+        [11, 5],
+        [12, 1],
+      ],
+      "width=1.2",
+    ),
+    blob(
+      [
+        [-7, -1],
+        [-5, -4],
+        [5, -4],
+        [7, -1],
+        [6, 3],
+        [0, 7],
+        [-6, 3],
+      ],
+      "fill=white",
+    ),
+    circle(0, 1, 1.6, "fill=gray"),
+    line(
+      [
+        [-4, -2.4],
+        [4, -2.4],
+      ],
+      "color=gray width=1",
+    ),
+  ],
+});
