@@ -27,6 +27,35 @@ export type Ink =
   | "s4"
   | "s5";
 
+/**
+ * Motion a shape keeps up while it is shown, in the live viewer only:
+ * steam and smoke rise, bubbles bob, flames flicker, things sizzle, sparkle,
+ * stir (rock to and fro), spin or flow (a stream running along its line).
+ * Exports show the shape at rest.
+ */
+export type Fx =
+  | "steam"
+  | "smoke"
+  | "bubble"
+  | "flicker"
+  | "sizzle"
+  | "sparkle"
+  | "stir"
+  | "spin"
+  | "flow";
+
+export const FX: readonly Fx[] = [
+  "steam",
+  "smoke",
+  "bubble",
+  "flicker",
+  "sizzle",
+  "sparkle",
+  "stir",
+  "spin",
+  "flow",
+];
+
 type Common = {
   /** Step highlights address primitives by key, e.g. "a[2]" or "s[3]". */
   key?: string;
@@ -34,6 +63,8 @@ type Common = {
   move?: string;
   /** What hovering the shape tells, e.g. a country's name; exports keep it as a tooltip. */
   tip?: string;
+  /** Motion the shape keeps up in the live viewer. */
+  fx?: Fx;
 };
 
 export type Primitive = Common &
