@@ -113,7 +113,7 @@ group <id> <label> [in <parent>]
 <a> -> <b> [label] [!accent|!muted]   (--> dashed, <-> both ends)
 label <id>[.<pin>] <text>      (photo region with spaces: label <image>.<region>: <text>)
 image <id from find_image>
-step <title>: <text> | <ids to highlight; edges as a->b> (id:circle|underline|marker|arrow[:red|blue|green|orange|purple|yellow] marks it another way; default red box)
+step <title>: <text> | <ids to highlight; edges as a->b> (by default the element's own lines glow green and arrows redraw; id:pulse|wiggle|trace|circle|underline|marker|arrow|box[:green|red|blue|orange|purple|yellow] lights or marks it another way)
 part <id> <type> [key=value] [caption]   (types and pins: search_parts)
 wire <part.pin> -> <part.pin> [red|black|blue|green|yellow|orange|purple|gray|white]
 draw <id> [WxH] [in <group>] [: title]   (free drawing on its own canvas, default 100x100, y down; the shape lines follow, later lines paint on top)
