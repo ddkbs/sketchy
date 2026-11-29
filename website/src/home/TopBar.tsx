@@ -73,10 +73,10 @@ function StarButton() {
   );
 }
 
-/** No bar: the logo and links stand straight on the marbled paper. */
+/** No bar: the logo and links stand straight on the marbled paper and scroll away with it. */
 export function TopBar() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8 sm:pt-6">
+    <header className="absolute inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8 sm:pt-6">
       <div className={`mx-auto flex max-w-[1240px] items-center justify-between ${HALO}`}>
         <a href="/" className="cursor-target flex items-center gap-1.5 sm:gap-2">
           <Mark className="size-7 sm:size-8" />
