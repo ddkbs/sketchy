@@ -41,16 +41,15 @@ const FRAG = `
     vec3 inkc = mod(floor(rings), 7.) < 1. ? RED : INK;
     vec3 col;
     if (u_mode > 2.5) {
-      // Clean marble: same paper and ink, but the rings drift apart, thin to hairlines and pale
-      // to a whisper, leaving quiet veins and soft clouds on cream paper.
-      float settle = smoothstep(.08, .8, u_p);
-      float rr = dist * mix(18., 7., settle);
-      float bb = abs(fract(rr) - .5);
-      vec3 vein = mix(mod(floor(rr), 7.) < 1. ? RED : INK, vec3(.42, .38, .33), settle);
-      float line = smoothstep(mix(.36, .47, settle), mix(.46, .497, settle), bb);
-      col = mix(PAPER, vein, line * mix(.85, .16, settle));
-      float cloud = fbm(uv*1.1 + vec2(3.7, 1.3) + t*.5);
-      col *= 1. - .045 * smoothstep(.35, .8, cloud) * settle;
+      // Clean marble: the ink dissolves into the water. Each ring blurs out, pales and is gone,
+      // leaving only soft, cloudy marbling in the same paper and ink colours.
+      float melt = smoothstep(.08, .9, u_p);
+      float line = smoothstep(mix(.36, .02, melt), mix(.46, .5, melt), band);
+      vec3 vein = mix(inkc, vec3(.45, .41, .36), melt);
+      col = mix(PAPER, vein, line * .85 * pow(1. - melt, 2.2));
+      vec2 w = uv*1.2 + vec2(fbm(uv*1.7 + 2.3), fbm(uv*1.7 + 7.1)) * 1.4 + t*.4;
+      float cloud = fbm(w);
+      col = mix(col, col * vec3(.955, .945, .93), smoothstep(.38, .78, cloud) * melt);
     } else if (u_mode < .5) {
       // Chalkboard: the rings swell until the ink covers everything, then it dries to slate.
       float grow = smoothstep(.12, .78, u_p);
