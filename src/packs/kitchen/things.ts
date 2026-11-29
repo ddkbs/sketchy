@@ -485,3 +485,13 @@ defineThing({
     "circle 0.8,-4.2 0.3",
   ],
 });
+
+defineThing({
+  name: "milk",
+  summary: "a milk carton",
+  draw: () => [
+    "rect -4,-6 8 16 fill=white",
+    "shape -4,-6 0,-10 4,-6 fill=white",
+    "rect -4,0 8 4 fill=blue",
+  ],
+});
