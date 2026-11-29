@@ -2,7 +2,8 @@ import { Analytics } from "@vercel/analytics/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { TAGLINE } from "./shared/content";
-import { Conversation, Exchange } from "./shared/demo/Conversation";
+import { ChatDemo } from "./shared/demo/ChatDemo";
+import { Exchange } from "./shared/demo/Exchange";
 import { Docs } from "./shared/Docs";
 import {
   CLAUDE_CODE_INSTALL,
@@ -103,16 +104,16 @@ function Landing() {
   const { version } = useDownload();
   return (
     <>
-      <section className="relative isolate min-h-[calc(100svh-150px)] overflow-hidden">
+      <section className="relative isolate overflow-hidden">
         <Topography color="#ef5444" className="!absolute inset-0 -z-10" />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_45%_at_50%_42%,rgb(6_6_7/0.82),transparent_75%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-b from-transparent to-background" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_55%_at_50%_30%,rgb(6_6_7/0.85),transparent_75%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-b from-transparent to-background" />
 
-        <div className="mx-auto flex min-h-[calc(100svh-150px)] max-w-[1180px] flex-col items-center justify-center px-5 pb-20 pt-24 text-center">
+        <div className="mx-auto flex max-w-[1180px] flex-col items-center px-5 pb-14 pt-28 text-center sm:pt-32">
           <motion.a
             {...up(0)}
             href={DOCS}
-            className="cursor-target mb-8 inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/40 py-1 pl-1 pr-3.5 font-mono text-[12px] text-muted-foreground backdrop-blur-md transition-colors hover:text-foreground"
+            className="cursor-target mb-7 inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/40 py-1 pl-1 pr-3.5 font-mono text-[12px] text-muted-foreground backdrop-blur-md transition-colors hover:text-foreground"
           >
             <span className="rounded-full bg-accent/15 px-2 py-0.5 text-accent">
               v{version ?? "0.1.0"}
@@ -129,7 +130,7 @@ function Landing() {
 
           <motion.h1
             {...up(0.1)}
-            className="text-[clamp(46px,8vw,100px)] font-semibold leading-[0.95] tracking-[-0.055em]"
+            className="text-[clamp(44px,7vw,88px)] font-semibold leading-[0.95] tracking-[-0.055em]"
           >
             AI explains.
             <br />
@@ -139,25 +140,31 @@ function Landing() {
           </motion.h1>
           <motion.p
             {...up(0.2)}
-            className="mt-7 max-w-[54ch] text-[clamp(15px,1.5vw,18px)] leading-relaxed text-muted-foreground"
+            className="mt-6 max-w-[56ch] text-[clamp(15px,1.5vw,18px)] leading-relaxed text-muted-foreground"
           >
             {TAGLINE}
           </motion.p>
           <motion.div
             {...up(0.3)}
-            className="mt-10 flex flex-wrap items-center justify-center gap-3"
+            className="mt-8 flex flex-wrap items-center justify-center gap-3"
           >
             <DownloadButton href="#install">Get Sketchy</DownloadButton>
             <HeroGithubButton />
           </motion.div>
-          <motion.p {...up(0.4)} className="mt-6 font-mono text-[11.5px] tracking-wide text-faint">
+          <motion.p {...up(0.4)} className="mt-5 font-mono text-[11.5px] tracking-wide text-faint">
             MIT · Claude chat on web, desktop and mobile · Claude Code · Cursor · VS Code
           </motion.p>
         </div>
-      </section>
 
-      <section className="relative mx-auto -mt-8 max-w-[1000px] px-5">
-        <Conversation />
+        {/* No filter or transform may stay on this wrapper: the drawing's fullscreen mode is position: fixed. */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.9, delay: 0.5, ease }}
+          className="mx-auto max-w-[1080px] px-3 pb-6 sm:px-5"
+        >
+          <ChatDemo />
+        </motion.div>
       </section>
 
       <Install />
