@@ -6,15 +6,12 @@ const VERT = "attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }";
  * Suminagashi marbled paper: ink rings drift on water, warped by noise. The pointer stirs the
  * ink around it; every seventh ring is red.
  *
- * u_p (0..1, from scrolling) turns it into a calm, neutral surface. First the ink settles: the
- * swirl and the warping die down. Then, for the chalkboard (u_mode 0), the rings swell until the
- * ink floods the page and dries into dark slate with chalk smudges; for the blueprint (1) and
- * the cutting mat (2), the colour soaks outward from the centre of the rings, turning them into
- * fading hairlines, and a measuring grid draws itself in.
+ * u_p (0..1, from scrolling) calms it down: the swirl and the warping die away, then the rings
+ * dissolve completely and leave clean, softly clouded paper for the rest of the page.
  */
 const FRAG = `
   precision highp float;
-  uniform vec2 u_res; uniform float u_time; uniform vec2 u_mouse; uniform float u_p; uniform float u_mode; uniform float u_cell;
+  uniform vec2 u_res; uniform float u_time; uniform vec2 u_mouse; uniform float u_p;
   float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
     return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
@@ -22,10 +19,6 @@ const FRAG = `
   const vec3 PAPER = vec3(.953, .933, .89);
   const vec3 INK = vec3(.114, .114, .122);
   const vec3 RED = vec3(.84, .25, .16);
-  float gridLine(vec2 px, float cell){
-    vec2 f = fract(px / cell); vec2 d = min(f, 1. - f) * cell;
-    return 1. - smoothstep(.4, 1.3, min(d.x, d.y));
-  }
   void main(){
     vec2 uv = gl_FragCoord.xy / u_res.y; vec2 m = u_mouse * vec2(u_res.x/u_res.y, 1.);
     float t = u_time * .03;
@@ -39,53 +32,23 @@ const FRAG = `
     float rings = dist * 18.;
     float band = abs(fract(rings) - .5);
     vec3 inkc = mod(floor(rings), 7.) < 1. ? RED : INK;
-    vec3 col;
-    if (u_mode > 2.5) {
-      // Clean marble: the ink dissolves into the water. Each ring blurs out, pales and is gone,
-      // leaving only soft, cloudy marbling in the same paper and ink colours.
-      float melt = smoothstep(.08, .9, u_p);
-      float line = smoothstep(mix(.36, .02, melt), mix(.46, .5, melt), band);
-      vec3 vein = mix(inkc, vec3(.45, .41, .36), melt);
-      col = mix(PAPER, vein, line * .85 * pow(1. - melt, 2.2));
-      vec2 w = uv*1.2 + vec2(fbm(uv*1.7 + 2.3), fbm(uv*1.7 + 7.1)) * 1.4 + t*.4;
-      float cloud = fbm(w);
-      col = mix(col, col * vec3(.955, .945, .93), smoothstep(.38, .78, cloud) * melt);
-    } else if (u_mode < .5) {
-      // Chalkboard: the rings swell until the ink covers everything, then it dries to slate.
-      float grow = smoothstep(.12, .78, u_p);
-      float line = smoothstep(mix(.36, -.08, grow), mix(.46, -.01, grow), band);
-      inkc = mix(inkc, INK, grow);
-      col = mix(PAPER, inkc, line * .85);
-      vec3 board = vec3(.16, .215, .195);
-      board += vec3(.075) * smoothstep(.4, .85, fbm(uv*1.4 + 3.1));
-      board += vec3(.04) * smoothstep(.55, .9, fbm(vec2(uv.x*7., uv.y*1.2) + 9.));
-      col = mix(col, board, smoothstep(.62, 1., u_p));
-    } else {
-      // Blueprint or cutting mat: hairline rings fade, the paper takes the colour, a grid appears.
-      vec3 bg = u_mode < 1.5 ? vec3(.12, .27, .5) : vec3(.15, .37, .3);
-      vec3 ln = u_mode < 1.5 ? vec3(.86, .92, 1.) : vec3(.88, .96, .9);
-      // The colour soaks outward from the centre of the rings, following their wobble.
-      float front = mix(-.25, 2.8, smoothstep(.1, .85, u_p));
-      float tint = 1. - smoothstep(front - .3, front, dist);
-      float line = smoothstep(mix(.36, .478, tint), mix(.46, .496, tint), band);
-      line *= 1. - smoothstep(.6, .95, u_p);
-      inkc = mix(inkc, ln, tint);
-      col = mix(mix(PAPER, bg, tint), inkc, line * mix(.85, .45, tint));
-      float g = max(gridLine(gl_FragCoord.xy, u_cell) * .14, gridLine(gl_FragCoord.xy, u_cell * 5.) * .3);
-      col = mix(col, ln, g * tint * smoothstep(.45, .9, u_p));
-    }
+    // Scrolling dissolves the ink into the water: each ring blurs out, pales and is gone,
+    // leaving only soft, cloudy marbling in the same paper and ink colours.
+    float melt = smoothstep(.08, .9, u_p);
+    float line = smoothstep(mix(.36, .02, melt), mix(.46, .5, melt), band);
+    vec3 vein = mix(inkc, vec3(.45, .41, .36), melt);
+    vec3 col = mix(PAPER, vein, line * .85 * pow(1. - melt, 2.2));
+    vec2 w = uv*1.2 + vec2(fbm(uv*1.7 + 2.3), fbm(uv*1.7 + 7.1)) * 1.4 + t*.4;
+    col = mix(col, col * vec3(.955, .945, .93), smoothstep(.38, .78, fbm(w)) * melt);
     col *= .96 + .06*noise(gl_FragCoord.xy*.7);
     gl_FragColor = vec4(col, 1.);
   }`;
 
-export type Surface = "chalk" | "blueprint" | "mat" | "clean";
-const MODE: Record<Surface, number> = { chalk: 0, blueprint: 1, mat: 2, clean: 3 };
-
 /**
  * The marbled paper behind the whole page: a fixed WebGL canvas that follows the pointer. While
- * the page scrolls from 25 % to 150 % of a screen, it turns into `surface`.
+ * the page scrolls from 25 % to 150 % of a screen, it settles into clean paper.
  */
-export function Marble({ surface = "chalk" }: { surface?: Surface }) {
+export function Marble() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -113,8 +76,6 @@ export function Marble({ surface = "chalk" }: { surface?: Surface }) {
     const uTime = g.getUniformLocation(prog, "u_time");
     const uMouse = g.getUniformLocation(prog, "u_mouse");
     const uP = g.getUniformLocation(prog, "u_p");
-    const uMode = g.getUniformLocation(prog, "u_mode");
-    const uCell = g.getUniformLocation(prog, "u_cell");
     let p = 0;
 
     // The pointer is smoothed so the ink trails behind it like water.
@@ -146,8 +107,6 @@ export function Marble({ surface = "chalk" }: { surface?: Surface }) {
       const target = Math.min(1, Math.max(0, (window.scrollY - 0.25 * vh) / (1.25 * vh)));
       p = still ? target : p + (target - p) * 0.1;
       g.uniform1f(uP, p);
-      g.uniform1f(uMode, MODE[surface]);
-      g.uniform1f(uCell, 28 * (w / canvas.clientWidth));
       g.drawArrays(g.TRIANGLES, 0, 3);
       if (!still) raf = requestAnimationFrame(draw);
     };
@@ -168,7 +127,7 @@ export function Marble({ surface = "chalk" }: { surface?: Surface }) {
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [surface]);
+  }, []);
 
   return (
     <canvas
