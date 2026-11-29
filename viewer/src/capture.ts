@@ -41,6 +41,8 @@ if (shot.mode === "plain") {
   void document.fonts.ready.then(() => fitText(svg));
   void ready();
 } else {
+  // The viewer paints html in paper color; framed shots sit on a dark page instead.
+  document.documentElement.style.background = "#1f1f1f";
   document.body.style.cssText = "margin:0;padding:28px;background:#1f1f1f;width:1000px";
   const view = shot.mode === "chat" ? chat(shot) : root;
   mountScene(view, shot.scene, {
