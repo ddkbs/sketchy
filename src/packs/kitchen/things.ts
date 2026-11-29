@@ -313,3 +313,19 @@ defineThing({
     }
   },
 });
+
+defineThing({
+  name: "butter",
+  summary: "a block of butter",
+  props: { state: "block, melted or sliced" },
+  draw(props) {
+    switch (state(props)) {
+      case "melted":
+        return ["blob -7,0.4 -3,-0.8 3,-0.6 7,0.4 3,1.2 -3,1.2 fill=yellow"];
+      case "sliced":
+        return ["rect -5,-1 4 2 fill=yellow", "rect 1,-1 4 2 fill=yellow"];
+      default:
+        return ["rect -5,-2.5 10 5 fill=yellow", "line -5,-0.6 5,-0.6 color=gray"];
+    }
+  },
+});
