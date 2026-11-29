@@ -34,15 +34,7 @@ export type Ink =
  * Exports show the shape at rest.
  */
 export type Fx =
-  | "steam"
-  | "smoke"
-  | "bubble"
-  | "flicker"
-  | "sizzle"
-  | "sparkle"
-  | "stir"
-  | "spin"
-  | "flow";
+  "steam" | "smoke" | "bubble" | "flicker" | "sizzle" | "sparkle" | "stir" | "spin" | "flow";
 
 export const FX: readonly Fx[] = [
   "steam",
