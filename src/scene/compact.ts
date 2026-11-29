@@ -427,7 +427,8 @@ function figureLine(
   if (s.kind === "map") return !endsTemplate(line) && parseMapLine(s, line, fail);
   if (s.kind === "molecule") return false;
   if (s.kind === "pack") {
-    if (endsTemplate(line)) return false;
+    // Arrows go to the block first: it keeps those between its own items.
+    if (endsTemplate(line) && !EDGE.test(line)) return false;
     const found = registry.figure(`${s.pack}.${s.block}`);
     return !!found && found.block.line(s.data, line, { fail });
   }
