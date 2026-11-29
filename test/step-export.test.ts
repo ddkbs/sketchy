@@ -8,6 +8,7 @@ import { fillScene } from "../src/scene/fill.js";
 import { toSvgString } from "../viewer/src/export.js";
 import { renderScene } from "../viewer/src/render.js";
 import { freezeStep, pictureHtml } from "../viewer/src/step-export.js";
+import { applyStep } from "../viewer/src/steps.js";
 
 async function rendered(second = "b:circle") {
   const builder = new SceneBuilder(undefined as unknown as PartIndex);
@@ -27,6 +28,25 @@ describe("step export", () => {
     expect(view.elements.get("b")!.getAttribute("opacity")).toBeNull();
     const doc = new DOMParser().parseFromString(toSvgString(view.svg), "text/html");
     expect(doc.querySelector(".layer-marks")!.children.length).toBe(1);
+  });
+
+  it("keeps a lit element's glow in the exported file", async () => {
+    const { scene, view } = await rendered("b");
+    freezeStep(scene, view, 1);
+    const doc = new DOMParser().parseFromString(toSvgString(view.svg), "text/html");
+    expect(doc.querySelector(".layer-marks")!.children.length).toBe(0);
+    const glowing = doc.querySelectorAll('[stroke="#2f9e44"]');
+    expect(glowing.length).toBeGreaterThan(0);
+    expect(doc.querySelector("[data-ink]")).toBeNull();
+  });
+
+  it("gives lit lines their own ink back in a plain export", async () => {
+    const { scene, view } = await rendered("b");
+    applyStep(scene, view, 1);
+    expect(view.svg.querySelector("[data-ink]")).not.toBeNull();
+    const doc = new DOMParser().parseFromString(toSvgString(view.svg), "text/html");
+    expect(doc.querySelector("[data-ink]")).toBeNull();
+    expect(doc.querySelector('[stroke="#2f9e44"]')).toBeNull();
   });
 
   it("writes an HTML page without scripts and with an escaped title", async () => {
