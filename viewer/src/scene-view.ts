@@ -488,7 +488,9 @@ function wireInteractions(
     if (credit) return host.openLink(credit.getAttribute("data-href") ?? "");
     const id = target.closest(".element")?.getAttribute("data-id");
     const node = id ? nodes.get(id) : undefined;
-    if (frame.classList.contains("tap-zoom") && !node?.link && !node?.file)
+    // Maps and timeline entries answer taps themselves.
+    const live = target.closest(".map-figure, .tl-item");
+    if (frame.classList.contains("tap-zoom") && !live && !node?.link && !node?.file)
       return host.toggleFullscreen?.();
     if (node?.file && host.openFile)
       return host.openFile({ path: node.file, line: node.line, link: node.link });
