@@ -4,6 +4,7 @@ dist/
 build/
 *.mcpb
 sketchy-skill-*.zip
+sketchy-gallery.html
 
 # Logs and local environment
 *.log
