@@ -15,6 +15,8 @@ export type Ink =
   | "muted"
   | "grid"
   | "card"
+  /** The tint of groups and swimlane heads. */
+  | "group"
   | "accent"
   | "blue"
   | "red"
