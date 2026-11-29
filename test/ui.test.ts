@@ -3,6 +3,7 @@ import { parseCompact } from "../src/scene/compact.js";
 import { layoutScreen, readState, stateIssues, type UiPaint } from "../src/packs/ui/layout.js";
 import { createScreen, screenIcons, screenLine, type Screen } from "../src/packs/ui/model.js";
 import { figureIssues } from "../src/figures/index.js";
+import { UI_TOKENS } from "../viewer/src/ui-paint.js";
 
 const fail = (why: string): never => {
   throw new Error(why);
@@ -140,5 +141,33 @@ modal Delete? | Cancel | Delete`,
     expect(figureIssues(scene.figures, scene.steps)).toEqual([
       expect.stringMatching(/a: "tow" is no page.*in step 1/),
     ]);
+  });
+});
+
+describe("ui looks", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi! + 0.05) / (lo! + 0.05);
+  };
+
+  it.each(Object.keys(UI_TOKENS))("%s reaches WCAG AA for its text", (name) => {
+    const t = UI_TOKENS[name]!;
+    for (const [fg, bg] of [
+      [t.text, t.bg],
+      [t.sub, t.bg],
+      [t.sub, t.surface],
+      [t.sub, t.fill],
+      [t.onPrimary, t.primary],
+      [t.primary, t.surface],
+      [t.onInverse, t.inverse],
+    ] as const)
+      expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 });

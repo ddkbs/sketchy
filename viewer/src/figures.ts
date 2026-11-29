@@ -15,6 +15,8 @@ import {
   type Pen,
 } from "./draw.js";
 import { painter } from "./painters.js";
+// The UI pack paints its screens here; importing registers the painter.
+import "./ui-paint.js";
 import {
   ANNOTATION,
   CARD,
