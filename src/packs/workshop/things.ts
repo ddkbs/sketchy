@@ -1324,3 +1324,284 @@ define({
     return out;
   },
 });
+
+// Fasteners and hardware.
+
+define({
+  name: "screw",
+  summary: "a wood screw (state=driven shows only the head)",
+  props: { state: "loose or driven" },
+  draw(props) {
+    if (state(props) === "driven")
+      return [
+        rect(-1.5, -0.8, 3, 1.4, "fill=gray"),
+        line(
+          [
+            [-1, -0.1],
+            [1, -0.1],
+          ],
+          "width=1",
+        ),
+      ];
+    const out: ThingPiece[] = [
+      shape(
+        [
+          [-1.5, -3.6],
+          [1.5, -3.6],
+          [0.5, -2.2],
+          [-0.5, -2.2],
+        ],
+        "fill=gray",
+      ),
+      shape(
+        [
+          [-0.5, -2.2],
+          [0.5, -2.2],
+          [0.5, 2.6],
+          [0, 3.6],
+          [-0.5, 2.6],
+        ],
+        "fill=gray",
+      ),
+      line(
+        [
+          [-0.9, -3.2],
+          [0.9, -3.2],
+        ],
+        "width=1",
+      ),
+    ];
+    for (let y = -1.4; y < 2.4; y += 1.1)
+      out.push(
+        line(
+          [
+            [-0.8, y],
+            [0.8, y + 0.5],
+          ],
+          "width=1",
+        ),
+      );
+    return out;
+  },
+});
+
+define({
+  name: "nail",
+  summary: "a nail (state=driven shows only the head)",
+  props: { state: "loose or driven" },
+  draw(props) {
+    if (state(props) === "driven") return [rect(-1.2, -0.6, 2.4, 1, "fill=gray")];
+    return [
+      rect(-1.3, -3.6, 2.6, 0.9, "fill=gray"),
+      shape(
+        [
+          [-0.4, -2.7],
+          [0.4, -2.7],
+          [0.4, 3],
+          [0, 4],
+          [-0.4, 3],
+        ],
+        "fill=gray",
+      ),
+    ];
+  },
+});
+
+define({
+  name: "bolt",
+  summary: "a hex bolt",
+  draw() {
+    const threads = [0, 1, 2, 3, 4].map((i) =>
+      line(
+        [
+          [-1, -0.6 + i * 1.1],
+          [1, -0.1 + i * 1.1],
+        ],
+        "width=1",
+      ),
+    );
+    return [
+      shape(
+        [
+          [-2.2, -4],
+          [2.2, -4],
+          [2.4, -2],
+          [-2.4, -2],
+        ],
+        "fill=gray",
+      ),
+      rect(-1, -2, 2, 7, "fill=gray"),
+      ...threads,
+    ];
+  },
+});
+
+define({
+  name: "nut",
+  aliases: ["hex-nut"],
+  summary: "a hex nut",
+  draw() {
+    const hex: P[] = Array.from({ length: 6 }, (_, i) => {
+      const a = (i * Math.PI) / 3;
+      return [Math.cos(a) * 2.4, Math.sin(a) * 2.4] as P;
+    });
+    return [shape(hex, "fill=gray"), circle(0, 0, 1.1, "fill=white")];
+  },
+});
+
+define({
+  name: "washer",
+  summary: "a flat washer",
+  draw: () => [circle(0, 0, 2.6, "fill=gray"), circle(0, 0, 1.2, "fill=white")],
+});
+
+define({
+  name: "dowel",
+  aliases: ["wood-dowel"],
+  summary: "a fluted wooden dowel",
+  draw: () => [
+    rect(-0.9, -2.6, 1.8, 5.2, `fill=${WOOD_TOP}`),
+    line(
+      [
+        [-0.9, -1.2],
+        [0.9, -1.2],
+      ],
+      "width=1",
+    ),
+    line(
+      [
+        [-0.9, 0],
+        [0.9, 0],
+      ],
+      "width=1",
+    ),
+    line(
+      [
+        [-0.9, 1.2],
+        [0.9, 1.2],
+      ],
+      "width=1",
+    ),
+  ],
+});
+
+define({
+  name: "wall-plug",
+  aliases: ["rawlplug", "anchor"],
+  summary: "a ribbed wall plug",
+  draw: () => [
+    rect(-1.7, -3.2, 3.4, 0.8, "fill=white"),
+    shape(
+      [
+        [-1, -2.4],
+        [1, -2.4],
+        [1, 2.8],
+        [-1, 2.8],
+      ],
+      "fill=white",
+    ),
+    line(
+      [
+        [0, -2.4],
+        [0, 1.6],
+      ],
+      "width=1",
+    ),
+    line(
+      [
+        [-1, -0.8],
+        [1, -0.4],
+      ],
+      "width=1",
+    ),
+    line(
+      [
+        [-1, 0.6],
+        [1, 1],
+      ],
+      "width=1",
+    ),
+    line(
+      [
+        [-1, 2],
+        [1, 2.4],
+      ],
+      "width=1",
+    ),
+  ],
+});
+
+define({
+  name: "hinge",
+  summary: "a butt hinge with two leaves",
+  draw: () => [
+    rect(-5.6, -3, 4.8, 6, "fill=gray"),
+    rect(0.8, -3, 4.8, 6, "fill=gray"),
+    rect(-0.9, -3.2, 1.8, 6.4, "fill=white"),
+    circle(-3.8, -1.4, 0.4),
+    circle(-3.8, 1.4, 0.4),
+    circle(3.8, -1.4, 0.4),
+    circle(3.8, 1.4, 0.4),
+  ],
+});
+
+define({
+  name: "bracket",
+  aliases: ["angle-bracket"],
+  summary: "an L-shaped metal bracket with a brace",
+  draw: () => [
+    shape(
+      [
+        [-5, -9],
+        [-2.6, -9],
+        [-2.6, 4.6],
+        [8, 4.6],
+        [8, 7],
+        [-5, 7],
+      ],
+      "fill=gray",
+    ),
+    line(
+      [
+        [-2.6, -1],
+        [5, 4.6],
+      ],
+      "width=1.4",
+    ),
+    circle(-3.8, -6, 0.5, "fill=white"),
+    circle(-3.8, 0, 0.5, "fill=white"),
+    circle(3, 5.8, 0.5, "fill=white"),
+  ],
+});
+
+define({
+  name: "cable-tie",
+  aliases: ["zip-tie"],
+  summary: "a cable tie lying flat",
+  draw() {
+    const teeth = [-4, -2.4, -0.8, 0.8, 2.4, 4, 5.6].map((x) =>
+      line(
+        [
+          [x, -0.6],
+          [x + 0.6, 0.6],
+        ],
+        "width=1",
+      ),
+    );
+    return [
+      shape(
+        [
+          [-5.4, -0.6],
+          [8, -0.6],
+          [9.6, 0],
+          [8, 0.6],
+          [-5.4, 0.6],
+        ],
+        "fill=white",
+      ),
+      ...teeth,
+      rect(-8.2, -1.5, 3.2, 3, "fill=white"),
+      rect(-7.2, -0.6, 1.2, 1.2, "fill=gray"),
+    ];
+  },
+});
