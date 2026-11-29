@@ -94,3 +94,27 @@ describe("flowchart layout", () => {
     expect(head && head.t === "rect" && head.w).toBeGreaterThan(100);
   });
 });
+
+describe("flowchart item text", () => {
+  it("reads !accent anywhere and small print after ~", () => {
+    const data = chart(`
+      task pay Authorize payment !accent ~ check card, reserve the amount
+      task ship Ship ~ next day !muted
+      task plain Just a label
+    `);
+    expect(data.items[0]).toMatchObject({
+      label: "Authorize payment",
+      note: "check card, reserve the amount",
+      tone: "accent",
+    });
+    expect(data.items[1]).toMatchObject({ label: "Ship", note: "next day", tone: "muted" });
+    expect(data.items[2]!.note).toBeUndefined();
+    const texts = layoutFlowchart("f", data, undefined, {})
+      .prims.filter((p) => p.t === "text")
+      .map((p) => (p as { text: string }).text)
+      .join(" ");
+    expect(texts).not.toContain("!accent");
+    expect(texts).not.toContain("~");
+    expect(texts).toContain("check card");
+  });
+});
