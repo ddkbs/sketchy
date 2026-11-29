@@ -139,23 +139,37 @@ function textBlock(
 const heightOf = (text: string, size: number, maxWidth: number) =>
   measureText(text, size, maxWidth).lines.length * lineHeight(size);
 
-function timeline(spec: TemplateSpec, { prims, item }: Out): void {
+/**
+ * `open` folds the small print: only the listed items (by index) show their
+ * detail, the others a "…" line. Undefined shows every detail, as exports do.
+ * Space is kept for every detail, so opening one never moves the others.
+ */
+function timeline(spec: TemplateSpec, { prims, item }: Out, open?: Set<number>): void {
   const cardWidth = 190;
   const slot = 130;
-  const blockHeight = (it: TemplateItem) =>
-    (it.when ? lineHeight(FIG_FONT.value) + 2 : 0) +
-    heightOf(it.label, LABEL, cardWidth) +
-    (it.detail ? heightOf(it.detail, SMALL, cardWidth) + 2 : 0);
+  const head = (it: TemplateItem) =>
+    (it.when ? lineHeight(FIG_FONT.value) + 2 : 0) + heightOf(it.label, LABEL, cardWidth);
+  const full = (it: TemplateItem) =>
+    head(it) + (it.detail ? heightOf(it.detail, SMALL, cardWidth) + 2 : 0);
+  const shows = (i: number) => !open || open.has(i);
+  const blockHeight = (it: TemplateItem, i: number) =>
+    !it.detail || shows(i) ? full(it) : head(it) + lineHeight(SMALL) + 2;
   const stem = 26;
-  const above = Math.max(0, ...spec.items.filter((_, i) => i % 2 === 0).map(blockHeight));
+  const above = Math.max(0, ...spec.items.filter((_, i) => i % 2 === 0).map(full));
+  const below = Math.max(0, ...spec.items.filter((_, i) => i % 2 === 1).map(full));
   const axis = above + stem;
   const width = slot * spec.items.length + 50;
   prims.push({ t: "line", x1: -30, y1: axis, x2: width, y2: axis, width: 2, arrow: "end" });
+  // Invisible corners that hold the space folded details will need.
+  if (open) {
+    prims.push({ t: "rect", x: 0, y: 0, w: 1, h: 1, stroke: "none" });
+    prims.push({ t: "rect", x: 0, y: axis + stem + below - 1, w: 1, h: 1, stroke: "none" });
+  }
   spec.items.forEach((it, i) => {
     const x = 40 + i * slot;
     const up = i % 2 === 0;
     const mark = item(i);
-    const h = blockHeight(it);
+    const h = blockHeight(it, i);
     prims.push({
       t: "line",
       x1: x,
@@ -192,7 +206,21 @@ function timeline(spec: TemplateSpec, { prims, item }: Out): void {
     y += textBlock(prims, mark, x, y, it.label, LABEL, cardWidth, {
       color: it.tone === "muted" ? "muted" : undefined,
     });
-    if (it.detail) textBlock(prims, mark, x, y + 2, it.detail, SMALL, cardWidth, { color: "soft" });
+    if (!it.detail) return;
+    if (shows(i)) textBlock(prims, mark, x, y + 2, it.detail, SMALL, cardWidth, { color: "soft" });
+    else
+      prims.push({
+        t: "text",
+        x,
+        y: y + 2,
+        text: "…",
+        size: SMALL,
+        baseline: "top",
+        anchor: "middle",
+        color: "soft",
+        tip: it.detail,
+        ...mark,
+      });
   });
 }
 
@@ -640,9 +668,23 @@ export function layoutTemplate(
     item: (index) => ({ key: `${id}[${index + 1}]`, move: `${id}-${index}` }),
   };
   switch (spec.layout) {
-    case "timeline":
-      timeline(spec, out);
+    case "timeline": {
+      // The viewer folds details through "<id>~open" = "1,3" (items to show open).
+      const open = state[`${id}~open`];
+      timeline(
+        spec,
+        out,
+        open === undefined
+          ? undefined
+          : new Set(
+              open
+                .split(",")
+                .filter(Boolean)
+                .map((n) => Number(n) - 1),
+            ),
+      );
       break;
+    }
     case "cycle":
       cycle(spec, out);
       break;

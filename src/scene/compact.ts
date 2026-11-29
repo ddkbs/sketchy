@@ -369,11 +369,16 @@ function figureHeader(line: string, fail: (why: string) => never): SceneFigure |
     const spec: SeqSpec = { kind: "seq", actors: [], items: [] };
     return { ...base, spec };
   }
-  m = line.match(new RegExp(`^(${TEMPLATE_KINDS.join("|")})\\s+(${ID})${tail}$`));
+  m = line.match(new RegExp(`^(${TEMPLATE_KINDS.join("|")})\\s+(${ID})(\\s+scroll)?${tail}$`));
   if (m) {
+    const spec = emptyTemplate(m[1] as TemplateKind);
+    if (m[3]) {
+      if (spec.layout !== "timeline") return fail(`only timelines scroll; drop "scroll"`);
+      spec.scroll = true;
+    }
     return {
-      ...strip({ id: m[2]!, group: m[3], title: m[4]?.trim() || undefined }),
-      spec: emptyTemplate(m[1] as TemplateKind),
+      ...strip({ id: m[2]!, group: m[4], title: m[5]?.trim() || undefined }),
+      spec,
     };
   }
   m = line.match(

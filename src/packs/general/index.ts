@@ -28,8 +28,9 @@ export const general: Pack = {
       },
       {
         name: "timeline",
-        syntax: "timeline <id> [: title], then <when> | <what>",
-        summary: "Events in order.",
+        syntax: "timeline <id> [scroll] [: title], then <when> | <what> [~ small print]",
+        summary:
+          "Events in order. Readers open the small print by hovering or clicking; scroll keeps a long one readable.",
       },
       {
         name: "cycle",
