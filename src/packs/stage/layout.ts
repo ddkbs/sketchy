@@ -490,27 +490,51 @@ function placeLabels(
     const w = measure(d.label, size);
     const h = size * 1.3;
     const b = d.box;
-    const others = drawn
-      .filter((o) => o.id !== d.id && !ancestors.get(d.id)?.has(o.id))
-      .map((o) => o.box);
+    // Containers count too: a label inside a pot is hard to read, so it goes outside with a leader.
+    const others = drawn.filter((o) => o.id !== d.id).map((o) => o.box);
     const gap = 6;
     // Things on the floor get a caption under it; things on or in others a label beside them.
     const caption = { x: b.x + b.w / 2 - w / 2, y: b.y + b.h + gap, w, h };
-    const spots: Box[] = [
+    const cy = b.y + b.h / 2 - h / 2;
+    const near: Box[] = [
       ...(d.depth === 0 ? [caption] : []),
-      { x: b.x + b.w + gap, y: b.y + b.h / 2 - h / 2, w, h },
-      { x: b.x - gap - w, y: b.y + b.h / 2 - h / 2, w, h },
+      { x: b.x + b.w + gap, y: cy, w, h },
+      { x: b.x - gap - w, y: cy, w, h },
       { x: b.x + b.w / 2 - w / 2, y: b.y - gap - h, w, h },
       { x: b.x + b.w / 2 - w / 2, y: b.y + b.h + gap, w, h },
       { x: b.x + b.w + gap, y: b.y - gap - h, w, h },
       { x: b.x - gap - w, y: b.y - gap - h, w, h },
     ];
+    // Beside the outermost thing that holds it, level with it.
+    const outer = [...(ancestors.get(d.id) ?? [])]
+      .map((id) => drawn.find((o) => o.id === id)?.box)
+      .filter((x): x is Box => !!x);
+    const far: Box[] = outer.flatMap((a) => [
+      { x: a.x + a.w + gap * 2, y: cy, w, h },
+      { x: a.x - gap * 2 - w, y: cy, w, h },
+      { x: a.x + a.w + gap * 2, y: a.y - h, w, h },
+      { x: a.x - gap * 2 - w, y: a.y - h, w, h },
+    ]);
+    const free = (s: Box) => !taken.some((t) => overlaps(s, t));
     const spot =
-      spots.find(
-        (s) => !taken.some((t) => overlaps(s, t)) && !others.some((o) => overlaps(s, o)),
-      ) ??
-      spots.find((s) => !taken.some((t) => overlaps(s, t))) ??
-      spots[0]!;
+      near.find((s) => free(s) && !others.some((o) => overlaps(s, o))) ??
+      far.find((s) => free(s) && !others.some((o) => overlaps(s, o))) ??
+      near.find(free) ??
+      near[0]!;
+    if (!near.includes(spot)) {
+      // A short line from the label to its thing.
+      const fromLeft = spot.x > b.x + b.w;
+      out.push({
+        t: "line",
+        x1: fromLeft ? spot.x - 3 : spot.x + w + 3,
+        y1: spot.y + h / 2,
+        x2: fromLeft ? b.x + b.w * 0.75 : b.x + b.w * 0.25,
+        y2: b.y + b.h / 2,
+        stroke: "soft",
+        width: 1,
+        move: `${figId}~${d.id}~leader`,
+      });
+    }
     taken.push(spot);
     out.push({
       t: "text",
