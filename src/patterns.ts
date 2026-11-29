@@ -137,6 +137,12 @@ timeline|cycle|pyramid|funnel|venn|matrix|mindmap <id> [in <group>] [: title]   
   venn: set a Cats, set b Dogs, then a | purrs, a,b | pets   (2 or 3 sets)
   matrix: cols Option | Price | Speed, then Cheap | 1 € | slow
   In steps: "| t[2]" circles the 2nd entry, "t=2" shows only the first 2. Readers open small print by hovering or clicking an entry; a step opens the entry it circles. "timeline t scroll" keeps a long timeline (8+ entries) readable and scrolls to each step's entry.
+stage <id> [plain] [: title]   (real things placed by relation, never coordinates; lines follow, a blank line ends them)
+  <thing> <id> [on|in|over|above|left of|right of|next to <id>] [key=value …] [!accent] [~ label]   (things: person, tree, car, house, pot, pan, bowl, stove, oven, egg, butter, onion … "help kitchen" lists all; anything else: @<lucide icon>)
+  @<n> <id> [new place | floor] [key=value …] [gone]   (from stage n on; step N shows stage N, so @2 is what step 2 changes; a new thing: @2 egg e in b)
+  Props: fill=60% color=yellow (containers), heat=0..3 (stove), state=cracked|melted|chopped|fried|cooked (ingredients), lid=on, size=1.5, turn=30, fx=steam|smoke|bubble|sizzle|sparkle|stir|spin (loops). "over <id>" holds a thing tilted above another and pours into it.
+  In steps: "| k[pot]" lights the pot up. Moves glide, new things are drawn in, effects keep moving.
+recipe <id> [: title]   (serves 2, then one ingredient per line: 200 g flour @1, - a pinch of salt @2 ~ to taste; @n ticks it off in step n, r[2] lights the 2nd; readers get a servings slider)
 molecule <id> <SMILES> [full] [in <group>] [: title]   (structural formula, e.g. CCO, c1ccccc1, CC(=O)O; full writes out every C and H; steps circle atoms as m[3], counted in SMILES order)
 map <id> [world|europe|africa|asia|middle-east|north-america|south-america|americas|oceania|<country>|west,south,east,north] [: title]   (lines follow, a blank line ends them)
   <English country name> [fill=<color>|hatch=<color>|!accent] [~ label] | place [name] lat,lon [label] [!accent] | route [name:] <place|lat,lon> -> <place|lat,lon> [--dashed] [~ label]
