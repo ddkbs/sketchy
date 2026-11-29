@@ -260,3 +260,15 @@ defineThing({
     return out;
   },
 });
+
+defineThing({
+  name: "table",
+  aliases: ["counter", "worktop"],
+  summary: "a table to put things on",
+  top: -46,
+  draw: () => [
+    "rect -50,-46 100 4 fill=white",
+    "line -44,-42 -44,0 width=2.4",
+    "line 44,-42 44,0 width=2.4",
+  ],
+});
