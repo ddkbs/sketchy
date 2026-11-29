@@ -79,6 +79,19 @@ tree t right of p
 sun sun above t
 @2 p fx=sparkle`,
       },
+      {
+        title: "Everyday things and icons",
+        scene: `stage d : On the way to school
+house h ~ Home
+person p right of h ~ Mia
+bike b right of p
+@cookie c above p ~ Snack
+@1 p on b
+@2 b right of h fx=sparkle
+
+step Get on: Mia gets on her bike. | d[p]
+step Ride: Off she goes. | d[b]`,
+      },
     ],
   },
   figures: [stageBlock],
