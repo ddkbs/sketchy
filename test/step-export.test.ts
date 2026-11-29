@@ -9,11 +9,11 @@ import { toSvgString } from "../viewer/src/export.js";
 import { renderScene } from "../viewer/src/render.js";
 import { freezeStep, pictureHtml } from "../viewer/src/step-export.js";
 
-async function rendered() {
+async function rendered(second = "b:circle") {
   const builder = new SceneBuilder(undefined as unknown as PartIndex);
   await fillScene(
     builder,
-    parseCompact("a One\nb Two\na -> b\nstep First: hi | a\nstep Second | b"),
+    parseCompact(`a One\nb Two\na -> b\nstep First: hi | a\nstep Second | ${second}`),
   );
   const scene = await layoutScene(builder.scene, undefined as unknown as PartIndex);
   return { scene, view: renderScene(scene, "") };

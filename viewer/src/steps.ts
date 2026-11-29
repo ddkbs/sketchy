@@ -3,13 +3,14 @@ import { layoutFigure, stateAt, stateNames } from "../../src/figures/index.js";
 import type { LaidOutScene, Rect } from "../../src/scene/laid-out.js";
 import type { StepMark } from "../../src/scene/types.js";
 import { arrowHead, opts, penIn, roundedPath } from "./draw.js";
+import { clearLight, GLOW_STYLES, lightFigure, lightUp, type GlowStyle } from "./glow.js";
 import { MARK, MARKER } from "./palette.js";
 import type { RenderedScene } from "./render.js";
 
 /**
- * Applies one step: elements that matter stay sharp and get marked (a red pen
- * box unless the step asks for a circle, underline, highlighter or arrow),
- * everything else fades. `undefined` shows the whole scene.
+ * Applies one step: elements that matter stay sharp and light up (their own
+ * lines glow, beat, shake or redraw in a pen color, or a pen mark goes around
+ * them), everything else fades. `undefined` shows the whole scene.
  */
 export function applyStep(
   scene: LaidOutScene,
@@ -37,6 +38,7 @@ export function drawHighlights(
 ): void {
   const { elements, overlay, pen } = rendered;
   overlay.replaceChildren();
+  clearLight(rendered.svg);
   if (index === undefined) {
     elements.forEach((g) => g.classList.remove("dim"));
     return;
@@ -55,15 +57,31 @@ export function drawHighlights(
   const marks = step.marks ?? {};
   const circle = (id: string, r: Rect, key = id) =>
     markRect(rendered, `hl-${id}-${index}`, r, marks[key]).forEach((m) => overlay.appendChild(m));
-  for (const n of scene.nodes) if (explicit.has(n.id)) circle(n.id, n);
-  for (const p of scene.parts) if (explicit.has(p.id)) circle(p.id, p);
+  // Without a pen mark, the element itself lights up; a picture has no lines, so it gets a box.
+  const mark = (id: string, r: Rect) => {
+    const light = glowOf(marks[id]);
+    const g = elements.get(id);
+    if (!light || !g || !lightUp(g, light.color, light.style, animate)) circle(id, r);
+  };
+  for (const n of scene.nodes) if (explicit.has(n.id)) mark(n.id, n);
+  for (const p of scene.parts) if (explicit.has(p.id)) mark(p.id, p);
   for (const i of scene.images) if (explicit.has(i.id)) circle(i.id, i);
-  for (const g of scene.groups) if (explicit.has(g.id)) circle(g.id, g);
+  for (const g of scene.groups) if (explicit.has(g.id)) mark(g.id, g);
   for (const f of scene.figures ?? []) {
+    const g = elements.get(f.id);
+    // Lit parts are kept on the figure, so its repaints keep them lit.
+    const lights: Record<string, { color: string; style: GlowStyle }> = {};
+    const want = (key: string) => {
+      const light = glowOf(marks[key]);
+      if (light) lights[key === f.id ? "*" : key] = light;
+      return !!light;
+    };
     if (explicit.has(f.id)) {
-      circle(f.id, f);
+      if (!want(f.id) || !g || lightFigure(g, lights, animate).length) circle(f.id, f);
       continue;
     }
+    for (const key of step.highlight) if (key.startsWith(`${f.id}[`)) want(key);
+    const unlit = new Set(g && Object.keys(lights).length ? lightFigure(g, lights, animate) : []);
     // Figure parts ("a[2]", a pointer name) are circled where they are drawn now.
     const view = rendered.figures.get(f.id);
     if (!view) continue;
@@ -74,7 +92,7 @@ export function drawHighlights(
     // A zoomable map keeps its marks inside the camera, so they fly along.
     const camera = view.interaction?.markLayer?.();
     for (const key of step.highlight) {
-      if (!keys.has(key)) continue;
+      if (!keys.has(key) || (key in lights && !unlit.has(key))) continue;
       const b = bounds(prims.filter((p) => p.key === key));
       if (camera) {
         const r = { x: b.x, y: b.y, width: b.w, height: b.h };
@@ -90,11 +108,15 @@ export function drawHighlights(
   for (const e of [...scene.edges, ...scene.wires]) {
     if (!active.has(e.id) || e.points.length < 2) continue;
     const mark = marks[e.id];
+    // An arrow redraws itself in the glow color unless the step asks for a pen mark.
+    const light = glowOf(mark, "trace");
+    const g = elements.get(e.id);
+    if (light && g && lightUp(g, light.color, light.style, animate)) continue;
     const highlighter = mark?.style === "marker";
     const path = pen.rc.path(
       roundedPath(e.points),
       opts(pen, `hl-${e.id}-${index}`, {
-        stroke: highlighter ? markerColor(mark) : MARK[mark?.color ?? "red"],
+        stroke: highlighter ? markerColor(mark) : MARK[mark?.color ?? (light ? "green" : "red")],
         strokeWidth: highlighter ? 12 : 2.6,
         roughness: highlighter ? 0.4 : 0.9,
       }),
@@ -105,6 +127,16 @@ export function drawHighlights(
   // The marks are drawn on after the step's own shapes have started to appear.
   if (animate)
     [...overlay.children].forEach((mark, i) => penIn(mark as SVGElement, 0.15 + i * 0.12, 0.5));
+}
+
+/** The glow a mark asks for: no style or a glow style lights up, in green unless colored. */
+function glowOf(
+  mark: StepMark | undefined,
+  fallback: GlowStyle = "glow",
+): { color: string; style: GlowStyle } | undefined {
+  const style = mark?.style ?? fallback;
+  if (!GLOW_STYLES.includes(style)) return undefined;
+  return { color: MARK[mark?.color ?? "green"], style: style as GlowStyle };
 }
 
 const markerColor = (mark: StepMark | undefined) =>
@@ -124,11 +156,14 @@ function markRect(
   mark: StepMark | undefined,
 ): SVGElement[] {
   const { pen } = rendered;
-  const color = MARK[mark?.color ?? "red"];
+  // A pen box only when asked for; what cannot glow (a photo) is ringed in the glow color.
+  const style = mark?.style && !GLOW_STYLES.includes(mark.style) ? mark.style : "circle";
+  const color =
+    MARK[mark?.color ?? (style === "circle" && mark?.style !== "circle" ? "green" : "red")];
   const ink = { stroke: color, strokeWidth: 2.4, roughness: 1.6, bowing: 2 };
   const cx = r.x + r.width / 2;
   const cy = r.y + r.height / 2;
-  switch (mark?.style) {
+  switch (style) {
     case "circle": {
       // An ellipse through the box corners leaves the label inside readable.
       const w = r.width * Math.SQRT2 + 10;

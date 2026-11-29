@@ -46,8 +46,8 @@ describe("live figures", () => {
     applyStep(s, view, 0, false);
     const live = view.svg.querySelector(".map-cam")!;
     expect(live.getAttribute("transform")).not.toContain("scale(1.0000)");
-    // The step's mark sits inside the camera, so it moves with the map.
-    expect(live.querySelector(".cam-mark")).not.toBeNull();
+    // The step lights the country up inside the camera, so it moves with the map.
+    expect(live.querySelector('[data-key="m[Germany]"].lit')).not.toBeNull();
   });
 
   it("folds timeline details live, opens the step's entry and exports them all", async () => {
