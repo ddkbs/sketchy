@@ -237,3 +237,74 @@ function openingOf(g: Geometry): [number, number, number] {
   const [x, y] = rel(g, g.box.x + g.box.w / 2, g.box.y);
   return [x, y, g.box.w * g.s * 0.6];
 }
+
+/** Extra lines for the looping effects a thing's fx prop asks for, base-relative units. */
+function fxPieces(g: Geometry, props: Record<string, string>): { lines: string[]; fx: Fx }[] {
+  const wanted = (props.fx ?? "").split(",").filter(Boolean);
+  const [ox, oy, ow] = openingOf(g);
+  const f = Math.max(0.4, Math.min(2, ow / 18));
+  const out: { lines: string[]; fx: Fx }[] = [];
+  const p = (x: number, y: number) => `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+  for (const fx of wanted) {
+    if (fx === "steam" || fx === "smoke") {
+      const width = fx === "smoke" ? 2.6 : 1.4;
+      for (const i of [-1, 0, 1]) {
+        const x = ox + i * ow * 0.28;
+        const y = oy - 1.5 * f;
+        out.push({
+          lines: [
+            `curve ${p(x, y)} ${p(x + 1.6 * f, y - 4 * f)} ${p(x - 1.6 * f, y - 8 * f)} ${p(x + f, y - 12 * f)} color=gray width=${width}`,
+          ],
+          fx,
+        });
+      }
+    } else if (fx === "bubble") {
+      const inside = g.thing?.inside;
+      const [x0, bottom] = inside ? rel(g, inside.x, inside.y + inside.h) : [ox - ow / 2, 0];
+      const w = inside ? inside.w * g.s : ow;
+      const fill = numberProp(props, "fill", 0.5) || 0.5;
+      const depth = (inside ? inside.h * g.s : g.box.h * g.s) * fill;
+      for (const [fx0, fy] of [
+        [0.2, 0.3],
+        [0.45, 0.75],
+        [0.7, 0.45],
+        [0.85, 0.85],
+      ] as const)
+        out.push({
+          lines: [`circle ${p(x0 + w * fx0, bottom - depth * fy)} ${0.9 * f} fill=white`],
+          fx: "bubble",
+        });
+    } else if (fx === "sizzle") {
+      for (const side of [-1, 1]) {
+        const x = ox + (side * ow) / 2;
+        out.push({
+          lines: [
+            `line ${p(x + side * 1.5 * f, oy - 1 * f)} ${p(x + side * 4 * f, oy - 3 * f)} width=1.4`,
+            `line ${p(x + side * 2 * f, oy + 1 * f)} ${p(x + side * 5 * f, oy)} width=1.4`,
+            `line ${p(x + side * 0.5 * f, oy - 3 * f)} ${p(x + side * 2 * f, oy - 6 * f)} width=1.4`,
+          ],
+          fx: "sizzle",
+        });
+      }
+    } else if (fx === "sparkle") {
+      const w = g.box.w * g.s;
+      const h = g.box.h * g.s;
+      for (const [sx, sy] of [
+        [-0.6, -1.05],
+        [0.65, -0.8],
+        [0.05, -1.25],
+      ] as const) {
+        const [cx, cy] = [sx * w, sy * h];
+        const r = 2.2 * f;
+        const q = r * 0.3;
+        out.push({
+          lines: [
+            `shape ${p(cx, cy - r)} ${p(cx + q, cy - q)} ${p(cx + r, cy)} ${p(cx + q, cy + q)} ${p(cx, cy + r)} ${p(cx - q, cy + q)} ${p(cx - r, cy)} ${p(cx - q, cy - q)} fill=yellow`,
+          ],
+          fx: "sparkle",
+        });
+      }
+    }
+  }
+  return out;
+}
