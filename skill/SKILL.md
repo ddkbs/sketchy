@@ -156,7 +156,7 @@ Pick one per drawing:
 - **Flowcharts** (`flowchart <id> [: title]`): one item per line, `start s`, `task pay Pay`, `decision ok In stock?`, `io`, `event`, `timer`, `end e`, then arrows `a -> b [label]`. `lane <name>` puts the items below it into a swimlane. Every decision needs two ways out.
 - **Wireframes** (`wireframe <id> phone|browser|desktop [: title]`): widgets stack top to bottom: `nav`, `header`, `text`, `input`, `button Save !accent`, `buttons Cancel | Save`, `image`, `list a, b, c`, `card Title ~ text`, `toggle Label on`, `checkbox`, `tabs Home | *Search`, and `note <text>` for a margin note on the widget above. Connect several screens with arrows for a user flow.
 - **Themes**: `theme whiteboard`, `theme blueprint` or `theme chalk` (default `paper`).
-- **Fonts**: `font neat` (tidy handwriting), `font clean` (plain sans) or `font rounded` (rounded sans) instead of the default loose `hand`; prefer `clean` for work topics, reports and slides.
+- **Font**: `font rounded` (a rounded sans) instead of the default handwriting `hand`; prefer it for work topics, reports and slides.
 
 Quality rules: 3–12 nodes; `!accent` on at most one or two elements; icons sparingly; 3–7 steps of one or two sentences each.
 
