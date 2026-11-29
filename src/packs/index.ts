@@ -11,6 +11,7 @@ import { kitchen } from "./kitchen/index.js";
 import { processPack } from "./process/index.js";
 import { science } from "./science/index.js";
 import { stagePack } from "./stage/index.js";
+import { trading } from "./trading/index.js";
 import { ui } from "./ui/index.js";
 
 export const BUILTIN_PACKS: Pack[] = [
@@ -23,6 +24,7 @@ export const BUILTIN_PACKS: Pack[] = [
   ui,
   stagePack,
   kitchen,
+  trading,
 ];
 
 for (const pack of BUILTIN_PACKS) if (!registry.pack(pack.manifest.name)) registry.register(pack);
