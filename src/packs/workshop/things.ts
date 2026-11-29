@@ -1605,3 +1605,326 @@ define({
     ];
   },
 });
+
+// Materials.
+
+/** A board seen from the front and a little above: grain, cut or holes. */
+function board(props: ThingProps, length: number, depth: number, thick: number): ThingPiece[] {
+  const paint = props.color ? colorOf(props, "orange") : undefined;
+  const front = paint ?? WOOD;
+  const top = paint ?? WOOD_TOP;
+  const half = length / 2;
+  const slant = 4;
+  const piece = (x0: number, x1: number, gap0: number, gap1: number): ThingPiece[] => [
+    rect(x0, -thick, x1 - x0 - gap1, thick, `fill=${front}`),
+    shape(
+      [
+        [x0, -thick],
+        [x0 + slant, -thick - depth],
+        [x1 + slant - gap1 - gap0 * 0, -thick - depth],
+        [x1 - gap1, -thick],
+      ],
+      `fill=${top}`,
+    ),
+  ];
+  const s = state(props);
+  if (s === "cut") {
+    return [
+      ...piece(-half, 4, 0, 0),
+      ...piece(10, half, 0, 0),
+      line(
+        [
+          [1, -thick - depth * 0.5],
+          [1, -thick - depth * 0.5],
+        ],
+        "width=1",
+      ),
+    ];
+  }
+  const out = [...piece(-half, half, 0, 0)];
+  if (!paint) {
+    out.push(
+      curve(
+        [
+          [-half + 4, -thick * 0.65],
+          [-half * 0.4, -thick * 0.4],
+          [-8, -thick * 0.7],
+        ],
+        "width=1",
+      ),
+      curve(
+        [
+          [8, -thick * 0.4],
+          [half * 0.5, -thick * 0.7],
+          [half - 4, -thick * 0.45],
+        ],
+        "width=1",
+      ),
+    );
+  }
+  if (s === "drilled")
+    for (const x of [-half * 0.6, 0, half * 0.6])
+      out.push(ellipse(x + slant / 2, -thick - depth / 2, 1.3, 0.8, "fill=gray"));
+  return out;
+}
+
+define({
+  name: "plank",
+  aliases: ["lumber", "timber"],
+  summary: "a wooden plank lying flat (state=whole|cut|drilled, color= paints it)",
+  props: { state: "whole, cut or drilled", color: "paint color, e.g. color=blue" },
+  top: -5.5,
+  draw: (props) => board(props, 60, 4, 2.5),
+});
+
+define({
+  name: "panel",
+  aliases: ["plywood"],
+  summary: "a plywood or drywall panel standing upright (color= paints it)",
+  props: { color: "paint color" },
+  draw: (props) => [
+    rect(-25, -70, 50, 70, `fill=${props.color ? colorOf(props, "white") : WOOD_TOP}`),
+    rect(-25, -72.4, 50, 2.4, `fill=${WOOD}`),
+    line(
+      [
+        [-25, -72.4 + 0.8],
+        [25, -72.4 + 0.8],
+      ],
+      "width=1",
+    ),
+    ...(props.color
+      ? []
+      : [
+          curve(
+            [
+              [-18, -56],
+              [-6, -52],
+              [8, -57],
+              [20, -54],
+            ],
+            "width=1",
+          ),
+          curve(
+            [
+              [-20, -22],
+              [-4, -26],
+              [10, -20],
+              [21, -24],
+            ],
+            "width=1",
+          ),
+        ]),
+  ],
+});
+
+define({
+  name: "brick",
+  summary: "a brick",
+  draw: () => [
+    rect(-10.5, -6.5, 21, 6.5, "fill=red"),
+    shape(
+      [
+        [-10.5, -6.5],
+        [-6.5, -10],
+        [14.5, -10],
+        [10.5, -6.5],
+      ],
+      "fill=orange",
+    ),
+    shape(
+      [
+        [10.5, 0],
+        [14.5, -3.5],
+        [14.5, -10],
+        [10.5, -6.5],
+      ],
+      "fill=red",
+    ),
+    line(
+      [
+        [-6, -3.2],
+        [-3, -3.2],
+      ],
+      "color=white width=1",
+    ),
+    line(
+      [
+        [3, -3.2],
+        [6, -3.2],
+      ],
+      "color=white width=1",
+    ),
+  ],
+});
+
+define({
+  name: "pipe",
+  aliases: ["tube"],
+  summary: "a pipe (state=straight|elbow, color=orange for copper)",
+  props: { state: "straight or elbow", color: "e.g. orange for copper" },
+  draw(props) {
+    const c = props.color ? colorOf(props, "white") : "white";
+    if (state(props) === "elbow")
+      return [
+        shape(
+          [
+            [-18, 0],
+            [2.6, 0],
+            [2.6, -22],
+            [-2.6, -22],
+            [-2.6, -5.2],
+            [-18, -5.2],
+          ],
+          `fill=${c}`,
+        ),
+        ellipse(-18, -2.6, 1.2, 2.6),
+        ellipse(0, -22, 2.6, 1.2),
+        line(
+          [
+            [-2.6, -5.2],
+            [2.6, 0],
+          ],
+          "width=1",
+        ),
+      ];
+    return [
+      rect(-20, -2.6, 40, 5.2, `fill=${c}`),
+      ellipse(20, 0, 1.2, 2.6),
+      line(
+        [
+          [-17, -2.6],
+          [-17, 2.6],
+        ],
+        "width=1",
+      ),
+    ];
+  },
+});
+
+define({
+  name: "tile",
+  aliases: ["ceramic-tile"],
+  summary: "a ceramic tile (color= glazes it)",
+  props: { color: "glaze, e.g. color=blue" },
+  draw: (props) => [
+    rect(-7.5, -15, 15, 15, `fill=${colorOf(props, "white")}`),
+    rect(-6, -13.5, 12, 12, "width=1"),
+    line(
+      [
+        [-4.6, -3],
+        [3, -11.4],
+      ],
+      "color=white width=1.4",
+    ),
+  ],
+});
+
+define({
+  name: "rope",
+  aliases: ["cord"],
+  summary: "a coil of rope",
+  draw() {
+    const ticks = [-6, -3, 0, 3, 6].map((x) =>
+      line(
+        [
+          [x - 0.8, -1.4],
+          [x + 0.8, 2.6],
+        ],
+        "width=1",
+      ),
+    );
+    return [
+      rect(-9, -3, 18, 4.6, "fill=yellow"),
+      ellipse(0, 1.6, 9, 3.6, "fill=yellow"),
+      ellipse(0, -3, 9, 3.6, "fill=yellow"),
+      ellipse(0, -3, 4.4, 1.6, "fill=white"),
+      ...ticks,
+      curve(
+        [
+          [8, 3],
+          [12, 5],
+          [14.4, 6.6],
+        ],
+        "width=1.6",
+      ),
+    ];
+  },
+});
+
+define({
+  name: "tape",
+  aliases: ["duct-tape", "masking-tape"],
+  summary: "a roll of tape (color= tints it)",
+  props: { color: "tape color, e.g. color=gray" },
+  draw: (props) => [
+    circle(0, 0, 5.5, `fill=${colorOf(props, "yellow")}`),
+    circle(0, 0, 3.2, "fill=white"),
+    curve(
+      [
+        [3.8, 4],
+        [5.4, 5.6],
+        [8, 5.6],
+      ],
+      "width=1.6",
+    ),
+  ],
+});
+
+define({
+  name: "glue",
+  aliases: ["wood-glue"],
+  summary: "a bottle of wood glue",
+  draw: () => [
+    shape(
+      [
+        [-1.2, -13],
+        [1.2, -13],
+        [2, -9],
+        [-2, -9],
+      ],
+      "fill=orange",
+    ),
+    rect(-2, -9, 4, 2.4, "fill=white"),
+    shape(
+      [
+        [-2, -6.6],
+        [2, -6.6],
+        [4, -4],
+        [4.4, 7],
+        [-4.4, 7],
+        [-4, -4],
+      ],
+      "fill=white",
+    ),
+    rect(-4.2, -2, 8.4, 6, "fill=yellow"),
+  ],
+});
+
+define({
+  name: "sandpaper",
+  summary: "a sheet of sandpaper",
+  draw() {
+    const dots = [
+      [-6, -1.2],
+      [-2, -2.4],
+      [2, -1.6],
+      [6, -2.6],
+      [-4, -0.8],
+      [0, -1],
+      [5, -1],
+    ].map(([x, y]) => circle(x!, y!, 0.25, "fill=gray"));
+    return [
+      shape(
+        [
+          [-12, 0],
+          [-8, -4],
+          [12, -4],
+          [8, 0],
+        ],
+        "fill=orange",
+      ),
+      rect(-12, 0, 20, 0.8, "fill=gray"),
+      ...dots,
+    ];
+  },
+});
