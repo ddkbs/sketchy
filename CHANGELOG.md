@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows
 - Kitchen pack: pot, pan, bowl, glass, mug, plate, board, knife, spoon, whisk, stove with flames, oven, table, timer and ingredients with states (eggs crack, fry or scramble, butter melts, onions get chopped, pasta cooks …).
 - Recipe cards (`recipe <id>`): ingredients with amounts and units, ticked off in the step that uses them, scaled by a servings slider the reader drags.
 - Steps light things up: by default a highlighted element's own lines glow in the red pen for a moment and stay tinted, other colors on request, arrows redraw themselves, and new marks `pulse`, `wiggle` and `trace` join `circle`, `underline`, `marker`, `arrow` and `box`. Exported steps keep the glow.
+- Camera zoom on request: `id:zoom` lights an element up and glides the view onto it; the next step without zoom shows the whole drawing again. Step exports keep the zoom.
 - A gallery for contributors: `npm run gallery` shows every pack example and showcase drawing on one local page, with steps and a theme switch.
 - Packs: Sketchy's blocks now come in packs with a manifest (name, blocks, layout rules, docs, examples): `general` as the fallback, `circuit`, `data`, `science`, `geo`, and the new `process` and `ui`. It stays one `sketch` tool; a block keyword finds its pack, `<pack>.<block>` works too, and `pack <name>` applies the pack's layout rules.
 - `help` and `help <pack>` as the whole scene return the pack docs, and the tool description lists the installed packs in one line.
