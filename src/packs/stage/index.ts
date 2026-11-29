@@ -62,7 +62,7 @@ export const stagePack: Pack = {
     get docs() {
       return `A stage shows real things and what happens to them: cooking, experiments, a day in a life. Say what stands on, in, over or next to what; Sketchy places and scales everything (a pot stays bigger than an egg).
 Lines: ${LINE_USAGE}
-Changes: ${CHANGE_USAGE}. Step N shows stage N unless a step sets <id>=<n>; the overview shows the end.
+Changes: ${CHANGE_USAGE}. Step N shows stage N unless a step sets <id>=<n>; the overview shows the start.
 Moving a thing (@3 b in p) glides it there; "over" holds it tilted above the target and pours (color=yellow for what flows).
 Common props: ${Object.entries(COMMON_PROPS)
         .map(([k, v]) => `${k} (${v})`)
