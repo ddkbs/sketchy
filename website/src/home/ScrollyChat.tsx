@@ -82,12 +82,6 @@ export function ScrollyChat() {
               {[0, 1, 2].map((i) => (
                 <span key={i} className="h-2.5 w-2.5 rounded-full bg-black/10" />
               ))}
-              <span className="ml-3 truncate font-mono text-[11px] text-black/40">{chat.title}</span>
-              <span className="ml-auto flex gap-1.5">
-                {CHATS.map((c, i) => (
-                  <span key={c.id} className={`h-1.5 w-5 rounded-full transition-colors ${i === active ? "bg-[#d6402a]" : "bg-black/10"}`} />
-                ))}
-              </span>
             </div>
             <div className="max-h-[80vh] overflow-y-auto px-3 py-4">
               <div className="px-2"><Question text={chat.question} /></div>
