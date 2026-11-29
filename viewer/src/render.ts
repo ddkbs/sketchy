@@ -12,7 +12,6 @@ import { FONT, SPACING } from "../../src/style/metrics.js";
 import { WATERMARK } from "./excalidraw.js";
 import { FigureView } from "./figures.js";
 import {
-  applyFont,
   arrowHead,
   createPen,
   el,
@@ -51,7 +50,6 @@ export type RenderedScene = {
 
 export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene {
   applyTheme(scene.theme);
-  applyFont(scene.font);
   const svg = el("svg", {
     xmlns: "http://www.w3.org/2000/svg",
     viewBox: `0 0 ${scene.width} ${scene.height}`,

@@ -66,3 +66,11 @@ describe("misspelled block hints", () => {
     expect(parseCompact("plot p\nfn x^2\n\na A").notes).toBeUndefined();
   });
 });
+
+describe("the old font line", () => {
+  it("still draws and says the font is gone", () => {
+    const scene = parseCompact("font rounded\na Alpha");
+    expect(scene.nodes).toHaveLength(1);
+    expect(scene.notes).toEqual(["font is gone, Sketchy always uses its handwriting"]);
+  });
+});

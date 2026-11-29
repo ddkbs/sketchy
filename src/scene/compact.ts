@@ -1,5 +1,5 @@
 import { SceneError } from "./builder.js";
-import { FONT_NAMES, isFont, isTheme, registry, THEME_NAMES } from "../core/index.js";
+import { isTheme, registry, THEME_NAMES } from "../core/index.js";
 import "../packs/index.js";
 import { parseTree, parseValues } from "../packs/general/structures.js";
 import { emptyDraw, parseDrawLine } from "../packs/general/draw.js";
@@ -34,7 +34,6 @@ export type CompactScene = {
   subtitle?: string;
   direction?: "right" | "down";
   theme?: string;
-  font?: string;
   groups: { id: string; label: string; parent?: string }[];
   nodes: {
     id: string;
@@ -165,8 +164,8 @@ export function parseCompact(source: string): CompactScene {
         scene.theme = tail;
         return;
       case "font":
-        if (!isFont(tail)) fail(`unknown font; fonts: ${FONT_NAMES.join(", ")}`);
-        scene.font = tail;
+        // Older scenes chose a font; they still draw, in the one handwriting.
+        strays.push("font is gone, Sketchy always uses its handwriting");
         return;
       case "pack": {
         for (const name of tail.split(/[\s,]+/).filter(Boolean)) {

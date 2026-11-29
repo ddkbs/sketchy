@@ -741,7 +741,6 @@ function collect(
     width: Math.ceil(right + margin),
     height: Math.ceil((result.height ?? 0) + dy + margin),
     ...(scene.theme ? { theme: scene.theme } : {}),
-    ...(scene.font ? { font: scene.font } : {}),
     ...(title ? { title } : {}),
     ...(subtitle ? { subtitle } : {}),
     groups,

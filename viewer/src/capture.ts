@@ -1,5 +1,5 @@
 import type { LaidOutScene } from "../../src/scene/laid-out.js";
-import { fontCss } from "./fonts.js";
+import { FONT_CSS } from "./fonts.js";
 import { PAPER } from "./palette.js";
 import { fitText, renderScene } from "./render.js";
 import { mountScene } from "./scene-view.js";
@@ -31,7 +31,7 @@ const ready = () => document.fonts.ready.then(() => document.body.setAttribute("
 
 if (shot.mode === "plain") {
   document.body.style.cssText = `margin:0;background:${PAPER}`;
-  const rendered = renderScene(shot.scene, fontCss(shot.scene.font));
+  const rendered = renderScene(shot.scene, FONT_CSS);
   const { svg } = rendered;
   root.appendChild(svg);
   if (shot.step !== undefined) applyStep(shot.scene, rendered, shot.step);

@@ -4,7 +4,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { BUILTIN_PACKS } from "../src/packs/index.js";
-import { FONT_NAMES, THEME_NAMES } from "../src/core/index.js";
+import { THEME_NAMES } from "../src/core/index.js";
 
 const out: string[] = [
   "# Packs",
@@ -15,7 +15,7 @@ const out: string[] = [
   "The model never picks a pack by hand: a block keyword finds its pack, and `pack <name>` only applies the pack's layout rules.",
   "Ask for details inside the chat with a scene that is just `help` or `help <pack>`.",
   "",
-  `Themes for every pack: ${THEME_NAMES.map((t) => `\`${t}\``).join(", ")} (\`theme blueprint\`). Fonts: ${FONT_NAMES.map((f) => `\`${f}\``).join(", ")} (\`font rounded\`).`,
+  `Themes for every pack: ${THEME_NAMES.map((t) => `\`${t}\``).join(", ")} (\`theme blueprint\`).`,
   "",
 ];
 for (const { manifest: m } of BUILTIN_PACKS) {

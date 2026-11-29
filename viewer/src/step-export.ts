@@ -1,7 +1,5 @@
 import type { LaidOutScene } from "../../src/scene/laid-out.js";
-import { FONT_STACK } from "./draw.js";
-import { fontCss } from "./fonts.js";
-import { INK, PAPER } from "./palette.js";
+import { FONT_CSS } from "./fonts.js";
 import { toSvgString } from "./export.js";
 import { fitText, renderScene, type RenderedScene } from "./render.js";
 import { applyStep } from "./steps.js";
@@ -33,7 +31,7 @@ export async function stepSvg(
   index: number,
   annotations?: Element | null,
 ): Promise<SVGSVGElement> {
-  const rendered = renderScene(scene, fontCss(scene.font));
+  const rendered = renderScene(scene, FONT_CSS);
   const stage = document.createElement("div");
   stage.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden";
   stage.appendChild(rendered.svg);
@@ -59,7 +57,7 @@ export function pictureHtml(title: string, svg: SVGSVGElement, captionHtml = "")
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`)}</title>
 <style>
-body { margin: 0; padding: 24px; background: ${PAPER}; color: ${INK}; font: 20px/1.4 ${FONT_STACK}; }
+body { margin: 0; padding: 24px; background: #fffdf7; color: #1d1d1f; font: 20px/1.4 Kalam, "Comic Sans MS", cursive; }
 main { max-width: ${svg.getAttribute("width")}px; margin: 0 auto; }
 main > svg { display: block; width: 100%; height: auto; }
 h1 { margin: 16px 0 4px; font-size: 26px; }

@@ -5,7 +5,7 @@ import { SceneBuilder } from "../src/scene/builder.js";
 import { parseCompact, withNotes } from "../src/scene/compact.js";
 import { fillScene, type SketchInput } from "../src/scene/fill.js";
 import { sketchShape } from "../src/tools/schemas.js";
-import { ALL_FONT_CSS } from "../viewer/src/fonts.js";
+import { FONT_CSS } from "../viewer/src/fonts.js";
 import { mountScene } from "../viewer/src/scene-view.js";
 import styles from "../viewer/src/styles.css?inline";
 import { preloaded, wasm } from "./shims/module.js";
@@ -71,7 +71,7 @@ function injectStyles(): void {
   if (document.getElementById("sketchy-styles")) return;
   const style = document.createElement("style");
   style.id = "sketchy-styles";
-  style.textContent = `${ALL_FONT_CSS}\n${scoped(styles)}`;
+  style.textContent = `${FONT_CSS}\n${scoped(styles)}`;
   document.head.appendChild(style);
 }
 

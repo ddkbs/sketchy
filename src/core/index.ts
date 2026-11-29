@@ -23,4 +23,3 @@ export const registry = new PackRegistry();
 export { helpText, packIndex } from "./help.js";
 export { isTheme, THEME_NAMES, THEMES, type ThemeColors, type ThemeName } from "./theme.js";
 export { packFromJson, packTemplate, type DeclarativePack, type SymbolDef } from "./declarative.js";
-export { FONT_NAMES, FONTS, fontStack, isFont, type FontName } from "./font.js";

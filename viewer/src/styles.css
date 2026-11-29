@@ -426,7 +426,7 @@ button:disabled {
   flex-wrap: wrap;
   gap: 6px 22px;
   padding: 8px 14px 4px;
-  font-family: var(--font);
+  font-family: Kalam, "Comic Sans MS", cursive;
   font-size: 17px;
   color: #1a5fb4;
 }

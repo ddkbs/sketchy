@@ -1,4 +1,3 @@
-import { FONT_NAMES, type FontName } from "../core/font.js";
 import { THEME_NAMES, type ThemeName } from "../core/theme.js";
 import { z } from "zod";
 
@@ -95,10 +94,6 @@ export const sceneMetaShape = {
     .enum(THEME_NAMES as [ThemeName, ...ThemeName[]])
     .optional()
     .describe("Paper and pens; paper is the default"),
-  font: z
-    .enum(FONT_NAMES as [FontName, ...FontName[]])
-    .optional()
-    .describe("Lettering: hand (default) or rounded"),
 };
 
 export const sketchShape = {

@@ -81,8 +81,6 @@ export type LaidOutScene = {
   direction?: "right" | "down";
   /** Paper and pens; the viewer applies it before drawing. */
   theme?: string;
-  /** Lettering; the layout measured its text for it. */
-  font?: string;
   width: number;
   height: number;
   title?: TextBox;

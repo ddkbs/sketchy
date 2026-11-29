@@ -22,16 +22,7 @@ export type TerminalSink = (scene: LaidOutScene) => Promise<TerminalFiles>;
 
 const RASTER_URL = new URL("../build/raster.js", import.meta.url);
 const FONTS_URL = new URL("../build/fonts/", import.meta.url);
-const FONT_FILES = [
-  "kalam-latin-400",
-  "kalam-latin-700",
-  "kalam-latin-ext-400",
-  "kalam-latin-ext-700",
-  "nunito-latin-400",
-  "nunito-latin-700",
-  "nunito-latin-ext-400",
-  "nunito-latin-ext-700",
-];
+const FONT_FILES = ["latin-400", "latin-700", "latin-ext-400", "latin-ext-700"];
 /** Pixels per scene pixel: crisp on high-density screens, still small files. */
 const ZOOM = 2;
 /** Drawings kept on disk; older ones are removed as new ones arrive. */
@@ -51,7 +42,7 @@ function loadRasterizer(): Promise<Rasterizer | undefined> {
         }>,
         import("@resvg/resvg-js"),
       ]);
-      const fontFiles = FONT_FILES.map((f) => new URL(`${f}.ttf`, FONTS_URL).pathname);
+      const fontFiles = FONT_FILES.map((f) => new URL(`kalam-${f}.ttf`, FONTS_URL).pathname);
       return (scene, step) =>
         new Resvg(sceneSvg(scene, step), {
           font: { fontFiles, loadSystemFonts: true, defaultFontFamily: "Kalam" },

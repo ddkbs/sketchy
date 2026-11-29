@@ -2,7 +2,6 @@
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { isFont } from "./core/font.js";
 import { setting } from "./env.js";
 import { dialogSink } from "./exports.js";
 import { systemOpener } from "./opener.js";
@@ -37,10 +36,6 @@ if (!values.http) {
   for (const error of errors) console.error(`sketchy: skipped pack ${error}`);
 }
 const editor = parseEditor(setting("SKETCHY_EDITOR"));
-const fontSetting = setting("SKETCHY_FONT");
-if (fontSetting && !isFont(fontSetting))
-  console.error(`sketchy: unknown SKETCHY_FONT "${fontSetting}"; using hand`);
-const font = fontSetting && isFont(fontSetting) ? fontSetting : undefined;
 // Photo grounding needs a local model, so remote deployments leave it off.
 const photosEnabled = (setting("SKETCHY_PHOTOS") ?? (values.http ? "off" : "on")) !== "off";
 const dataDir = defaultDataDir();
@@ -57,13 +52,12 @@ async function openPhotos(dir: string) {
 }
 
 if (values.http) {
-  serveHttp(Number(values.port), () => createServer({ parts, photos, editor, font }));
+  serveHttp(Number(values.port), () => createServer({ parts, photos, editor }));
 } else {
   await createServer({
     parts,
     photos,
     editor,
-    font,
     exports: dialogSink(),
     opener: systemOpener(),
     // Clients without MCP Apps get each drawing as an interactive HTML file.

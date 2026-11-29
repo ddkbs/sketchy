@@ -170,24 +170,3 @@ describe("edit_sketch", () => {
     expect(tools.some((t) => t.name === "edit_sketch")).toBe(true);
   });
 });
-
-describe("default font", () => {
-  it("applies SKETCHY_FONT unless the scene names its own font", async () => {
-    const server = createServer({
-      parts: await PartIndex.load(),
-      viewerHtml: () => "<html></html>",
-      compact: true,
-      font: "rounded",
-    });
-    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-    await server.connect(serverSide);
-    const client = new Client({ name: "test", version: "1.0.0" });
-    await client.connect(clientSide);
-    const call = async (scene: string) =>
-      ((await client.callTool({ name: "sketch", arguments: { scene } })) as CallToolResult)._meta![
-        SCENE_META_KEY
-      ] as LaidOutScene;
-    expect((await call("a Alpha")).font).toBe("rounded");
-    expect((await call("font hand\na Alpha")).font).toBe("hand");
-  });
-});

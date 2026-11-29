@@ -1,6 +1,6 @@
 import type { LaidOutScene } from "../../src/scene/laid-out.js";
 import { createAnnotator, describeMarks, type Annotator, type Tool } from "./annotate.js";
-import { fontCss } from "./fonts.js";
+import { FONT_CSS } from "./fonts.js";
 import { toExcalidraw } from "./excalidraw.js";
 import { downloadPanel, type DownloadChoice, type DownloadFormat } from "./download-panel.js";
 import { slug, toPngBase64, toSvgString } from "./export.js";
@@ -45,7 +45,7 @@ export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): 
   const canvas = div("canvas");
   const tooltip = div("tooltip");
   tooltip.hidden = true;
-  const rendered = renderScene(scene, fontCss(scene.font));
+  const rendered = renderScene(scene, FONT_CSS);
   rendered.svg.style.maxWidth = `${scene.width}px`;
   // Wide screens: large scenes scroll sideways rather than shrinking text into illegibility.
   // Phones: fit the whole drawing to the width; a tap opens it fullscreen, where it can be panned.
