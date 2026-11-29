@@ -19,16 +19,21 @@ const calm = () =>
 
 const SHAPES = "path, line, rect, ellipse, circle, polyline, polygon";
 
-/** Pen-colored strokes are the lines of a thing; colored fill strokes keep their color. */
+/** Pen-colored strokes are the lines of a thing; colored fill strokes keep their color, unless there is no pen. */
 function penStrokes(root: Element): SVGElement[] {
   const pens = new Set([INK, INK_SOFT, MUTED].map((c) => c.toLowerCase()));
   const nodes = root.matches(SHAPES)
     ? [root as SVGElement]
     : [...root.querySelectorAll<SVGElement>(SHAPES)];
-  return nodes.filter((n) => {
+  const stroked = nodes.filter((n) => {
     const stroke = n.getAttribute("data-ink") ?? n.getAttribute("stroke");
-    return !!stroke && pens.has(stroke.toLowerCase());
+    return !!stroke && stroke !== "none";
   });
+  const pen = stroked.filter((n) =>
+    pens.has((n.getAttribute("data-ink") ?? n.getAttribute("stroke"))!.toLowerCase()),
+  );
+  // A thing drawn only in color (a moving average line) glows in all its strokes.
+  return pen.length ? pen : stroked;
 }
 
 /** A soft halo in the glow color; strong while the step starts, faint while it lasts. */
