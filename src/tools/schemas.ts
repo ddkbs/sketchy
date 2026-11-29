@@ -78,6 +78,7 @@ export const stepShape = {
         style: z
           .enum([
             "glow",
+            "zoom",
             "pulse",
             "wiggle",
             "trace",
