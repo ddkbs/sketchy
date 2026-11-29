@@ -75,6 +75,8 @@ export type FigureBlock<Data = unknown> = {
    * `data.iconData`, so the viewer, which has no icon sets, gets them along.
    */
   icons?(data: Data): string[];
+  /** Names a step may highlight as <id>[<name>]; any name goes when this is missing. */
+  parts?(data: Data): string[];
   /**
    * Steps that leave the block alone move it to their own number: step 3
    * shows stage 3. Unless any step sets the block itself.
