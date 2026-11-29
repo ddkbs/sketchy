@@ -329,3 +329,22 @@ defineThing({
     }
   },
 });
+
+defineThing({
+  name: "onion",
+  summary: "an onion",
+  props: { state: "whole or chopped" },
+  draw(props) {
+    if (state(props) === "chopped")
+      return heap(
+        8,
+        8,
+        (x, y) => `rect ${(x - 0.8).toFixed(1)},${(y - 0.8).toFixed(1)} 1.6 1.6 fill=purple`,
+      );
+    return [
+      "blob 0,-5 3.5,-2 4.5,1.5 2.5,4 -2.5,4 -4.5,1.5 -3.5,-2 fill=purple",
+      "line 0,-5 0,-7.4",
+      "curve 0,-4.6 1.4,-1 1.4,3.6",
+    ];
+  },
+});
