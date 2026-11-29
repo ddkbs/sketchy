@@ -244,6 +244,81 @@ toggle Billed yearly on
 button Start free trial !accent
 ```
 
+## Stage (`stage`)
+
+scenes of real things (pots, eggs, people, cars) placed by on, in, over and next to; steps move, fill, heat and change them.
+
+| Block   | Syntax                         | What for                                                                        |
+| ------- | ------------------------------ | ------------------------------------------------------------------------------- |
+| `stage` | `stage <id> [plain] [: title]` | Things placed by how they relate, never by coordinates; @<n> lines change them. |
+
+A stage shows real things and what happens to them: cooking, experiments, a day in a life. Say what stands on, in, over or next to what; Sketchy places and scales everything (a pot stays bigger than an egg).
+Lines: <thing> <id> [on|in|over|above|left of|right of|next to <id>] [key=value …] [!accent|!muted] [~ label]
+Changes: @<stage> <id> [on|in|over|above|left of|right of|next to <id> | floor] [key=value …] [gone] [~ label]. Step N shows stage N unless a step sets <id>=<n>; the overview shows the end.
+Moving a thing (@3 b in p) glides it there; "over" holds it tilted above the target and pours (color=yellow for what flows).
+Common props: size (scale, e.g. size=1.5); turn (degrees it is turned, e.g. turn=30); flip (mirrored: flip=yes); fx (looping motion, one or more of steam, smoke, bubble, flicker, sizzle, sparkle, stir, spin, flow (comma separated)).
+Steps highlight things as <id>[<thing>]; the thing's lines glow.
+Things: person, tree, cloud, house, car, bike, gear, sun, bulb, battery, laptop, phone, server, book, heart, drop, flame, mountain, flask, rocket, lock, key, pot (fill, color, lid), pan (fill, color), bowl (fill, color), plate, glass (fill, color), mug (fill, color), board, knife, spoon, whisk, stove (heat), oven (heat), table, timer, egg (state), butter (state), onion (state), tomato (state), carrot (state), potato (state), garlic, cheese (state), bread (state), flour, sugar, salt, milk, oil, lemon, apple (state), pasta (state), meat (state), herbs. Anything else: @<lucide icon>, e.g. "@cheese c on board".
+
+**A person and a tree**
+
+```
+stage s : In the park
+person p ~ Ana
+tree t right of p
+sun sun above t
+@2 p fx=sparkle
+```
+
+## Kitchen (`kitchen`)
+
+cooking and recipes on a stage: pot, pan, bowl, stove, oven and ingredients that fill, heat, crack, melt and get chopped.
+
+| Block    | Syntax                  | What for                                                                                                                                       |
+| -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recipe` | `recipe <id> [: title]` | An ingredient card: serves <n>, then [- ]<amount> [unit] <name> [@<step>] [~ note]; ticks off what a step uses, scales with a servings slider. |
+
+Recipes are stages: put the cookware on the stove, the ingredients beside it, and let one @<n> line per step change what happens. Step N shows stage N.
+Cookware: pot, pan, bowl, glass, mug, plate, board, knife, spoon, whisk, stove (heat=0..3 lights the flames), oven (heat=1 makes it glow), table, timer.
+Containers take fill=60% and color=yellow (what is inside); pot takes lid=on.
+Ingredients: egg (state=cracked|fried|scrambled), butter (melted|sliced), onion, tomato, carrot, potato (chopped), cheese (grated), bread (sliced), apple (sliced), pasta (cooked), meat (cooked), garlic, flour, sugar, salt, milk, oil, lemon, herbs.
+Motion: fx=steam on a hot pot, fx=bubble on boiling water, fx=sizzle in a pan, fx=stir on a spoon in a pot. "@3 bowl b over p color=yellow" pours from b into p.
+Highlight the thing a step is about (k[p]); its lines glow.
+Put a recipe card next to the stage: "recipe r : Pancakes", "serves 2", then one ingredient per line ("200 g flour @1", "- a pinch of salt @2 ~ to taste"; multi-word lines without an amount start with "- "). @<step> ticks it off from that step on; r[2] lights the 2nd ingredient. Readers drag the servings slider and the amounts scale.
+
+**Scrambled eggs**
+
+```
+recipe r : Scrambled eggs
+serves 2
+4 eggs @2
+20 g butter @1
+- a pinch of salt @3 ~ to taste
+
+stage k
+stove s ~ Stove
+pan p on s
+butter u right of s ~ Butter
+bowl b right of u
+egg e1 in b
+egg e2 in b ~ Eggs
+@1 s heat=2
+@1 u in p state=melted
+@2 b over p color=yellow
+@2 e1 gone
+@2 e2 gone
+@2 p fill=40% color=yellow fx=sizzle
+@3 spoon w in p fx=stir
+@3 b right of s
+@4 s heat=0
+@4 p fx=steam
+
+step Heat the pan: Put the pan on the stove and melt a knob of butter. | k[s] k[u] r[2]
+step Pour in the eggs: Beat them in the bowl, then pour them into the pan. | k[b]:pulse r[1]
+step Stir: Keep the eggs moving so they set softly. | k[w]:wiggle r[3]
+step Off the heat: Take them off while they still look a little wet. | k[p]
+```
+
 ## Your own packs
 
 A user pack is a JSON file with symbols written in Sketchy's draw language; it cannot run code.
