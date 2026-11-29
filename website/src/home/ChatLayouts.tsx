@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { TAPE_CLASS, TAPE_STYLE, torn } from "./paper";
+import { useState, type ReactNode } from "react";
+import { torn } from "./paper";
+import { ScrollyChat } from "./ScrollyChat";
+import { WallChat } from "./WallChat";
 
 /*
  * Blank layout drafts for the chat section: grey boxes and lines only, so the arrangement can
@@ -10,9 +12,9 @@ export type ChatLayout = "notebook" | "wall" | "margin" | "scrolly" | "cutout";
 
 export const CHAT_LAYOUTS: [ChatLayout, string][] = [
   ["notebook", "Aufgeschlagenes Heft: Frage links, Zeichnung rechts, Lesezeichen als Tabs"],
-  ["wall", "Zettelwand: der Chatverlauf als angeklebte Zettel mit Pfeilen"],
+  ["wall", "Zettelwand (ausgebaut): Fragen und echte Zeichnungen als Zettel"],
   ["margin", "Randnotizen: echtes Chatfenster, handschriftlich kommentiert"],
-  ["scrolly", "Scrollytelling: Chat bleibt stehen, Schritte scrollen vorbei"],
+  ["scrolly", "Scrollytelling (ausgebaut): Chat bleibt stehen, Beispiele scrollen vorbei"],
   ["cutout", "Ausgerissen: der Chat liegt unter einem Loch im Papier"],
 ];
 
@@ -130,56 +132,6 @@ function Notebook() {
   );
 }
 
-/* ---------- 2. Wall of notes ---------- */
-
-function Note({ children, className = "", seed, tilt }: { children: ReactNode; className?: string; seed: number; tilt: number }) {
-  return (
-    <div className={`relative ${className}`} style={{ transform: `rotate(${tilt}deg)` }}>
-      <div className="drop-shadow-[0_14px_16px_rgba(40,28,14,.25)]">
-        <div className="bg-[#fffdf8] p-7 pb-9" style={{ clipPath: torn(seed) }}>{children}</div>
-      </div>
-      <div aria-hidden className={`absolute -top-3.5 left-1/2 h-8 w-28 -translate-x-1/2 -rotate-[3deg] ${TAPE_CLASS}`} style={TAPE_STYLE} />
-    </div>
-  );
-}
-
-function Arrow({ className, flip = false }: { className: string; flip?: boolean }) {
-  return (
-    <svg aria-hidden viewBox="0 0 120 80" className={`h-20 w-32 ${className}`} style={flip ? { transform: "scaleX(-1)" } : undefined}>
-      <path d="M6 10 C 50 4, 96 20, 108 66" fill="none" stroke="#1d1d1f" strokeOpacity=".55" strokeWidth="1.6" strokeDasharray="4 5" />
-      <path d="M98 58 L108 68 L113 55" fill="none" stroke="#1d1d1f" strokeOpacity=".55" strokeWidth="1.6" />
-    </svg>
-  );
-}
-
-function Wall() {
-  return (
-    <section className="mx-auto max-w-[1180px] px-4 sm:px-8">
-      <Heading />
-      <div className="grid items-center gap-y-16 md:grid-cols-12">
-        <Note seed={1.3} tilt={-2} className="md:col-span-4">
-          <div className={MONO}>You</div>
-          <Lines n={2} className="mt-4" />
-        </Note>
-        <Arrow className="hidden justify-self-center md:col-span-2 md:block" />
-        <Note seed={4.2} tilt={1.2} className="md:col-span-6 md:mt-24">
-          <div className={MONO}>Claude · zeichnet</div>
-          <Box label="Diagramm 1" className="mt-4 h-[300px]" />
-        </Note>
-        <Note seed={2.7} tilt={2.4} className="md:col-span-4 md:col-start-2">
-          <div className={MONO}>You · Rückfrage</div>
-          <Lines n={1} className="mt-4" />
-        </Note>
-        <Arrow className="hidden justify-self-center md:col-span-1 md:block" />
-        <Note seed={6.1} tilt={-1.4} className="md:col-span-6 md:mt-20">
-          <div className={MONO}>Claude · Schritt weiter</div>
-          <Box label="Diagramm 2" className="mt-4 h-[220px]" />
-        </Note>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- 3. Margin notes around a real chat window ---------- */
 
 function Annotation({ children, className, path }: { children: ReactNode; className: string; path: string }) {
@@ -222,45 +174,6 @@ function Margin() {
   );
 }
 
-/* ---------- 4. Scrollytelling ---------- */
-
-function Scrolly() {
-  const [step, setStep] = useState(0);
-  const refs = useRef<(HTMLDivElement | null)[]>([]);
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setStep(Number((e.target as HTMLElement).dataset.i))),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    refs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
-  }, []);
-  return (
-    <section className="mx-auto max-w-[1180px] px-4 sm:px-8">
-      <Heading />
-      <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
-        <div>
-          {EXAMPLES.map((e, i) => (
-            <div key={e} ref={(el) => { refs.current[i] = el; }} data-i={i} className="flex min-h-[80vh] flex-col justify-center">
-              <div className={`transition-opacity duration-500 ${i === step ? "opacity-100" : "opacity-30"}`}>
-                <div className={MONO}>0{i + 1} · {e}</div>
-                <div className="mt-3 h-6 w-3/4 rounded bg-[#1d1d1f]/15" />
-                <Lines n={4} className="mt-4" />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="hidden md:block">
-          <div className="sticky top-[12vh] rounded-2xl border border-black/10 bg-white/85 p-6 shadow-[0_30px_50px_-30px_rgba(40,28,14,.45)]">
-            <Bubble who="You" right n={1} />
-            <Box label={`Chat · ${EXAMPLES[step]}`} className="mt-5 h-[52vh]" />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- 5. Torn hole in the paper ---------- */
 
 const HOLE = torn(8.4, 3, 3.5);
@@ -292,6 +205,6 @@ function Cutout() {
 }
 
 export function ChatSection({ layout }: { layout: ChatLayout }) {
-  const C = { notebook: Notebook, wall: Wall, margin: Margin, scrolly: Scrolly, cutout: Cutout }[layout];
+  const C = { notebook: Notebook, wall: WallChat, margin: Margin, scrolly: ScrollyChat, cutout: Cutout }[layout];
   return <C />;
 }
