@@ -40,7 +40,18 @@ const FRAG = `
     float band = abs(fract(rings) - .5);
     vec3 inkc = mod(floor(rings), 7.) < 1. ? RED : INK;
     vec3 col;
-    if (u_mode < .5) {
+    if (u_mode > 2.5) {
+      // Clean marble: same paper and ink, but the rings drift apart, thin to hairlines and pale
+      // to a whisper, leaving quiet veins and soft clouds on cream paper.
+      float settle = smoothstep(.08, .8, u_p);
+      float rr = dist * mix(18., 7., settle);
+      float bb = abs(fract(rr) - .5);
+      vec3 vein = mix(mod(floor(rr), 7.) < 1. ? RED : INK, vec3(.42, .38, .33), settle);
+      float line = smoothstep(mix(.36, .47, settle), mix(.46, .497, settle), bb);
+      col = mix(PAPER, vein, line * mix(.85, .16, settle));
+      float cloud = fbm(uv*1.1 + vec2(3.7, 1.3) + t*.5);
+      col *= 1. - .045 * smoothstep(.35, .8, cloud) * settle;
+    } else if (u_mode < .5) {
       // Chalkboard: the rings swell until the ink covers everything, then it dries to slate.
       float grow = smoothstep(.12, .78, u_p);
       float line = smoothstep(mix(.36, -.08, grow), mix(.46, -.01, grow), band);
@@ -68,8 +79,8 @@ const FRAG = `
     gl_FragColor = vec4(col, 1.);
   }`;
 
-export type Surface = "chalk" | "blueprint" | "mat";
-const MODE: Record<Surface, number> = { chalk: 0, blueprint: 1, mat: 2 };
+export type Surface = "chalk" | "blueprint" | "mat" | "clean";
+const MODE: Record<Surface, number> = { chalk: 0, blueprint: 1, mat: 2, clean: 3 };
 
 /**
  * The marbled paper behind the whole page: a fixed WebGL canvas that follows the pointer. While

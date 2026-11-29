@@ -7,6 +7,7 @@ const SURFACES: [Surface, string][] = [
   ["chalk", "Kreidetafel: Tinte flutet und trocknet zu Schiefer"],
   ["blueprint", "Blueprint: Ringe verblassen, Raster erscheint"],
   ["mat", "Schneidematte: grün mit Raster"],
+  ["clean", "Ruhiger Marmor: gleiche Farben, nur clean"],
 ];
 
 /** The new home page, built up step by step on marbled paper. */
