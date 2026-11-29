@@ -1,5 +1,5 @@
 import type { Env } from "../../src/figures/expr.js";
-import { layoutFigure } from "../../src/figures/index.js";
+import { figureSliders, layoutFigure } from "../../src/figures/index.js";
 import { sliderEnv } from "../../src/packs/data/plot.js";
 import type { FigureState, Ink, Primitive } from "../../src/figures/types.js";
 import type { LaidOutFigure } from "../../src/scene/laid-out.js";
@@ -110,10 +110,8 @@ export class FigureView {
 
   /** The slider values the figure shows now. */
   env(): Env {
-    const spec = this.fig.spec;
-    return spec.kind === "plot" || spec.kind === "draw"
-      ? sliderEnv(spec, this.state, this.live)
-      : {};
+    const sliders = figureSliders(this.fig);
+    return sliders.length ? sliderEnv({ sliders }, this.state, this.live) : {};
   }
 
   setState(state: FigureState, animate: boolean): void {
