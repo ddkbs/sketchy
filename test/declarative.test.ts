@@ -13,7 +13,7 @@ describe("declarative packs", () => {
   it("turns symbols into draw blocks that scenes can paint on", () => {
     registry.register(
       packFromJson({
-        ...packTemplate("lab"),
+        ...packTemplate("my-lab"),
         symbols: {
           beaker: { summary: "A beaker", size: "60x80", draw: ["line 10,5 10,75 50,75 50,5"] },
         },
