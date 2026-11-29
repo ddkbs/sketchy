@@ -32,6 +32,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The blueprint theme draws on faint squared paper, like a cutting mat.
 - Steps no longer draw a red box around what they are about; the element lights up instead (`id:box` still draws the box). Photos, which cannot glow, keep the red box.
 - Flowcharts stay on paper unless a theme is asked for, and read more cleanly: steps keep to their row, yes/no labels sit at the decision, loops run back below their lane, and lanes have tinted heads.
 - Exports draw the whole drawing afresh, so a zoomed map or folded timeline still exports complete and readable without scripts.
