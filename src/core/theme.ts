@@ -13,6 +13,8 @@ export type ThemeColors = {
   marker: string;
   annotation: string;
   highlight: string;
+  /** Pen color a step lights an element up with: the element's own lines glow in it. */
+  glow: string;
   /** Viewer controls (buttons, panels, tooltips) on this paper; all text pairs reach WCAG AA. */
   ui: {
     surface: string;
@@ -37,6 +39,7 @@ export const THEMES = {
     marker: "#ffe58a",
     annotation: "#1a5fb4",
     highlight: "#e8452c",
+    glow: "#2f9e44",
     ui: {
       surface: "#ffffff",
       hover: "#fff4c2",
@@ -56,6 +59,7 @@ export const THEMES = {
     marker: "#b8f2c8",
     annotation: "#d6336c",
     highlight: "#e03131",
+    glow: "#2b8a3e",
     ui: {
       surface: "#ffffff",
       hover: "#e6f7ea",
@@ -75,6 +79,7 @@ export const THEMES = {
     marker: "#4f86c6",
     annotation: "#ffe066",
     highlight: "#ffa94d",
+    glow: "#8ce99a",
     ui: { surface: "#163f70", hover: "#2a62a6", accent: "#ffd166", control: "#ffe066", dark: true },
   },
   chalk: {
@@ -88,6 +93,7 @@ export const THEMES = {
     marker: "#7a8f3c",
     annotation: "#a5d8ff",
     highlight: "#ff8787",
+    glow: "#b2f2bb",
     ui: { surface: "#253229", hover: "#3f5245", accent: "#ffa8a8", control: "#a5d8ff", dark: true },
   },
 } satisfies Record<string, ThemeColors>;
