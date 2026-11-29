@@ -112,4 +112,16 @@ cols Option | Price | Speed
 Basic | 1 EUR | slow
 Pro | 5 EUR | fast !accent`,
   },
+  {
+    section: "Ready-made shapes",
+    title: "Mind map",
+    scene: `mindmap m : Learning
+Learning
+- Reading
+-- Books
+-- Papers
+- Practice
+-- Projects
+- Teaching`,
+  },
 ];
