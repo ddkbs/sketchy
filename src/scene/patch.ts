@@ -47,6 +47,7 @@ function merge(scene: CompactScene, patch: CompactScene): void {
   if (patch.subtitle !== undefined) scene.subtitle = patch.subtitle;
   if (patch.direction !== undefined) scene.direction = patch.direction;
   if (patch.theme !== undefined) scene.theme = patch.theme;
+  if (patch.font !== undefined) scene.font = patch.font;
   upsert(scene.groups, patch.groups, (g) => g.id);
   upsert(scene.nodes, patch.nodes, (n) => n.id);
   upsert(scene.edges, patch.edges, edgeKey);

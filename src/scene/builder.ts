@@ -4,6 +4,7 @@ import { evaluate, ExprError } from "../figures/expr.js";
 import { parseTree, parseValues } from "../packs/general/structures.js";
 import { validatePlot } from "../packs/data/plot.js";
 import { stateNames } from "../figures/index.js";
+import { FONT_NAMES, isFont } from "../core/font.js";
 import { isTheme, THEME_NAMES } from "../core/theme.js";
 import type { FigureState, SceneFigure } from "../figures/types.js";
 import {
@@ -75,6 +76,7 @@ export type SceneMeta = {
   subtitle?: string;
   direction?: Direction;
   theme?: string;
+  font?: string;
 };
 
 export class SceneBuilder {
@@ -92,6 +94,9 @@ export class SceneBuilder {
     if (meta.theme !== undefined && !isTheme(meta.theme))
       throw new SceneError(`Unknown theme "${meta.theme}"; themes: ${THEME_NAMES.join(", ")}.`);
     if (meta.theme !== undefined) this.scene.theme = meta.theme;
+    if (meta.font !== undefined && !isFont(meta.font))
+      throw new SceneError(`Unknown font "${meta.font}"; fonts: ${FONT_NAMES.join(", ")}.`);
+    if (meta.font !== undefined) this.scene.font = meta.font;
     if (meta.title !== undefined) this.scene.title = meta.title;
     if (meta.subtitle !== undefined) this.scene.subtitle = meta.subtitle;
     if (meta.direction !== undefined) this.scene.direction = meta.direction;

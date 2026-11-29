@@ -8,6 +8,7 @@ export type SketchInput = {
   subtitle?: string;
   direction?: Direction;
   theme?: string;
+  font?: string;
   groups?: Parameters<SceneBuilder["addGroup"]>[0][];
   nodes?: Parameters<SceneBuilder["addNode"]>[0][];
   parts?: Parameters<SceneBuilder["addPart"]>[0][];
@@ -33,6 +34,7 @@ export async function fillScene(
     subtitle: input.subtitle,
     direction: input.direction,
     theme: input.theme,
+    font: input.font,
   });
   for (const g of input.groups ?? []) builder.addGroup(g);
   for (const n of input.nodes ?? []) builder.addNode(n);

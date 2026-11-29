@@ -24,6 +24,7 @@ export const CORE_KEYWORDS = new Set([
   "image",
   "pack",
   "theme",
+  "font",
   "help",
   "end",
 ]);

@@ -134,6 +134,8 @@ export type Scene = {
   direction?: Direction;
   /** Paper and pens; see src/core/theme.ts. */
   theme?: string;
+  /** Lettering; see src/core/font.ts. */
+  font?: string;
   nodes: SceneNode[];
   edges: SceneEdge[];
   groups: SceneGroup[];
