@@ -19,7 +19,7 @@ import type {
 } from "../scene/laid-out.js";
 import type { Scene, SceneNode } from "../scene/types.js";
 import { FONT, SPACING } from "../style/metrics.js";
-import { layoutFigure, stateAt, stateNames } from "../figures/index.js";
+import { followSteps, layoutFigure, stateAt, stateNames } from "../figures/index.js";
 import type { FigureLayout } from "../figures/types.js";
 import { planCallouts, type CalloutPlan } from "./callouts.js";
 import { editorLink, type Editor } from "./links.js";
@@ -73,6 +73,8 @@ export async function layoutScene(
   parts: PartIndex,
   options: LayoutOptions = {},
 ): Promise<LaidOutScene> {
+  // Stages move along with the steps unless a step says otherwise.
+  scene = followSteps(scene);
   const frames = new Map<string, Frame>();
   const nodeSizes = new Map<string, { width: number; height: number; lines: string[] }>();
   const figures = layoutFigures(scene);
