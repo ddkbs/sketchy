@@ -104,4 +104,12 @@ a | purrs
 b | barks
 a,b | cuddly`,
   },
+  {
+    section: "Ready-made shapes",
+    title: "Matrix",
+    scene: `matrix m : Plans
+cols Option | Price | Speed
+Basic | 1 EUR | slow
+Pro | 5 EUR | fast !accent`,
+  },
 ];
