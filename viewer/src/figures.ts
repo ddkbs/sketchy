@@ -15,6 +15,7 @@ import {
   text,
   type Pen,
 } from "./draw.js";
+import { relight } from "./glow.js";
 import { painter } from "./painters.js";
 // The UI pack paints its screens here; importing registers the painter.
 import "./ui-paint.js";
@@ -193,6 +194,8 @@ export class FigureView {
       parent.appendChild(node);
     });
     this.anchors = anchors;
+    // Parts a step lit up stay lit through the repaint.
+    relight(this.g);
     this.interaction?.painted(root, drawn, animate);
     if (!animate) return;
     // Painted packs (UI screens) animate their own pieces: pages slide, sheets rise.
