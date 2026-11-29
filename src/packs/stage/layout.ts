@@ -459,3 +459,53 @@ function drawStage(figId: string, data: StageData, p: Plan, px: number): { drawn
   }
   return { drawn };
 }
+
+/** Labels beside their things, clear of other things and labels; a short leader when moved off. */
+function placeLabels(
+  figId: string,
+  drawn: Drawn[],
+  ancestors: Map<string, Set<string>>,
+): Primitive[] {
+  const out: Primitive[] = [];
+  const taken: Box[] = [];
+  const size = FIG_FONT.label;
+  const overlaps = (a: Box, b: Box) =>
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  for (const d of drawn) {
+    if (!d.label) continue;
+    const w = measure(d.label, size);
+    const h = size * 1.3;
+    const b = d.box;
+    const others = drawn
+      .filter((o) => o.id !== d.id && !ancestors.get(d.id)?.has(o.id))
+      .map((o) => o.box);
+    const gap = 6;
+    const spots: Box[] = [
+      { x: b.x + b.w + gap, y: b.y + b.h / 2 - h / 2, w, h },
+      { x: b.x - gap - w, y: b.y + b.h / 2 - h / 2, w, h },
+      { x: b.x + b.w / 2 - w / 2, y: b.y - gap - h, w, h },
+      { x: b.x + b.w / 2 - w / 2, y: b.y + b.h + gap, w, h },
+      { x: b.x + b.w + gap, y: b.y - gap - h, w, h },
+      { x: b.x - gap - w, y: b.y - gap - h, w, h },
+    ];
+    const spot =
+      spots.find(
+        (s) => !taken.some((t) => overlaps(s, t)) && !others.some((o) => overlaps(s, o)),
+      ) ??
+      spots.find((s) => !taken.some((t) => overlaps(s, t))) ??
+      spots[0]!;
+    taken.push(spot);
+    out.push({
+      t: "text",
+      x: spot.x,
+      y: spot.y,
+      text: d.label,
+      size,
+      baseline: "top",
+      color: "ink",
+      key: `${figId}[${d.id}]`,
+      move: `${figId}~${d.id}~label`,
+    });
+  }
+  return out;
+}
