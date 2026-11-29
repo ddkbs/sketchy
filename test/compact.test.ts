@@ -91,6 +91,15 @@ describe("compact scene syntax", () => {
     expect(() => parseCompact("a A\nstep One | a:sparkle")).toThrow(/unknown mark "sparkle"/);
   });
 
+  it("reads the glowing marks", () => {
+    const scene = parseCompact("a A\nb B\na -> b\nstep One | a:pulse:orange b:wiggle a->b:trace");
+    expect(scene.steps[0]!.marks).toEqual({
+      a: { style: "pulse", color: "orange" },
+      b: { style: "wiggle" },
+      "a->b": { style: "trace" },
+    });
+  });
+
   it("rejects marks on ids the step does not highlight", () => {
     const builder = new SceneBuilder(new PartIndex([]));
     builder.addNode({ id: "a", label: "A" });
