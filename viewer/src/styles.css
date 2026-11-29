@@ -691,3 +691,9 @@ button:disabled {
     stroke-dashoffset: -9;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx {
+    animation: none !important;
+  }
+}
