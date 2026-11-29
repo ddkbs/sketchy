@@ -73,7 +73,7 @@ Flowcharts rank their steps along the arrows and can run in swimlanes, so a busi
 
 ### Packs
 
-Sketchy's building blocks come in packs: `general` (the fallback), `circuit`, `data`, `science`, `geo`, `process` and `ui`. It stays one tool: the AI writes a block and Sketchy finds the pack behind it; a scene that is just `help <pack>` returns that pack's docs. You can add your own packs as JSON files with symbols in Sketchy's draw language, no code involved:
+Sketchy's building blocks come in packs: `general` (the fallback), `circuit`, `data`, `science`, `geo`, `process`, `ui`, `stage`, `kitchen`, `lab`, `inference`, `trading` and `body`. It stays one tool: the AI writes a block and Sketchy finds the pack behind it; a scene that is just `help <pack>` returns that pack's docs. You can add your own packs as JSON files with symbols in Sketchy's draw language, no code involved:
 
 ```bash
 npx -y @ddkbs/sketchy pack init road-signs
