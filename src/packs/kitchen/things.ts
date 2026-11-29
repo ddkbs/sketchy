@@ -203,3 +203,40 @@ defineThing({
     "curve -0.4,-5 -2,2 0,7 2,2 0.4,-5",
   ],
 });
+
+defineThing({
+  name: "stove",
+  aliases: ["hob", "cooker", "range"],
+  summary: "a stove with one burner and an oven below",
+  props: { heat: "flame height 0 (off) to 3, e.g. heat=2" },
+  top: -16,
+  opening: { x: 0, y: -16, w: 22 },
+  draw(props) {
+    const heat = Math.max(0, Math.min(3, Math.round(numberProp(props, "heat", 0))));
+    const out: ThingPiece[] = [
+      "rect -30,-12 60 27 fill=white",
+      "rect -20,-3 40 14",
+      "line -16,-6 16,-6 width=2",
+      "circle -24,-8.5 1.3 fill=gray",
+      "circle 24,-8.5 1.3 fill=gray",
+      `ellipse 0,-12.6 11 1.6 fill=${heat ? "red" : "gray"}`,
+      "line -12,-12.6 -12,-16",
+      "line 12,-12.6 12,-16",
+      "line -13,-16 13,-16 width=1.6",
+    ];
+    if (heat) {
+      const n = heat * 2 + 1;
+      const size = 2.6 + heat * 0.9;
+      for (let i = 0; i < n; i++) {
+        const x = -8 + (16 * i) / (n - 1);
+        out.push({
+          lines: [
+            `object flame ${x.toFixed(1)},${(-12.6 - size / 2).toFixed(1)} ${size.toFixed(1)}`,
+          ],
+          fx: "flicker",
+        });
+      }
+    }
+    return out;
+  },
+});
