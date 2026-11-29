@@ -86,3 +86,27 @@ export function stateNames(fig: SceneFigure): string[] {
       return [];
   }
 }
+
+/**
+ * Blocks that follow the steps (stages) get step N's number as their state,
+ * unless a step sets them itself. Returns the scene with those steps.
+ */
+export function followSteps<T extends { figures?: SceneFigure[]; steps: { set?: FigureState }[] }>(
+  scene: T,
+): T {
+  const ids = (scene.figures ?? [])
+    .filter((f) => {
+      const s = f.spec;
+      return s.kind === "pack" && registry.figure(`${s.pack}.${s.block}`)?.block.followsSteps;
+    })
+    .map((f) => f.id)
+    .filter((id) => !scene.steps.some((step) => step.set && id in step.set));
+  if (!ids.length || !scene.steps.length) return scene;
+  return {
+    ...scene,
+    steps: scene.steps.map((step, i) => ({
+      ...step,
+      set: { ...Object.fromEntries(ids.map((id) => [id, String(i + 1)])), ...step.set },
+    })),
+  };
+}
