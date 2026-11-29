@@ -46,3 +46,34 @@ function heap(n: number, w: number, piece: (x: number, y: number, i: number) => 
 
 const CONTENT = "fill level 0..1 or a percentage, e.g. fill=60%";
 const COLOR = "what is inside, e.g. color=yellow";
+
+defineThing({
+  name: "pot",
+  aliases: ["saucepan", "casserole"],
+  summary: "a cooking pot",
+  props: { fill: CONTENT, color: COLOR, lid: "lid=on" },
+  inside: { x: -12, y: -7, w: 24, h: 16.5 },
+  opening: { x: 0, y: -7, w: 22 },
+  top: -7,
+  draw(props) {
+    const f = fillOf(props);
+    const out: ThingPiece[] = ["rect -13,-7 26 17 fill=white"];
+    if (f > 0) {
+      const h = 16.5 * f;
+      out.push(
+        `rect -12.4,${(9.6 - h).toFixed(1)} 24.8 ${h.toFixed(1)} fill=${colorOf(props, "blue")}`,
+      );
+    }
+    out.push(
+      "ellipse 0,-7 13.4 1.8",
+      "rect -16.5,-5 3.5 2.4 fill=gray",
+      "rect 13,-5 3.5 2.4 fill=gray",
+    );
+    if (on(props, "lid"))
+      out.push(
+        `shape ${pts(ellipseArc(0, -7.6, 13.6, 4.2, Math.PI, 2 * Math.PI))} fill=white`,
+        "circle 0,-12.4 1.2 fill=gray",
+      );
+    return out;
+  },
+});
