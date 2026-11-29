@@ -3,6 +3,15 @@ export function toSvgString(svg: SVGSVGElement): string {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.querySelectorAll(".dim").forEach((n) => n.classList.remove("dim"));
   clone.querySelectorAll(".layer-overlay > *").forEach((n) => n.remove());
+  // The drawing as such: lines a step lit up get their own ink back.
+  clone.querySelectorAll<SVGElement>("[data-ink]").forEach((n) => {
+    n.setAttribute("stroke", n.getAttribute("data-ink")!);
+    n.removeAttribute("data-ink");
+  });
+  clone.querySelectorAll<SVGElement>(".lit").forEach((n) => {
+    n.classList.remove("lit");
+    n.style.filter = "";
+  });
   clone
     .querySelectorAll("[data-fit], [data-id], [data-kind], [data-pin], [data-signals], [data-href]")
     .forEach((n) => {
