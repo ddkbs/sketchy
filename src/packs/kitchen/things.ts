@@ -77,3 +77,22 @@ defineThing({
     return out;
   },
 });
+
+defineThing({
+  name: "pan",
+  aliases: ["frying-pan", "skillet"],
+  summary: "a frying pan with a handle",
+  props: { fill: "oil or batter in it, e.g. fill=30%", color: COLOR },
+  inside: { x: -12, y: -9, w: 24, h: 11.5 },
+  opening: { x: 0, y: -2, w: 24 },
+  top: -2,
+  draw(props) {
+    const out: ThingPiece[] = [
+      "shape -14,-2 14,-2 12,3 -12,3 fill=white",
+      "shape 14,-1.4 29,-4.4 29.6,-2.6 14.6,0.6 fill=gray",
+    ];
+    if (fillOf(props) > 0)
+      out.push(`shape -12.6,-1 12.6,-1 11,2.2 -11,2.2 fill=${colorOf(props, "yellow")}`);
+    return out;
+  },
+});
