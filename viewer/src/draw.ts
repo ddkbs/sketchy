@@ -2,7 +2,7 @@ import rough from "roughjs";
 import type { RoughSVG } from "roughjs/bin/svg.js";
 import type { Options } from "roughjs/bin/core.js";
 import type { Point } from "../../src/scene/laid-out.js";
-import { FONT_FAMILY } from "../../src/style/metrics.js";
+import { fontStack } from "../../src/core/font.js";
 import { lineTops } from "../../src/layout/text.js";
 import { layoutLabel } from "../../src/math/inline.js";
 import { INK } from "./palette.js";
@@ -60,7 +60,14 @@ export type TextOptions = {
   fit?: number;
 };
 
-export const FONT_STACK = `${FONT_FAMILY}, "Comic Sans MS", cursive`;
+export let FONT_STACK = fontStack("hand");
+
+/** Switches the lettering before a scene is drawn; unknown names get the hand font. */
+export function applyFont(name: string | undefined): void {
+  FONT_STACK = fontStack(name);
+  if (typeof document !== "undefined")
+    document.documentElement.style.setProperty("--font", FONT_STACK);
+}
 
 /**
  * Multi-line text whose first baseline sits one line below `y`. Lines with
