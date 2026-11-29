@@ -608,3 +608,20 @@ button:disabled {
     opacity: 1;
   }
 }
+
+.fx-flicker {
+  transform-origin: center bottom;
+  animation: fx-flicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fx-flicker {
+  0% {
+    transform: scaleY(0.85) skewX(-3deg);
+  }
+  50% {
+    transform: scaleY(1.08) skewX(2deg);
+  }
+  100% {
+    transform: scaleY(0.95) skewX(-1deg);
+  }
+}
