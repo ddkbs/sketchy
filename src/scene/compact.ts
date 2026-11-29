@@ -413,6 +413,8 @@ function packHeader(line: string, fail: (why: string) => never): SceneFigure | u
   );
   const found = m && registry.figure(m[1]!);
   if (!m || !found) return undefined;
+  // "screen Screen" or "screen Login screen" is a node with a label; block ids start lower-case.
+  if (/^[A-Z]/.test(m[2]!)) return undefined;
   const data = found.block.create(m[3]!.trim(), { fail });
   return {
     ...strip({ id: m[2]!, group: m[4], title: m[5]?.trim() || undefined }),
