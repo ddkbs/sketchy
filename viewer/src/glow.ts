@@ -1,0 +1,115 @@
+import { INK, INK_SOFT, MUTED } from "./palette.js";
+
+/**
+ * Lighting things up: instead of a pen mark around an element, a step can
+ * make the element's own lines glow in a pen color. The pot turns green for
+ * a moment and stays tinted while its step lasts.
+ *
+ * The color goes straight onto the strokes (not through a stylesheet), so
+ * SVG and PNG exports of a step show it too. Motion (the flash, a beat, a
+ * shake, lines that redraw) only plays in the live viewer.
+ */
+
+export type GlowStyle = "glow" | "pulse" | "wiggle" | "trace";
+
+export const GLOW_STYLES: readonly string[] = ["glow", "pulse", "wiggle", "trace"];
+
+const calm = () =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const SHAPES = "path, line, rect, ellipse, circle, polyline, polygon";
+
+/** Pen-colored strokes are the lines of a thing; colored fill strokes keep their color. */
+function penStrokes(root: Element): SVGElement[] {
+  const pens = new Set([INK, INK_SOFT, MUTED].map((c) => c.toLowerCase()));
+  const nodes = root.matches(SHAPES)
+    ? [root as SVGElement]
+    : [...root.querySelectorAll<SVGElement>(SHAPES)];
+  return nodes.filter((n) => {
+    const stroke = n.getAttribute("data-ink") ?? n.getAttribute("stroke");
+    return !!stroke && pens.has(stroke.toLowerCase());
+  });
+}
+
+/** A soft halo in the glow color; strong while the step starts, faint while it lasts. */
+const halo = (color: string, px: number) => `drop-shadow(0 0 ${px}px ${color})`;
+
+/**
+ * Lights up `target`: its pen lines take `color` and a faint halo. With
+ * `animate`, the light flashes first and the style's motion plays.
+ */
+export function lightUp(
+  target: SVGElement,
+  color: string,
+  style: GlowStyle = "glow",
+  animate = false,
+): void {
+  const strokes = penStrokes(target);
+  for (const s of strokes) {
+    if (!s.hasAttribute("data-ink")) s.setAttribute("data-ink", s.getAttribute("stroke")!);
+    s.setAttribute("stroke", color);
+  }
+  target.classList.add("lit");
+  target.style.filter = halo(color, 1.6);
+  if (!animate || calm() || typeof target.animate !== "function") return;
+
+  target.animate(
+    [
+      { filter: halo(color, 0) },
+      { filter: halo(color, 7), offset: 0.3 },
+      { filter: halo(color, 1.6) },
+    ],
+    { duration: 900, easing: "ease-out" },
+  );
+  // A transform would replace one the element already has; those only flash.
+  const free = !target.hasAttribute("transform");
+  if (free && (style === "pulse" || style === "wiggle")) {
+    target.style.transformBox = "fill-box";
+    target.style.transformOrigin = "center";
+  }
+  if (free && style === "pulse")
+    target.animate(
+      [
+        { transform: "scale(1)" },
+        { transform: "scale(1.08)", offset: 0.35 },
+        { transform: "scale(0.98)", offset: 0.7 },
+        { transform: "scale(1)" },
+      ],
+      { duration: 650, easing: "ease-in-out", delay: 120 },
+    );
+  if (free && style === "wiggle")
+    target.animate(
+      [0, -4, 4, -3, 3, -1.5, 0].map((deg) => ({ transform: `rotate(${deg}deg)` })),
+      { duration: 700, easing: "ease-in-out", delay: 120 },
+    );
+  if (style === "trace") traceStrokes(strokes);
+}
+
+/** The lines draw themselves again, as if the pen went over them. */
+function traceStrokes(strokes: SVGElement[]): void {
+  strokes.forEach((s, i) => {
+    if (typeof s.animate !== "function") return;
+    s.setAttribute("pathLength", "1");
+    const run = s.animate(
+      [
+        { strokeDasharray: "1", strokeDashoffset: "1" },
+        { strokeDasharray: "1", strokeDashoffset: "0" },
+      ],
+      { duration: 700, delay: 80 + Math.min(i, 12) * 40, easing: "ease-in-out", fill: "backwards" },
+    );
+    run.onfinish = () => s.removeAttribute("pathLength");
+  });
+}
+
+/** Puts every lit element back to its own ink. */
+export function clearLight(root: Element): void {
+  root.querySelectorAll<SVGElement>("[data-ink]").forEach((s) => {
+    s.setAttribute("stroke", s.getAttribute("data-ink")!);
+    s.removeAttribute("data-ink");
+  });
+  root.querySelectorAll<SVGElement>(".lit").forEach((n) => {
+    n.classList.remove("lit");
+    n.style.filter = "";
+    n.getAnimations?.().forEach((a) => a.cancel());
+  });
+}
