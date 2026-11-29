@@ -540,3 +540,17 @@ defineThing({
     return [-2, -1, 0, 1, 2].map((i) => `line ${i * 0.8},-10 ${i * 0.6},10 color=orange width=1.4`);
   },
 });
+
+defineThing({
+  name: "meat",
+  aliases: ["steak"],
+  summary: "a piece of meat",
+  props: { state: "raw or cooked" },
+  draw(props) {
+    const cooked = state(props) === "cooked";
+    return [
+      `blob -7,0 -5,-3 2,-3.4 7,-1 6,2.4 -3,2.6 fill=${cooked ? "orange" : "red"}`,
+      "curve -4,-1 0,0.4 4,-0.6 color=white width=1.6",
+    ];
+  },
+});
