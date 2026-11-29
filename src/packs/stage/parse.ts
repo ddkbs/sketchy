@@ -100,3 +100,47 @@ export const CHANGE_USAGE =
 export function emptyStage(plain: boolean): StageData {
   return { items: [], changes: [], ...(plain ? { plain: true } : {}) };
 }
+
+type Rest = {
+  rel?: Relation | null;
+  props: Record<string, string>;
+  label?: string;
+  tone?: "accent" | "muted";
+  gone?: boolean;
+};
+
+/** Reads the part of a line after "<thing> <id>" or "@n <id>". */
+function readRest(text: string, fail: (why: string) => never, usage: string): Rest {
+  const tilde = /(^|\s)~(\s|$)/.exec(text);
+  const label = tilde ? text.slice(tilde.index + tilde[0].length).trim() || undefined : undefined;
+  let words = (tilde ? text.slice(0, tilde.index) : text).trim().split(/\s+/).filter(Boolean);
+  const out: Rest = { props: {} };
+  if (label) out.label = label;
+  while (words.length) {
+    const phrase = words.join(" ");
+    const rel = REL_WORDS.find(([w]) => phrase === w || phrase.startsWith(`${w} `));
+    if (rel) {
+      const used = rel[0].split(" ").length;
+      const target = words[used];
+      if (!target || !ID.test(target))
+        return fail(`"${rel[0]}" needs the id of a thing after it; ${usage}`);
+      out.rel = { kind: rel[1], target };
+      words = words.slice(used + 1);
+      continue;
+    }
+    const word = words.shift()!;
+    if (word === "floor") out.rel = null;
+    else if (word === "gone") out.gone = true;
+    else if (word === "!accent" || word === "!muted")
+      out.tone = word.slice(1) as "accent" | "muted";
+    else if (/^[a-z][\w-]*=\S+$/.test(word)) {
+      const [key, value] = word.split("=") as [string, string];
+      if (key === "fx")
+        for (const fx of value.split(","))
+          if (!(FX as readonly string[]).includes(fx))
+            return fail(`unknown fx "${fx}"; use ${FX.join(", ")}`);
+      out.props[key] = value;
+    } else return fail(`did not understand "${word}"; ${usage}`);
+  }
+  return out;
+}
