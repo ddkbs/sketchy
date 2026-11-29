@@ -57,3 +57,17 @@ export function thingNames(): string[] {
 export function allThings(): Thing[] {
   return [...THINGS.values()];
 }
+
+const measured = new Map<string, Box>();
+
+/** The box a thing's drawing fills at rest, in its own units. */
+export function thingBox(thing: Thing, props: ThingProps = {}): Box {
+  const key = `${thing.name}:${JSON.stringify(props)}`;
+  let box = measured.get(key);
+  if (!box) {
+    const lines = thing.draw(props).flatMap((p) => (typeof p === "string" ? [p] : p.lines));
+    box = bounds(drawLinesAt(lines, { x: 0, y: 0, k: 1 }));
+    measured.set(key, box);
+  }
+  return box;
+}
