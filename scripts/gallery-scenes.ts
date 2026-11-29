@@ -30,4 +30,21 @@ step Pulse: The element breathes. | b:pulse
 step Wiggle: The element shakes a little. | c:wiggle
 step Trace: The arrow is drawn again as a moving line. | a->b:trace b->c:trace`,
   },
+  {
+    section: "Step marks",
+    title: "Circle, marker and arrow marks",
+    scene: `title Pen marks on steps
+dir right
+a Idea !accent
+b Draft
+c Review
+d Ship
+a -> b
+b -> c
+c -> d
+step Circle: A red ring around the idea. | a:circle:red
+step Marker: A highlighter over the draft. | b:marker
+step Arrow: A hand-drawn arrow points to the review. | c:arrow
+step Underline and box: Two more pens. | d:underline:blue d:box:orange`,
+  },
 ];
