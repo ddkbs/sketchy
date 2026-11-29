@@ -31,6 +31,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Flowchart swimlanes: the lane head widens to the longest word, so names like "Geschäftsführung" no longer break mid-word.
+- A drawing wider than its card fades out at the hidden edge, so it is clear that it scrolls sideways (overlay scrollbars stay invisible on macOS).
 - The did-you-mean hint now also covers misspelled block headers with arguments, survives an error further down, and points chart types to `chart <id> <type>`. A line that ends a plot or chart block early gets a note, and `help data` shows chart rows (`Q1 | 10`).
 - Terminal images drew only part of some icons (a circle after a path went missing).
 - Steps that set or circle an unknown id now name the scene's drawings and sliders and suggest the right one ("did you mean k?"). The docs use `<draw-id>` instead of the example name `pic`, which models copied literally.
