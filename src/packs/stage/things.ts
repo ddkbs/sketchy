@@ -119,3 +119,39 @@ export function bowlFill(
   const half = rx * Math.sqrt(Math.max(0, 1 - ((level - rimY) / depth) ** 2));
   return [[half, level], ...below, [-half, level]];
 }
+
+/** Long side of the general objects, in centimetres. */
+const OBJECT_SIZES: Record<string, number> = {
+  person: 170,
+  tree: 400,
+  cloud: 200,
+  house: 700,
+  car: 420,
+  bike: 170,
+  gear: 20,
+  sun: 120,
+  bulb: 12,
+  battery: 6,
+  laptop: 34,
+  phone: 15,
+  server: 60,
+  book: 24,
+  heart: 20,
+  drop: 6,
+  flame: 14,
+  mountain: 900,
+  flask: 20,
+  rocket: 300,
+  lock: 8,
+  key: 7,
+};
+
+// The objects of free drawings stand on stages too, at about their real size.
+for (const name of Object.keys(OBJECTS)) {
+  const size = OBJECT_SIZES[name] ?? 30;
+  defineThing({
+    name,
+    summary: `a ${name}`,
+    draw: () => [`object ${name} 0,0 ${size}`],
+  });
+}
