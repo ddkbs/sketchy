@@ -3,6 +3,7 @@ import { layoutFigure, stateAt, stateNames } from "../../src/figures/index.js";
 import type { LaidOutScene, Rect } from "../../src/scene/laid-out.js";
 import type { StepMark } from "../../src/scene/types.js";
 import { arrowHead, opts, penIn, roundedPath } from "./draw.js";
+import { aimCamera } from "./camera.js";
 import { clearLight, GLOW_STYLES, lightFigure, lightUp, type GlowStyle } from "./glow.js";
 import { MARK, MARKER } from "./palette.js";
 import type { RenderedScene } from "./render.js";
@@ -41,10 +42,18 @@ export function drawHighlights(
   clearLight(rendered.svg);
   if (index === undefined) {
     elements.forEach((g) => g.classList.remove("dim"));
+    aimCamera(rendered.svg, [], animate);
     return;
   }
   const step = scene.steps[index];
   if (!step) return;
+  // Only steps that ask for it move the camera; the others show the whole drawing.
+  const zoomed = step.highlight.filter((id) => step.marks?.[id]?.style === "zoom");
+  aimCamera(
+    rendered.svg,
+    zoomed.map((id) => rectOf(scene, rendered, id)).filter((r): r is Rect => !!r),
+    animate,
+  );
   const active = activeIds(scene, step.highlight);
   // A step that sets a drawing's stage or sliders is about that drawing.
   for (const f of scene.figures ?? []) {
@@ -134,7 +143,8 @@ function glowOf(
   mark: StepMark | undefined,
   fallback: GlowStyle = "glow",
 ): { color: string; style: GlowStyle } | undefined {
-  const style = mark?.style ?? fallback;
+  // A zoomed element lights up like a plain glow.
+  const style = mark?.style === "zoom" ? "glow" : (mark?.style ?? fallback);
   if (!GLOW_STYLES.includes(style)) return undefined;
   return { color: MARK[mark?.color ?? "red"], style: style as GlowStyle };
 }
@@ -226,6 +236,27 @@ function markRect(
       ];
     }
   }
+}
+
+/** Where an element or a figure part ("k[pot]") is drawn, in drawing units. */
+function rectOf(scene: LaidOutScene, rendered: RenderedScene, id: string): Rect | undefined {
+  const plain = [
+    ...scene.nodes,
+    ...scene.parts,
+    ...scene.images,
+    ...scene.groups,
+    ...(scene.figures ?? []),
+  ].find((e) => e.id === id);
+  if (plain) return { x: plain.x, y: plain.y, width: plain.width, height: plain.height };
+  const part = /^([A-Za-z][\w-]*)\[/.exec(id);
+  const f = part && scene.figures?.find((fig) => fig.id === part[1]);
+  const view = f && rendered.figures.get(f.id);
+  if (!f || !view) return undefined;
+  const state = { ...view.state, ...view.interaction?.state?.() };
+  const prims = layoutFigure(view.fig, state, view.live).prims.filter((p) => p.key === id);
+  if (!prims.length) return undefined;
+  const b = bounds(prims);
+  return { x: f.x + b.x, y: f.y + b.y, width: b.w, height: b.h };
 }
 
 /**
