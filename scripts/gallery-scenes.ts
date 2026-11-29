@@ -94,4 +94,14 @@ Condensation
 Rain
 Runoff`,
   },
+  {
+    section: "Ready-made shapes",
+    title: "Venn diagram",
+    scene: `venn v : Pets
+set a Cats
+set b Dogs
+a | purrs
+b | barks
+a,b | cuddly`,
+  },
 ];
