@@ -454,8 +454,8 @@ export type Flow = { name: string; path: string[]; color?: string; at?: number }
 export type BodyData = {
   /** Names given to `show`; undefined when there is no show line. */
   show?: string[];
-  tags: Map<string, Tag>;
-  at: Map<string, number>;
+  tags: Record<string, Tag>;
+  at: Record<string, number>;
   flows: Flow[];
 };
 
@@ -466,7 +466,7 @@ export const bodyBlock: FigureBlock<BodyData> = {
   followsSteps: true,
   create(args, { fail }) {
     if (args.trim()) return fail("expected: body <id> [: title]");
-    return { tags: new Map(), at: new Map(), flows: [] };
+    return { tags: {}, at: {}, flows: [] };
   },
   line(data, raw, { fail }) {
     const line = raw.trim();
@@ -516,8 +516,8 @@ export const bodyBlock: FigureBlock<BodyData> = {
     }
     const tag = parseTagLine(line, BODY_NAMES);
     if (!tag) return false;
-    if (tag.kind === "at") data.at.set(tag.name, tag.at);
-    else data.tags.set(tag.name, tag.tag);
+    if (tag.kind === "at") data.at[tag.name] = tag.at;
+    else data.tags[tag.name] = tag.tag;
     return true;
   },
   parts: (data) => ["body", ...BODY_NAMES, ...data.flows.map((f) => f.name)],
@@ -536,8 +536,8 @@ export const bodyBlock: FigureBlock<BodyData> = {
 
 function visibleNames(data: BodyData): Set<string> {
   const base = new Set(data.show ?? BODY_ORGANS);
-  for (const name of data.tags.keys()) base.add(name);
-  for (const name of data.at.keys()) base.add(name);
+  for (const name of Object.keys(data.tags)) base.add(name);
+  for (const name of Object.keys(data.at)) base.add(name);
   for (const flow of data.flows) for (const name of flow.path) base.add(name);
   return base;
 }
@@ -581,12 +581,12 @@ function layoutBody(
 ): FigureLayout {
   const visible = visibleNames(data);
   const shown = (name: string) => {
-    const from = data.at.get(name);
+    const from = data.at[name];
     return visible.has(name) && (stage === undefined || from === undefined || from <= stage);
   };
   const referenced = new Set<string>([
-    ...data.tags.keys(),
-    ...data.at.keys(),
+    ...Object.keys(data.tags),
+    ...Object.keys(data.at),
     ...data.flows.flatMap((f) => f.path),
   ]);
   // Without `show` every organ is drawn, the ones nobody mentions softly.
@@ -598,8 +598,8 @@ function layoutBody(
   for (const name of ORDER) {
     if (!shown(name)) continue;
     const organ = BY_NAME.get(name)!;
-    const now = data.at.get(name) !== undefined && data.at.get(name) === stage;
-    const accent = now || data.tags.get(name)?.accent;
+    const now = data.at[name] !== undefined && data.at[name] === stage;
+    const accent = now || data.tags[name]?.accent;
     const lines = accent ? organ.lines.map((l) => `${l} !accent`) : organ.lines;
     const tone = soft && !referenced.has(name) ? "muted" : undefined;
     drawLinesAt(lines, { x: 0, y: 0, k: 1 }, tone).forEach((prim, i) =>
@@ -623,7 +623,7 @@ function layoutBody(
     });
   }
   // Labels, left or right of the body.
-  const entries = [...data.tags].filter(([name]) => shown(name));
+  const entries = Object.entries(data.tags).filter(([name]) => shown(name));
   const items = entries.map(([name]) => BY_NAME.get(name)!);
   const sideOf = sides(
     items.map((o) => ({ x: o.tip[0] })),

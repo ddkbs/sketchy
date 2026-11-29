@@ -262,8 +262,8 @@ const NAMES: Record<Kind, Set<string>> = {
 
 export type CellData = {
   kind: Kind;
-  tags: Map<string, Tag>;
-  at: Map<string, number>;
+  tags: Record<string, Tag>;
+  at: Record<string, number>;
 };
 
 export const cellBlock: FigureBlock<CellData> = {
@@ -273,15 +273,15 @@ export const cellBlock: FigureBlock<CellData> = {
     const kind = args.trim() || "animal";
     if (kind !== "animal" && kind !== "plant")
       return fail("expected: cell <id> [animal|plant] [: title]");
-    return { kind, tags: new Map(), at: new Map() };
+    return { kind, tags: {}, at: {} };
   },
   line(data, raw) {
     const line = raw.trim();
     if (!line || /^(step|stage|help)\s/.test(line)) return false;
     const tag = parseTagLine(line, NAMES[data.kind]);
     if (!tag) return false;
-    if (tag.kind === "at") data.at.set(tag.name, tag.at);
-    else data.tags.set(tag.name, tag.tag);
+    if (tag.kind === "at") data.at[tag.name] = tag.at;
+    else data.tags[tag.name] = tag.tag;
     return true;
   },
   parts: (data) => [...NAMES[data.kind]],
@@ -298,14 +298,14 @@ function layoutCell(
   const parts = PARTS[data.kind];
   const byName = new Map(parts.map((q) => [q.name, q]));
   const shown = (name: string) => {
-    const from = data.at.get(name);
+    const from = data.at[name];
     return stage === undefined || from === undefined || from <= stage;
   };
   const prims: Primitive[] = [];
   for (const part of parts) {
     if (!shown(part.name)) continue;
-    const now = data.at.get(part.name) !== undefined && data.at.get(part.name) === stage;
-    const accent = now || data.tags.get(part.name)?.accent;
+    const now = data.at[part.name] !== undefined && data.at[part.name] === stage;
+    const accent = now || data.tags[part.name]?.accent;
     const lines = accent ? part.lines.map((l) => `${l} !accent`) : part.lines;
     drawLinesAt(lines, { x: 0, y: 0, k: 1 }).forEach((prim, i) =>
       prims.push({
@@ -315,7 +315,7 @@ function layoutCell(
       } as Primitive),
     );
   }
-  const entries = [...data.tags].filter(([name]) => shown(name));
+  const entries = Object.entries(data.tags).filter(([name]) => shown(name));
   const used = entries.map(([name]) => byName.get(name)!);
   const sideOf = sides(
     used.map((q) => ({ x: q.tip[0] })),

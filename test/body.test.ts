@@ -33,12 +33,12 @@ flow food: mouth -> esophagus -> stomach color=orange @2
   it("reads show, labels, flows and steps", () => {
     const data = dataOf<BodyData>(source);
     expect(data.show).toEqual(["mouth", "stomach"]);
-    expect(data.tags.get("stomach")).toEqual({ accent: true, label: "Stomach" });
-    expect(data.tags.get("mouth")).toEqual({ accent: false });
+    expect(data.tags["stomach"]).toEqual({ accent: true, label: "Stomach" });
+    expect(data.tags["mouth"]).toEqual({ accent: false });
     expect(data.flows).toEqual([
       { name: "food", path: ["mouth", "esophagus", "stomach"], color: "orange", at: 2 },
     ]);
-    expect(data.at.get("liver")).toBe(3);
+    expect(data.at["liver"]).toBe(3);
   });
 
   it("rejects unknown organs and bad flows", () => {
