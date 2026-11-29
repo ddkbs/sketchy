@@ -412,3 +412,24 @@ defineThing({
     "curve 0,-3.6 1.2,0 0.6,2.6",
   ],
 });
+
+defineThing({
+  name: "cheese",
+  summary: "a wedge of cheese",
+  props: { state: "wedge or grated" },
+  draw(props) {
+    if (state(props) === "grated")
+      return heap(
+        10,
+        9,
+        (x, y, i) =>
+          `line ${x.toFixed(1)},${y.toFixed(1)} ${(x + (i % 2 ? 1.2 : -1.2)).toFixed(1)},${(y - 0.6).toFixed(1)} color=orange width=1.4`,
+      );
+    return [
+      "shape -6,3 6,3 6,-1 -6,-3 fill=yellow",
+      "circle -2,0.6 0.8",
+      "circle 2.6,1.2 0.6",
+      "circle 1,-0.6 0.4",
+    ];
+  },
+});
