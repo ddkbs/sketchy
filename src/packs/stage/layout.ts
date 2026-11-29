@@ -459,7 +459,7 @@ function drawStage(figId: string, data: StageData, p: Plan, px: number): { drawn
                 : color === "white"
                   ? "muted"
                   : "s5",
-        width: Math.max(2, 1.2 * S * px * 0.6),
+        width: Math.max(3.2, 1.4 * S * px * 0.6),
         rough: 0.4,
         key,
         move: `${figId}~${id}~pour`,
