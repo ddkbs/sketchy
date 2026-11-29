@@ -463,3 +463,13 @@ defineThing({
     "shape -2.4,0 0,-2.6 2.4,0 0,2.6 fill=yellow",
   ],
 });
+
+defineThing({
+  name: "sugar",
+  summary: "sugar cubes",
+  draw: () => [
+    "rect -3.5,-1 3 3 fill=white",
+    "rect 0.5,-1 3 3 fill=white",
+    "rect -1.5,-4 3 3 fill=white",
+  ],
+});
