@@ -15,6 +15,8 @@ const SECTIONS = [
   ["how-it-works", "How it works"],
   ["patterns", "Explanation patterns"],
   ["interaction", "Steps, hover and export"],
+  ["stages", "Stages and packs"],
+  ["themes", "Themes"],
   ["code", "Your code"],
   ["circuits", "Circuits"],
   ["photos", "Labeled photos"],
@@ -76,8 +78,8 @@ export function Docs({ header }: { header?: ReactNode }) {
         <p>
           Sketchy is open source and lets your AI assistant draw while it explains, in Claude,
           Cursor or VS Code. Answers come with interactive diagrams rendered right next to the text:
-          systems and flows, your own code, Arduino and ESP32 circuits, labeled photos, comparisons
-          and metaphors.
+          systems and flows, experiments, recipes and repairs on a stage, charts, your own code,
+          Arduino and ESP32 circuits, labeled photos, comparisons and metaphors.
         </p>
         <p>
           The idea behind it is a split of responsibilities. The AI decides <strong>what</strong> to
@@ -303,8 +305,10 @@ Viewer: hand-drawn rendering with rough.js, hover, steps, export`}</code>
         <h2 id="interaction">Steps, hover and export</h2>
         <ul>
           <li>
-            <strong>Walkthroughs.</strong> The AI adds 3–7 steps. Each step circles what matters in
-            red pen and fades the rest. Use the buttons or the arrow keys.
+            <strong>Walkthroughs.</strong> The AI adds 3–7 steps. Each step makes what matters glow
+            red and fades the rest; photos and pictures without lines get a red frame. On request a
+            step pulses, wiggles or redraws its part, circles or underlines it, or zooms the camera
+            onto it. Use the buttons or the arrow keys.
           </li>
           <li>
             <strong>Hover</strong> any element for its description.
@@ -328,7 +332,76 @@ Viewer: hand-drawn rendering with rough.js, hover, steps, export`}</code>
           src="/gallery/draw.png"
           alt="Drawing mode: a circled element, a note and a question for the AI"
         />
-        <img src="/gallery/request-step.png" alt="A walkthrough step with circled elements" />
+        <img
+          src="/gallery/request-step.png"
+          alt="A walkthrough step: the orders service, cache and database glow red"
+        />
+
+        <h2 id="stages">Stages and packs</h2>
+        <p>
+          For cooking, experiments, repairs or anything made of real things, the AI puts them on a{" "}
+          <strong>stage</strong> and only says how they relate: the pan is <em>on</em> the stove,
+          the eggs are <em>in</em> the bowl, the drill is <em>in</em> the wall. Sketchy places and
+          scales everything at about its real size. Each step changes the stage with a short line
+          like <code>@2 d in w on=yes</code>: things glide to new places, fill up, heat up, change
+          color or pour, and steam, bubbles, flames and stirring keep moving.
+        </p>
+        <img
+          src="/gallery/recipe.png"
+          alt="Scrambled eggs: a recipe card above a stove, the bowl pouring eggs into the pan"
+        />
+        <p>
+          Packs bring the things and cards for each field. The AI writes a block and Sketchy finds
+          the pack behind it; <code>help &lt;pack&gt;</code> returns its docs.
+        </p>
+        <ul>
+          <li>
+            <strong>kitchen</strong>: pots, pans, a stove and ingredients with states, and a recipe
+            card that ticks off ingredients and scales with a servings slider.
+          </li>
+          <li>
+            <strong>workshop</strong>: tools, materials and electronics, and a kit card that ticks
+            off parts step by step.
+          </li>
+          <li>
+            <strong>lab</strong>: glassware that fills and changes color, burners and stands, and
+            equation cards.
+          </li>
+          <li>
+            <strong>inference</strong>: a language-model walk from tokens through embeddings and
+            attention to the next word, and GPU servers.
+          </li>
+          <li>
+            <strong>trading</strong>: candlestick charts with support, averages and trade plans, and
+            order books.
+          </li>
+          <li>
+            <strong>body</strong>: a body with organs and flows through them, animal and plant
+            cells.
+          </li>
+          <li>
+            Also <strong>circuit</strong>, <strong>data</strong>, <strong>science</strong>,{" "}
+            <strong>geo</strong>, <strong>process</strong> and <strong>ui</strong>.
+          </li>
+        </ul>
+        <img
+          src="/gallery/workshop.png"
+          alt="Hang a shelf: a kit card next to a brick wall with the drill in it"
+        />
+        <img
+          src="/gallery/trading.png"
+          alt="A trade plan: candles, a planned entry, a stop and a target with risk and reward boxes"
+        />
+
+        <h2 id="themes">Themes</h2>
+        <p>
+          Drawings start on paper. One line, <code>theme whiteboard</code>,{" "}
+          <code>theme blueprint</code> or <code>theme chalk</code>, changes the whole drawing, and
+          the viewer's buttons follow along. Blueprint comes on faint graph paper, also in exports.
+          The AI only switches themes when you ask.
+        </p>
+        <img src="/gallery/theme-blueprint.png" alt="A request diagram in the blueprint theme" />
+        <img src="/gallery/theme-chalk.png" alt="The same diagram in the chalk theme" />
 
         <h2 id="code">Your code</h2>
         <p>
@@ -370,6 +443,7 @@ Viewer: hand-drawn rendering with rough.js, hover, steps, export`}</code>
           <tbody>
             {[
               ["sketch", "Draw a whole scene in one call, in the compact line syntax"],
+              ["edit_sketch", "Change the last drawing by sending only what changes"],
               ["search_parts", "Electronic part types and their pins"],
               ["find_image, locate, choose_model", "Photos, local grounding, model setup"],
             ].map(([tool, purpose]) => (
