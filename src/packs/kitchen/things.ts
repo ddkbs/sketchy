@@ -511,3 +511,18 @@ defineThing({
   summary: "a lemon",
   draw: () => ["blob -4.4,0 -2,-2.6 2,-2.6 4.4,0 2,2.6 -2,2.6 fill=yellow"],
 });
+
+defineThing({
+  name: "apple",
+  summary: "an apple",
+  props: { state: "whole or sliced" },
+  draw(props) {
+    if (state(props) === "sliced")
+      return ["shape -5,0 -1,0 -3,-3.6 fill=red", "shape 1,0 5,0 3,-3.6 fill=red"];
+    return [
+      "blob 0,-3 3.6,-3.4 4.2,0.6 1.6,3.6 -1.6,3.6 -4.2,0.6 -3.6,-3.4 fill=red",
+      "line 0,-3 0.4,-5",
+      "blob 0.6,-4.6 2.6,-5.6 2,-4 fill=green",
+    ];
+  },
+});
