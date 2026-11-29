@@ -21,7 +21,7 @@ Quality rules:
 - 3–12 nodes. Short labels (1–4 words); put details into description (shown on hover).
 - Use icons sparingly ("lucide:database", "simple-icons:react") to aid recognition.
 - tone "accent" for at most one or two key elements; "muted" for context.
-- Steps: 3–7 steps, each highlights the elements that matter in it; text is one or two sentences. Vary the marks: circle the key element, underline a detail, marker for a whole area, arrow at something small, a second color to tell two roles apart.
+- Steps: 3–7 steps, each highlights the elements that matter in it; text is one or two sentences. Elements light up on their own (their lines glow green); vary it: pulse for what happens right now, wiggle for a problem or warning, trace to follow a path, circle or arrow at something small, underline a detail, marker for a whole area. Colors carry meaning: green added or good, red danger or wrong, orange hot, blue cold or a second role.
 
 Code → diagram: read the repository yourself, then draw modules as nodes (file = absolute path, so clicking opens it), folders/packages as groups, imports or data flow as edges. Edges point in the direction data or control flows.
 
