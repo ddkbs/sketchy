@@ -94,6 +94,39 @@ step Knife: Take the knife to the board. | c[k]
 step Onion: Chop the onion finely. | c[o]:pulse:orange
 step Carrot: Then the carrot. | c[r]`,
       },
+      {
+        title: "Pancakes with a recipe card",
+        scene: `recipe r : Pancakes
+serves 2
+200 g flour @1
+2 eggs @1
+300 ml milk @2
+- a little oil @3 ~ for the pan
+
+stage k
+bowl b ~ Bowl
+flour f right of b
+egg e right of f
+milk m right of e
+stove s right of m
+pan p on s
+@1 f gone
+@1 e gone
+@1 b fill=50% color=yellow
+@2 m over b color=white
+@2 b fill=80%
+@3 m floor
+@3 s heat=2
+@3 p fill=20% color=yellow fx=sizzle
+@4 b over p color=yellow
+@4 b fill=40%
+@4 p fill=50%
+
+step Dry first: Flour and eggs into the bowl. | k[b] r[1] r[2]
+step Milk: Whisk in the milk until smooth. | k[m] r[3]
+step Hot pan: A little oil, medium heat. | k[p] r[4]
+step Bake: Pour in a ladle and wait for bubbles. | k[p]:pulse`,
+      },
     ],
   },
   figures: [recipeBlock],
