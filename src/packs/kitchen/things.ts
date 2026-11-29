@@ -186,3 +186,10 @@ defineThing({
   summary: "a kitchen knife",
   draw: () => ["shape -12,-1.5 4,-1.5 4,1.2 -9,1.2 fill=white", "rect 4,-1.6 9 3 fill=gray"],
 });
+
+defineThing({
+  name: "spoon",
+  aliases: ["wooden-spoon", "ladle"],
+  summary: "a wooden spoon, standing (stir it with fx=stir)",
+  draw: () => ["rect -0.8,-16 1.6 20 fill=orange", "ellipse 0,7 2.6 3.6 fill=orange"],
+});
