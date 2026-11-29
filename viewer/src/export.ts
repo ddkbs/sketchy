@@ -3,6 +3,11 @@ export function toSvgString(svg: SVGSVGElement): string {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.querySelectorAll(".dim").forEach((n) => n.classList.remove("dim"));
   clone.querySelectorAll(".layer-overlay > *").forEach((n) => n.remove());
+  // The whole drawing, even while a step has the camera zoomed in.
+  if (clone.dataset.full) {
+    clone.setAttribute("viewBox", clone.dataset.full);
+    delete clone.dataset.full;
+  }
   // The drawing as such: lines a step lit up get their own ink back.
   clone.querySelectorAll<SVGElement>("[data-ink]").forEach((n) => {
     n.setAttribute("stroke", n.getAttribute("data-ink")!);
