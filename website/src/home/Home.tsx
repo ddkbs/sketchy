@@ -1,4 +1,3 @@
-import { Chats } from "./Chats";
 import { Hero } from "./Hero";
 import { Marble } from "./Marble";
 import { TopBar } from "./TopBar";
@@ -11,7 +10,6 @@ export function Home() {
       <TopBar />
       <main className="relative z-10">
         <Hero />
-        <Chats />
       </main>
     </>
   );
