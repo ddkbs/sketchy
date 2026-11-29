@@ -172,3 +172,11 @@ defineThing({
     return out;
   },
 });
+
+defineThing({
+  name: "board",
+  aliases: ["cutting-board", "chopping-board"],
+  summary: "a cutting board",
+  top: -1.5,
+  draw: () => ["rect -20,-1.5 40 3 fill=orange", "circle 16,0 0.8"],
+});
