@@ -117,3 +117,10 @@ defineThing({
     return out;
   },
 });
+
+defineThing({
+  name: "plate",
+  summary: "a plate",
+  top: -1,
+  draw: () => ["ellipse 0,0 16 2.6 fill=white", "ellipse 0,-0.3 10.5 1.5"],
+});
