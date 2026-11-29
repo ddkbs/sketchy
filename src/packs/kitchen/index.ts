@@ -59,6 +59,25 @@ step Pour in the eggs: Beat them in the bowl, then pour them into the pan. | k[b
 step Stir: Keep the eggs moving so they set softly. | k[w]:wiggle r[3]
 step Off the heat: Take them off while they still look a little wet. | k[p]`,
       },
+      {
+        title: "A cup of tea",
+        scene: `stage t : A cup of tea
+stove s ~ Stove
+pot p on s fill=70% color=blue ~ Water
+mug m right of s ~ Mug
+@1 s heat=3
+@2 p fx=bubble,steam
+@3 s heat=0
+@3 p over m color=blue
+@3 m fill=80% color=orange
+@4 p on s
+@4 m fx=steam
+
+step Heat: Put the water on full heat. | t[s]
+step Boil: Bubbles and steam: it boils. | t[p]:pulse
+step Pour: Pour the water over the tea. | t[m]
+step Steep: Let it steep for three minutes. | t[m]:wiggle`,
+      },
     ],
   },
   figures: [recipeBlock],
