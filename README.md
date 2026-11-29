@@ -58,21 +58,14 @@ Chemistry gets structural formulas from a SMILES string, rings, double bonds and
 
 Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Wireframes sketch phone, browser and desktop screens from a list of widgets, with notes in the margin. Every drawing can switch from paper to whiteboard, blueprint or chalk.
 
-```
-flowchart f : Order
-lane Customer
-start s Order placed
-task pay Pay
-lane Shop
-decision ok In stock?
-task ship Ship !accent
-end e Done
-s -> pay
-pay -> ok
-ok -> ship yes
-ok -> e no
-ship -> e
-```
+![An online order as a flowchart in two swimlanes](docs/images/process.png)
+
+<table>
+  <tr>
+    <td width="55%"><img alt="Two phone wireframes, sign-up and welcome, joined by a tap arrow" src="docs/images/wireframe.png"></td>
+    <td width="45%"><img alt="A request path drawn in the blueprint theme" src="docs/images/blueprint.png"></td>
+  </tr>
+</table>
 
 ### Packs
 
