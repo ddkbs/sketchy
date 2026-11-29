@@ -60,4 +60,18 @@ text 12,8 amplitude a size=10
 step Taller: a stretches the wave | wave a=2
 step Back to normal | wave a=1`,
   },
+  {
+    section: "Draw blocks",
+    title: "Stages: a helium atom",
+    scene: `title What a helium atom looks like
+draw atom 100x100: Helium
+circle 50,50 40 --dashed
+circle orbit 50,50 24 --dashed stage=2
+circle core 50,50 9 fill=accent ~ Nucleus
+circle e1 90,50 3 fill=blue stage=2 ~ Electron
+circle e2 10,50 3 fill=blue stage=3 ~ Second electron
+step The core: Nearly all the mass sits in the tiny nucleus. | atom[core] atom=1
+step First electron | atom[e1] atom=2
+step Second electron | atom[e2] atom=3`,
+  },
 ];
