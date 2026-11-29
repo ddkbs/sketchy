@@ -625,3 +625,18 @@ button:disabled {
     transform: scaleY(0.95) skewX(-1deg);
   }
 }
+
+.fx-sizzle {
+  animation: fx-sizzle 0.5s steps(2) infinite;
+}
+
+@keyframes fx-sizzle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 0.25;
+    transform: translate(0.6px, -0.8px);
+  }
+}
