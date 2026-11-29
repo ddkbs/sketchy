@@ -656,3 +656,17 @@ button:disabled {
     opacity: 1;
   }
 }
+
+.fx-stir {
+  transform-origin: center bottom;
+  animation: fx-stir 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes fx-stir {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
