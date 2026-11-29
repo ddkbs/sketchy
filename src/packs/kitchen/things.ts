@@ -348,3 +348,23 @@ defineThing({
     ];
   },
 });
+
+defineThing({
+  name: "tomato",
+  summary: "a tomato",
+  props: { state: "whole, sliced or chopped" },
+  draw(props) {
+    switch (state(props)) {
+      case "chopped":
+        return heap(
+          8,
+          8,
+          (x, y) => `rect ${(x - 0.8).toFixed(1)},${(y - 0.8).toFixed(1)} 1.6 1.6 fill=red`,
+        );
+      case "sliced":
+        return [0, 1, 2].map((i) => `ellipse ${-4 + i * 4},0 2 1 fill=red`);
+      default:
+        return ["circle 0,0 3.6 fill=red", "shape -1.4,-3.4 0,-4.6 1.4,-3.4 0,-3 fill=green"];
+    }
+  },
+});
