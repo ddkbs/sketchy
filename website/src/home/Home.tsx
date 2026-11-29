@@ -1,0 +1,13 @@
+import { Marble } from "./Marble";
+import { TopBar } from "./TopBar";
+
+/** The new home page, built up step by step on marbled paper. */
+export function Home() {
+  return (
+    <>
+      <Marble />
+      <TopBar />
+      <main className="relative z-10 min-h-screen" />
+    </>
+  );
+}
