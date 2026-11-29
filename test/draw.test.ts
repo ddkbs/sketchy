@@ -7,6 +7,7 @@ import { PartIndex } from "../src/parts/index.js";
 import { SceneBuilder, SceneError } from "../src/scene/builder.js";
 import { parseCompact } from "../src/scene/compact.js";
 import { fillScene } from "../src/scene/fill.js";
+import { drawLinesAt } from "../src/packs/general/draw.js";
 
 const draw = (source: string): SceneFigure => parseCompact(source).figures[0]!;
 const shapes = (source: string) => (draw(source).spec as DrawSpec).shapes;
@@ -376,5 +377,17 @@ describe("draw figure extras", () => {
     const { builder, parts } = await build("draw p\nicon 50,50 globe 20");
     const laid = await layoutScene(builder.scene, parts, { editor: "vscode" });
     expect(laid.figures[0]!.prims.some((p) => p.t === "icon" && p.body.includes("<"))).toBe(true);
+  });
+});
+
+describe("drawing lines at a spot", () => {
+  it("scales, moves and turns shapes and nested objects", () => {
+    const [circle] = drawLinesAt(["circle 0,0 10 fill=yellow"], { x: 5, y: 7, k: 2 });
+    expect(circle).toMatchObject({ t: "ellipse", cx: 5, cy: 7, rx: 20, ry: 20, fill: "s0" });
+    const turned = drawLinesAt(["rect 0,0 10 2"], { x: 0, y: 0, k: 1, degrees: 90 });
+    expect(turned[0]!.t).toBe("poly");
+    const flame = drawLinesAt(["object flame 0,0 20"], { x: 100, y: 0, k: 1 });
+    expect(flame.length).toBeGreaterThan(0);
+    for (const p of flame) if (p.t === "poly") expect(p.points[0]![0]).toBeGreaterThan(80);
   });
 });
