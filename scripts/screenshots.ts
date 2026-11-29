@@ -11,12 +11,15 @@ import { SceneBuilder } from "../src/scene/builder.js";
 import { parseCompact } from "../src/scene/compact.js";
 import { SAMPLES } from "../test/fixtures.js";
 import {
+  BLUEPRINT,
   CAFFEINE,
   DROPLET,
   NIGHT_TRAIN,
+  ORDER_FLOW,
   PYTHAGORAS,
   REPO,
   REQUEST,
+  SIGNUP_FLOW,
   TRANSFORMER,
   WATER_CYCLE,
   WEB_TIMELINE,
@@ -113,6 +116,13 @@ const SHOTS: Record<string, Shot> = {
   molecule: { scene: fromCompact(CAFFEINE), mode: "plain", files: ["docs/images/molecule.png"] },
   map: { scene: fromCompact(NIGHT_TRAIN), mode: "plain", files: ["docs/images/map.png"] },
   cycle: { scene: fromCompact(WATER_CYCLE), mode: "plain", files: ["docs/images/cycle.png"] },
+  process: { scene: fromCompact(ORDER_FLOW), mode: "plain", files: ["docs/images/process.png"] },
+  wireframe: {
+    scene: fromCompact(SIGNUP_FLOW),
+    mode: "plain",
+    files: ["docs/images/wireframe.png"],
+  },
+  blueprint: { scene: fromCompact(BLUEPRINT), mode: "plain", files: ["docs/images/blueprint.png"] },
   timeline: {
     scene: fromCompact(WEB_TIMELINE),
     mode: "plain",
@@ -124,7 +134,7 @@ const only = process.argv.slice(2);
 const shots = Object.entries(SHOTS).filter(([name]) => !only.length || only.includes(name));
 
 function fill(b: SceneBuilder, s: SceneInput): void {
-  b.reset({ title: s.title, subtitle: s.subtitle, direction: s.direction });
+  b.reset({ title: s.title, subtitle: s.subtitle, direction: s.direction, theme: s.theme });
   for (const g of s.groups ?? []) b.addGroup(g);
   for (const n of s.nodes ?? []) b.addNode(n);
   for (const p of s.parts ?? []) b.addPart(p);

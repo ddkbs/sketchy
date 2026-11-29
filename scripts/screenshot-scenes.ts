@@ -144,3 +144,49 @@ timeline t: Key dates
 1998 | Google search
 2004 | Social web
 2007 | iPhone ~ The web in your pocket`;
+
+export const ORDER_FLOW = `flowchart f : An online order
+lane Customer
+start s Order placed
+task pay Pay
+lane Shop
+decision ok In stock?
+task ship Ship the parcel !accent
+task refund Refund
+end e Done
+s -> pay
+pay -> ok
+ok -> ship yes
+ok -> refund no
+ship -> e
+refund -> e`;
+
+export const SIGNUP_FLOW = `title Sign-up in two screens
+wireframe signup phone : Sign up
+nav Acme
+header Create your account
+input E-mail
+input Password
+note At least 8 characters
+checkbox I accept the terms
+button Continue !accent
+wireframe done phone : Welcome
+nav Acme
+image Illustration
+header You are in!
+text We sent a confirmation link to your inbox.
+button Start the tour !accent
+tabs *Home | Search | Profile
+signup -> done tap Continue`;
+
+export const BLUEPRINT = `theme blueprint
+title How a request finds your app
+browser Browser @globe
+dns DNS @book-open
+cdn CDN @zap !accent ~ Answers most static files
+app App server @server
+db Database (cylinder)
+browser -> dns name
+browser -> cdn request
+cdn -> app cache miss
+app -> db query`;
