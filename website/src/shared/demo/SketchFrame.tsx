@@ -135,7 +135,7 @@ export function SketchFrame({
           <button
             type="button"
             onClick={() => setMode("inline")}
-            className="absolute right-3 top-3 rounded-full border border-black/15 bg-white px-3 py-1 text-[13px] text-black/60 hover:text-black sm:right-8 sm:top-8"
+            className="cursor-target absolute right-3 top-3 rounded-full border border-black/15 bg-white px-3 py-1 text-[13px] text-black/60 hover:text-black sm:right-8 sm:top-8"
           >
             Close · Esc
           </button>

@@ -1,48 +1,21 @@
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { Mascot } from "../../sketch/Mascot";
-import { SketchBox } from "../../sketch/ui";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
-/** The visitor's question: a hand-drawn bubble on the right. */
+/** The visitor's question: a plain bubble on the right, like in a chat app. */
 export function Question({ children }: { children: ReactNode }) {
   return (
     <div className="flex justify-end">
-      <SketchBox
-        fill="color-mix(in oklch, var(--marker) 70%, var(--card))"
-        className="max-w-[85%] rounded-sm px-5 py-3 font-hand text-[20px] leading-snug text-foreground sm:text-[22px]"
-      >
+      <p className="max-w-[85%] rounded-2xl rounded-br-md bg-foreground/[0.06] px-4 py-2.5 text-[15px] leading-relaxed">
         {children}
-      </SketchBox>
+      </p>
     </div>
   );
 }
 
-/** A plain chat turn without a drawing: the question and an answer made of any content. */
-export function Exchange({ prompt, children }: { prompt: string; children: ReactNode }) {
+/** Claude's side of the chat: a small mark instead of an avatar. */
+export function Avatar() {
   return (
-    <div className="relative">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.5 }}
-        transition={{ duration: 0.5, ease }}
-      >
-        <Question>{prompt}</Question>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.6, delay: 0.25, ease }}
-        className="mt-6 flex items-start gap-3"
-      >
-        <Mascot size={26} bubble={false} interactive={false} className="mt-0.5 shrink-0" />
-        <div className="min-w-0 flex-1 text-[16px] leading-relaxed text-foreground sm:text-[17px]">
-          {children}
-        </div>
-      </motion.div>
-    </div>
+    <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full border border-border-strong bg-card">
+      <span className="size-2 rounded-full bg-accent" />
+    </span>
   );
 }

@@ -17,9 +17,9 @@ export function Logo({ href = "/", className = "" }: { href?: string; className?
   return (
     <a
       href={href}
-      className={`group flex items-center gap-2 font-hand text-[26px] font-bold leading-none ${className}`}
+      className={`cursor-target flex items-center gap-2 text-[17px] font-semibold tracking-[-0.02em] ${className}`}
     >
-      <LogoMark className="size-8 transition-transform duration-300 group-hover:-rotate-12" />
+      <LogoMark className="size-6" />
       Sketchy
     </a>
   );

@@ -55,7 +55,7 @@ export function Docs({ header }: { header?: ReactNode }) {
             <a
               key={id}
               href={`#${id}`}
-              className={`relative rounded-md py-1.5 pl-3 transition-colors ${
+              className={`cursor-target relative rounded-md py-1.5 pl-3 transition-colors ${
                 active === id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -72,7 +72,7 @@ export function Docs({ header }: { header?: ReactNode }) {
 
       <article className="prose-docs min-w-0 max-w-[740px]">
         {header}
-        <h1 id="introduction" className="scroll-mt-28 font-hand text-[48px] font-bold leading-tight">
+        <h1 id="introduction" className="scroll-mt-28 text-[40px] font-semibold tracking-[-0.04em]">
           Sketchy documentation
         </h1>
         <p>

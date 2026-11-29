@@ -1,2 +1,2 @@
 export const TAGLINE =
-  "Open source and free: Sketchy lets your AI draw while it explains, right inside the chat of Claude, Cursor or VS Code. Diagrams, experiments, repairs and charts, with steps you click through. The AI decides what to draw. Sketchy decides where.";
+  "Sketchy lets Claude, Cursor and VS Code draw while they explain: diagrams, experiments, repairs and charts, right inside the chat, with steps you click through.";

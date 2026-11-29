@@ -1,6 +1,5 @@
 import { motion } from "motion/react";
-import { PAGE_THEMES, setPageTheme, usePageTheme } from "../../sketch/store";
-import { SketchButton, Tape } from "../../sketch/ui";
+import { Tape } from "../../sketch/ui";
 
 type Tile = { src: string; title: string; text: string };
 
@@ -54,7 +53,7 @@ export function Gallery() {
           whileHover={{ rotate: 0, y: -4, scale: 1.03 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ type: "spring", stiffness: 260, damping: 20, delay: (i % 3) * 0.05 }}
-          className="relative flex flex-col bg-white p-2 pb-3 shadow-[0_1px_0_rgb(0_0_0/0.08),0_12px_24px_-14px_rgb(0_0_0/0.35)]"
+          className="cursor-target relative flex flex-col bg-white p-2 pb-3 shadow-[0_1px_0_rgb(0_0_0/0.08),0_12px_24px_-14px_rgb(0_0_0/0.35)]"
         >
           <Tape className="-top-3 left-1/2 -translate-x-1/2" style={{ rotate: `${-TILT[i]! * 2}deg` }} />
           <span className="block aspect-[4/3] overflow-hidden border border-black/5 bg-[#fffdf7]">
@@ -73,34 +72,6 @@ export function Gallery() {
           </span>
         </motion.a>
       ))}
-    </div>
-  );
-}
-
-/** One line changes the drawing's paper; here it changes this whole page, too. */
-export function Themes() {
-  const theme = usePageTheme();
-  return (
-    <div className="mt-5">
-      <div className="flex flex-wrap gap-3" role="group" aria-label="Theme">
-        {PAGE_THEMES.map((t) => (
-          <SketchButton key={t} size="sm" pressed={t === theme} onClick={() => setPageTheme(t)}>
-            theme {t}
-          </SketchButton>
-        ))}
-      </div>
-      <div className="relative mt-6">
-        <Tape className="-top-3 left-8 -rotate-3" />
-        <Tape className="-top-3 right-8 rotate-6" />
-        <motion.img
-          key={theme}
-          initial={{ opacity: 0, rotate: -1 }}
-          animate={{ opacity: 1, rotate: 0 }}
-          src={`/gallery/theme-${theme}.png`}
-          alt={`A small request diagram in the ${theme} theme`}
-          className="block w-full shadow-[0_12px_30px_-16px_rgb(0_0_0/0.4)]"
-        />
-      </div>
     </div>
   );
 }
