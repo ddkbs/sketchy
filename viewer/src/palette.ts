@@ -16,6 +16,7 @@ export let GRID = THEMES.paper.grid;
 export let MARKER = THEMES.paper.marker;
 export let ANNOTATION = THEMES.paper.annotation;
 export let HIGHLIGHT = THEMES.paper.highlight;
+export let GLOW = THEMES.paper.glow;
 
 const listeners: (() => void)[] = [];
 
@@ -38,8 +39,10 @@ export function applyTheme(name: string | undefined): void {
   MARKER = t.marker;
   ANNOTATION = t.annotation;
   HIGHLIGHT = t.highlight;
+  GLOW = t.glow;
   MARK.red = HIGHLIGHT;
   MARK.blue = ANNOTATION;
+  MARK.green = GLOW;
   if (typeof document !== "undefined") {
     const root = document.documentElement.style;
     root.setProperty("--ink", INK);
@@ -54,7 +57,7 @@ export function applyTheme(name: string | undefined): void {
 export const MARK: Record<MarkColor, string> = {
   red: HIGHLIGHT,
   blue: ANNOTATION,
-  green: "#2f9e44",
+  green: GLOW,
   orange: "#f76707",
   purple: "#9c36b5",
   yellow: "#f5c400",
