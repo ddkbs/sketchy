@@ -30,7 +30,7 @@ export function frameAround(rects: Rect[], full: Box): Box {
   const y0 = Math.min(...rects.map((r) => r.y));
   const x1 = Math.max(...rects.map((r) => r.x + r.width));
   const y1 = Math.max(...rects.map((r) => r.y + r.height));
-  const pad = Math.max(40, 0.35 * Math.max(x1 - x0, y1 - y0));
+  const pad = Math.max(16, 0.25 * Math.max(x1 - x0, y1 - y0));
   let w = x1 - x0 + pad * 2;
   let h = y1 - y0 + pad * 2;
   const ratio = full.w / full.h;
