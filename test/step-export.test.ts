@@ -8,6 +8,7 @@ import { fillScene } from "../src/scene/fill.js";
 import { toSvgString } from "../viewer/src/export.js";
 import { renderScene } from "../viewer/src/render.js";
 import { freezeStep, pictureHtml } from "../viewer/src/step-export.js";
+import { HIGHLIGHT } from "../viewer/src/palette.js";
 import { applyStep } from "../viewer/src/steps.js";
 
 async function rendered(second = "b:circle") {
@@ -35,7 +36,7 @@ describe("step export", () => {
     freezeStep(scene, view, 1);
     const doc = new DOMParser().parseFromString(toSvgString(view.svg), "text/html");
     expect(doc.querySelector(".layer-marks")!.children.length).toBe(0);
-    const glowing = doc.querySelectorAll('[stroke="#2f9e44"]');
+    const glowing = doc.querySelectorAll(`[stroke="${HIGHLIGHT}"]`);
     expect(glowing.length).toBeGreaterThan(0);
     expect(doc.querySelector("[data-ink]")).toBeNull();
   });
@@ -46,7 +47,7 @@ describe("step export", () => {
     expect(view.svg.querySelector("[data-ink]")).not.toBeNull();
     const doc = new DOMParser().parseFromString(toSvgString(view.svg), "text/html");
     expect(doc.querySelector("[data-ink]")).toBeNull();
-    expect(doc.querySelector('[stroke="#2f9e44"]')).toBeNull();
+    expect(doc.querySelector(`[stroke="${HIGHLIGHT}"]`)).toBeNull();
   });
 
   it("writes an HTML page without scripts and with an escaped title", async () => {

@@ -116,7 +116,7 @@ export function drawHighlights(
     const path = pen.rc.path(
       roundedPath(e.points),
       opts(pen, `hl-${e.id}-${index}`, {
-        stroke: highlighter ? markerColor(mark) : MARK[mark?.color ?? (light ? "green" : "red")],
+        stroke: highlighter ? markerColor(mark) : MARK[mark?.color ?? "red"],
         strokeWidth: highlighter ? 12 : 2.6,
         roughness: highlighter ? 0.4 : 0.9,
       }),
@@ -129,14 +129,14 @@ export function drawHighlights(
     [...overlay.children].forEach((mark, i) => penIn(mark as SVGElement, 0.15 + i * 0.12, 0.5));
 }
 
-/** The glow a mark asks for: no style or a glow style lights up, in green unless colored. */
+/** The glow a mark asks for: no style or a glow style lights up, in the red pen unless colored. */
 function glowOf(
   mark: StepMark | undefined,
   fallback: GlowStyle = "glow",
 ): { color: string; style: GlowStyle } | undefined {
   const style = mark?.style ?? fallback;
   if (!GLOW_STYLES.includes(style)) return undefined;
-  return { color: MARK[mark?.color ?? "green"], style: style as GlowStyle };
+  return { color: MARK[mark?.color ?? "red"], style: style as GlowStyle };
 }
 
 const markerColor = (mark: StepMark | undefined) =>
@@ -156,10 +156,9 @@ function markRect(
   mark: StepMark | undefined,
 ): SVGElement[] {
   const { pen } = rendered;
-  // A pen box only when asked for; what cannot glow (a photo) is ringed in the glow color.
+  // A pen box only when asked for; what cannot glow (a photo) is ringed.
   const style = mark?.style && !GLOW_STYLES.includes(mark.style) ? mark.style : "circle";
-  const color =
-    MARK[mark?.color ?? (style === "circle" && mark?.style !== "circle" ? "green" : "red")];
+  const color = MARK[mark?.color ?? "red"];
   const ink = { stroke: color, strokeWidth: 2.4, roughness: 1.6, bowing: 2 };
   const cx = r.x + r.width / 2;
   const cy = r.y + r.height / 2;
