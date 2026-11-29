@@ -1,0 +1,65 @@
+import type { Pack } from "../../core/index.js";
+import { recipeBlock } from "./recipe.js";
+// Loading the pack puts its things on every stage.
+import "./things.js";
+
+/** Cooking on a stage: cookware, a stove and an oven, ingredients with states. */
+export const kitchen: Pack = {
+  manifest: {
+    name: "kitchen",
+    title: "Kitchen",
+    version: "1.0.0",
+    minCore: "0.3.0",
+    summary:
+      "cooking and recipes on a stage: pot, pan, bowl, stove, oven and ingredients that fill, heat, crack, melt and get chopped",
+    blocks: [
+      {
+        name: "recipe",
+        syntax: "recipe <id> [: title]",
+        summary:
+          "An ingredient card: serves <n>, then [- ]<amount> [unit] <name> [@<step>] [~ note]; ticks off what a step uses, scales with a servings slider.",
+      },
+    ],
+    docs: `Recipes are stages: put the cookware on the stove, the ingredients beside it, and let one @<n> line per step change what happens. Step N shows stage N.
+Cookware: pot, pan, bowl, glass, mug, plate, board, knife, spoon, whisk, stove (heat=0..3 lights the flames), oven (heat=1 makes it glow), table, timer.
+Containers take fill=60% and color=yellow (what is inside); pot takes lid=on.
+Ingredients: egg (state=cracked|fried|scrambled), butter (melted|sliced), onion, tomato, carrot, potato (chopped), cheese (grated), bread (sliced), apple (sliced), pasta (cooked), meat (cooked), garlic, flour, sugar, salt, milk, oil, lemon, herbs.
+Motion: fx=steam on a hot pot, fx=bubble on boiling water, fx=sizzle in a pan, fx=stir on a spoon in a pot. "@3 bowl b over p color=yellow" pours from b into p.
+Highlight the thing a step is about (k[p]); its lines glow.
+Put a recipe card next to the stage: "recipe r : Pancakes", "serves 2", then one ingredient per line ("200 g flour @1", "- a pinch of salt @2 ~ to taste"; multi-word lines without an amount start with "- "). @<step> ticks it off from that step on; r[2] lights the 2nd ingredient. Readers drag the servings slider and the amounts scale.`,
+    examples: [
+      {
+        title: "Scrambled eggs",
+        scene: `recipe r : Scrambled eggs
+serves 2
+4 eggs @2
+20 g butter @1
+- a pinch of salt @3 ~ to taste
+
+stage k
+stove s ~ Stove
+pan p on s
+butter u right of s ~ Butter
+bowl b right of u
+egg e1 in b
+egg e2 in b ~ Eggs
+@1 s heat=2
+@1 u in p state=melted
+@2 b over p color=yellow
+@2 e1 gone
+@2 e2 gone
+@2 p fill=40% color=yellow fx=sizzle
+@3 spoon w in p fx=stir
+@3 b right of s
+@4 s heat=0
+@4 p fx=steam
+
+step Heat the pan: Put the pan on the stove and melt a knob of butter. | k[s] k[u] r[2]
+step Pour in the eggs: Beat them in the bowl, then pour them into the pan. | k[b]:pulse r[1]
+step Stir: Keep the eggs moving so they set softly. | k[w]:wiggle r[3]
+step Off the heat: Take them off while they still look a little wet. | k[p]`,
+      },
+    ],
+  },
+  figures: [recipeBlock],
+};
