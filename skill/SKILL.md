@@ -61,7 +61,7 @@ group <id> <label> [in <parent group>]
 <id> <label> [@icon] [(shape)] [in <group>] [!accent|!muted] [~ hover text]
 <a> -> <b> [label] [!accent|!muted]      (--> dashed, <-> arrowheads on both ends)
 label <id>[.<pin>] <text>
-step <title>: <text> | <ids to highlight; edges as a->b> (by default the element's own lines glow green and arrows redraw; id:pulse|wiggle|trace|circle|underline|marker|arrow|box[:green|red|blue|orange|purple|yellow] lights or marks it another way)
+step <title>: <text> | <ids to highlight; edges as a->b> (by default the element's own lines glow red and arrows redraw; id:pulse|wiggle|trace|circle|underline|marker|arrow|box[:green|red|blue|orange|purple|yellow] lights or marks it another way)
 part <id> <type> [key=value] [caption]
 wire <part.pin> -> <part.pin> [red|black|blue|green|yellow|orange|purple|gray|white]
 draw <id> [WxH] [in <group>] [: title]    (free drawing, its shape lines follow)
