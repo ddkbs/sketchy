@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows
 - Stages (`stage` pack): real things placed by how they relate (`pan p on s`, `egg e in b`, `bowl b right of s`, `over`, `above`, `next to`), never by coordinates, drawn at about their real size. `@<n>` lines change a stage from step n on: things move and glide there, fill up, heat up, crack, melt, get chopped or leave; `over` tilts a thing above another and pours into it. Step N shows stage N by default. Looping effects keep moving in the viewer: steam, smoke, bubbles, sizzle, sparkle, stirring, spinning and flames that flicker. Anything without a drawing stands in as a Lucide icon (`@cheese c on b`).
 - Kitchen pack: pot, pan, bowl, glass, mug, plate, board, knife, spoon, whisk, stove with flames, oven, table, timer and ingredients with states (eggs crack, fry or scramble, butter melts, onions get chopped, pasta cooks …).
 - Recipe cards (`recipe <id>`): ingredients with amounts and units, ticked off in the step that uses them, scaled by a servings slider the reader drags.
-- Steps light things up: by default a highlighted element's own lines glow green for a moment and stay tinted, arrows redraw themselves, and new marks `pulse`, `wiggle` and `trace` join `circle`, `underline`, `marker`, `arrow` and `box`. Exported steps keep the glow.
+- Steps light things up: by default a highlighted element's own lines glow in the red pen for a moment and stay tinted, other colors on request, arrows redraw themselves, and new marks `pulse`, `wiggle` and `trace` join `circle`, `underline`, `marker`, `arrow` and `box`. Exported steps keep the glow.
 - A gallery for contributors: `npm run gallery` shows every pack example and showcase drawing on one local page, with steps and a theme switch.
 - Packs: Sketchy's blocks now come in packs with a manifest (name, blocks, layout rules, docs, examples): `general` as the fallback, `circuit`, `data`, `science`, `geo`, and the new `process` and `ui`. It stays one `sketch` tool; a block keyword finds its pack, `<pack>.<block>` works too, and `pack <name>` applies the pack's layout rules.
 - `help` and `help <pack>` as the whole scene return the pack docs, and the tool description lists the installed packs in one line.
@@ -31,7 +31,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Steps no longer draw a red box around what they are about; the element lights up instead (`id:box` still draws the box). Things that cannot glow, like photos, get a ring in the glow color.
+- Steps no longer draw a red box around what they are about; the element lights up instead (`id:box` still draws the box). Photos, which cannot glow, keep the red box.
 - Flowcharts stay on paper unless a theme is asked for, and read more cleanly: steps keep to their row, yes/no labels sit at the decision, loops run back below their lane, and lanes have tinted heads.
 - Exports draw the whole drawing afresh, so a zoomed map or folded timeline still exports complete and readable without scripts.
 
