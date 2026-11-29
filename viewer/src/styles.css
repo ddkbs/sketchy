@@ -16,11 +16,12 @@
   box-sizing: border-box;
 }
 
+/* The page takes the paper color: dark themes leave no light corners in the host's card. */
 html,
 body {
   margin: 0;
   padding: 0;
-  background: transparent;
+  background: var(--paper);
   font-family: var(--font);
   color: var(--ink);
 }
@@ -30,7 +31,8 @@ body {
   position: relative;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  /* Square: the host rounds its own card, a second rounding showed through at the corners. */
+  border-radius: var(--frame-radius, 0);
   overflow: hidden;
 }
 
