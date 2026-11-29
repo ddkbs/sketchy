@@ -395,7 +395,9 @@ function packHeader(line: string, fail: (why: string) => never): SceneFigure | u
   const data = found.block.create(m[3]!.trim(), { fail });
   return {
     ...strip({ id: m[2]!, group: m[4], title: m[5]?.trim() || undefined }),
-    spec: { kind: "pack", pack: found.pack, block: found.block.keyword, data },
+    spec: found.block.core
+      ? (data as SceneFigure["spec"])
+      : { kind: "pack", pack: found.pack, block: found.block.keyword, data },
   };
 }
 

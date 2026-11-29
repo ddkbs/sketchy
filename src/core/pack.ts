@@ -58,6 +58,12 @@ export type BlockContext = {
  */
 export type FigureBlock<Data = unknown> = {
   keyword: string;
+  /**
+   * `create` returns a core figure spec (a draw block, say) that the core
+   * parses and lays out itself. Declarative packs use this, so their blocks
+   * also work where the pack is not installed, like the viewer.
+   */
+  core?: boolean;
   /** Data for a fresh block; `args` is the header text between the id and `in`/`:`. */
   create(args: string, ctx: BlockContext): Data;
   /** Reads one content line; false when the line does not belong to the block. */
