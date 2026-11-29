@@ -1,4 +1,4 @@
-// Converts the Kalam WOFF files to TrueType for the server-side renderer:
+// Converts the font WOFF files (Kalam, Patrick Hand, Inter, Nunito) to TrueType for the server-side renderer:
 // resvg reads TrueType and OpenType, not WOFF.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,9 +6,19 @@ import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const source = join(root, "node_modules", "@fontsource", "kalam", "files");
 const target = join(root, "build", "fonts");
-const FILES = ["latin-400", "latin-700", "latin-ext-400", "latin-ext-700"];
+/** [Fontsource package, file stem]; the file name keeps the stem. */
+const FILES = [
+  ...["latin-400", "latin-700", "latin-ext-400", "latin-ext-700"].map((f) => [
+    "kalam",
+    `kalam-${f}`,
+  ]),
+  ["patrick-hand", "patrick-hand-latin-400"],
+  ["inter", "inter-latin-400"],
+  ["inter", "inter-latin-700"],
+  ["nunito", "nunito-latin-400"],
+  ["nunito", "nunito-latin-700"],
+];
 
 /** WOFF 1.0 is the TrueType tables, each zlib-compressed; this unpacks them. */
 function woffToSfnt(woff) {
@@ -51,8 +61,10 @@ function woffToSfnt(woff) {
 }
 
 mkdirSync(target, { recursive: true });
-for (const name of FILES) {
-  const woff = readFileSync(join(source, `kalam-${name}-normal.woff`));
-  writeFileSync(join(target, `kalam-${name}.ttf`), woffToSfnt(woff));
+for (const [pkg, stem] of FILES) {
+  const woff = readFileSync(
+    join(root, "node_modules", "@fontsource", pkg, "files", `${stem}-normal.woff`),
+  );
+  writeFileSync(join(target, `${stem}.ttf`), woffToSfnt(woff));
 }
 console.log(`fonts: ${FILES.length} TrueType files in build/fonts`);
