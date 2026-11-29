@@ -42,6 +42,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc -p viewer/tsconfig.json && tsc -p skill/tsconfig.json && tsc -p web/tsconfig.json && tsc -p claude-code/tsconfig.json",
     "preview": "tsx scripts/preview-data.ts && vite",
+    "gallery": "tsx scripts/gallery-data.ts && vite --port 5180 --strictPort --open /gallery.html",
+    "gallery:data": "tsx scripts/gallery-data.ts",
     "screenshots": "tsx scripts/screenshots.ts",
     "docs:packs": "tsx scripts/pack-docs.ts && prettier --write docs/packs.md",
     "format": "prettier --write .",
