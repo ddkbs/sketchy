@@ -3,7 +3,7 @@ import { z } from "zod";
 import { layoutScene } from "../src/layout/index.js";
 import { PartIndex } from "../src/parts/index.js";
 import { SceneBuilder } from "../src/scene/builder.js";
-import { parseCompact } from "../src/scene/compact.js";
+import { parseCompact, withNotes } from "../src/scene/compact.js";
 import { fillScene, type SketchInput } from "../src/scene/fill.js";
 import { imageInfo } from "../src/scene/image-size.js";
 import { resolvePhotos } from "../src/scene/photos.js";
@@ -51,7 +51,10 @@ try {
     };
   });
   const builder = new SceneBuilder(parts);
-  await fillScene(builder, input);
+  // A misspelled block often explains a later error, so the notes travel along.
+  await fillScene(builder, input).catch((error: unknown) => {
+    throw withNotes(error, (input as { notes?: string[] }).notes);
+  });
 
   const laidOut = await layoutScene(builder.scene, parts);
   const template = readFileSync(new URL("./viewer.html", import.meta.url), "utf8");

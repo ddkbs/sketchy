@@ -110,7 +110,20 @@ export function parseCompact(source: string): CompactScene {
   // line, "end" or a line that does not belong to it.
   let block: SceneFigure | undefined;
   const hints: { id: string; text: string }[] = [];
-  source.split("\n").forEach((raw, index) => {
+  /** Lines that ended a plot or chart block and fell back to a box. */
+  const strays: string[] = [];
+  const lines = source.split("\n");
+  try {
+    lines.forEach((raw, index) => parseLine(raw, index));
+  } catch (error) {
+    // A later slip often follows from the misspelled block; say both at once.
+    throw withNotes(error, pendingHints());
+  }
+  function pendingHints(): string[] {
+    const used = new Set(scene.edges.flatMap((e) => [e.from, e.to]));
+    return hints.filter((h) => !used.has(h.id)).map((h) => h.text);
+  }
+  function parseLine(raw: string, index: number): void {
     const line = raw.trim();
     if (!line) {
       // Models space out their drawings; only a line that is no shape ends those.
@@ -120,12 +133,14 @@ export function parseCompact(source: string): CompactScene {
     const fail = (why: string): never => {
       throw new SceneError(`Line ${index + 1} ("${line}"): ${why}`);
     };
+    let closed: SceneFigure | undefined;
     if (block) {
       if (line === "end") {
         block = undefined;
         return;
       }
       if (figureLine(block, line, scene, fail)) return;
+      closed = block;
       block = undefined;
     }
     // Block closers some models add out of habit carry no meaning here.
@@ -260,24 +275,71 @@ export function parseCompact(source: string): CompactScene {
       return;
     }
     const node = parseNode(line, fail);
-    // A block header names a lower-case id ("bar b"), a node a label ("Cart Shopping cart").
-    const hint = /^\S+\s+[a-z0-9_-]+(\s*:.*)?$/.test(line) ? registry.suggest(head!) : undefined;
+    const hint = blockHint(line);
     if (hint)
-      hints.push({
-        id: node.id,
-        text: `"${head}" is no block, so it became a box; did you mean "${hint.keyword}" (pack ${hint.pack})?`,
-      });
+      hints.push({ id: node.id, text: `"${head}" is no block, so it became a box; ${hint}` });
+    else if (closed && (closed.spec.kind === "plot" || closed.spec.kind === "chart"))
+      strays.push(
+        `"${line}" is no ${closed.spec.kind} line, so it ended ${closed.id} and became a box (${closed.spec.kind === "plot" ? PLOT_LINES : CHART_LINES})`,
+      );
     scene.nodes.push(node);
-  });
+  }
   // A word that is used as a node elsewhere was meant as a node.
-  const used = new Set(scene.edges.flatMap((e) => [e.from, e.to]));
-  const notes = hints.filter((h) => !used.has(h.id)).map((h) => h.text);
+  const notes = [...pendingHints(), ...strays];
   if (notes.length) scene.notes = notes;
   for (const name of scene.packs ?? []) {
     const rules = registry.pack(name)?.manifest.layout;
     if (rules?.direction && !scene.direction) scene.direction = rules.direction;
   }
   return scene;
+}
+
+const PLOT_LINES =
+  "plot lines: x <min>..<max>, y <min>..<max>, fn <f(x)>, y = <f(x)>, curve, point, slider, area, vline, hline, arrow";
+const CHART_LINES = "chart rows: <label> | <number>, or series, x, y, unit";
+
+/**
+ * "did you mean" for a line that looks like a misspelled block header:
+ * a lower-case word, a lower-case id, maybe arguments and a title
+ * ("wirefram w phone", "molecul m CCO : Ethanol"). Node lines carry a label
+ * ("Cart Shopping cart"), and arguments must suit the suggested block.
+ */
+function blockHint(line: string): string | undefined {
+  const m = line.match(new RegExp(`^([a-z][a-z0-9_.-]*)\\s+(${ID})(?:\\s+([^:]*?))?\\s*(?::.*)?$`));
+  if (!m || !/^[a-z0-9_-]+$/.test(m[2]!)) return undefined;
+  const head = m[1]!;
+  const id = m[2]!;
+  const args = m[3]?.trim() ?? "";
+  const accepts = (keyword: string, value: string): boolean => {
+    const found = registry.figure(keyword);
+    // Blocks the core parses itself: a size for drawings, values for data structures.
+    if (!found) return !value || /^\d+(\.\d+)?x\d+(\.\d+)?$/.test(value) || value.startsWith("=");
+    try {
+      found.block.create(value, {
+        fail: (why) => {
+          throw new SceneError(why);
+        },
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const near = registry.suggest(head);
+  if (near && (!args || accepts(near.keyword, args)))
+    return `did you mean "${near.keyword}" (pack ${near.pack})?`;
+  // "bar b : Sales" names the chart type instead of the block.
+  if (!args && registry.figure("chart") && accepts("chart", head))
+    return `did you mean "chart ${id} ${head}" (pack ${registry.ownerOf("chart")})?`;
+  return undefined;
+}
+
+/** Adds "did you mean" notes to a scene error, which they may well explain. */
+export function withNotes(error: unknown, notes: string[] | undefined): unknown {
+  if (!(error instanceof SceneError) || !notes?.length) return error;
+  const extra = new SceneError(`${error.message} Note: ${notes.join(" ")}`);
+  extra.stack = error.stack;
+  return extra;
 }
 
 // ------------------------------------------------------------------ figures

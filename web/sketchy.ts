@@ -2,7 +2,7 @@ import { z } from "zod";
 import { layoutScene } from "../src/layout/index.js";
 import { PartIndex } from "../src/parts/index.js";
 import { SceneBuilder } from "../src/scene/builder.js";
-import { parseCompact } from "../src/scene/compact.js";
+import { parseCompact, withNotes } from "../src/scene/compact.js";
 import { fillScene, type SketchInput } from "../src/scene/fill.js";
 import { sketchShape } from "../src/tools/schemas.js";
 import { ALL_FONT_CSS } from "../viewer/src/fonts.js";
@@ -100,7 +100,10 @@ export async function draw(target: HTMLElement | string, scene: unknown): Promis
       loadIcons(icons),
     ]);
     const builder = new SceneBuilder(parts);
-    await fillScene(builder, input);
+    // A misspelled block often explains a later error, so the notes travel along.
+    await fillScene(builder, input).catch((error: unknown) => {
+      throw withNotes(error, (input as { notes?: string[] }).notes);
+    });
     const laidOut = await layoutScene(builder.scene, parts);
     mountScene(root, laidOut, {
       openLink(url) {

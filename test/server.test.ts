@@ -118,6 +118,14 @@ describe("edit_sketch", () => {
     expect(textOf(result)).toMatch(/Sketchy noticed: "chrt" is no block.*"chart" \(pack data\)/);
   });
 
+  it("adds the hint to an error it may explain, without doubled punctuation", async () => {
+    const failed = await callCompact("sketch", { scene: "flowchrt f\ns -> e" });
+    expect(failed.isError).toBe(true);
+    expect(textOf(failed)).toMatch(/There is no node.*Note: "flowchrt" is no block.*"flowchart"/);
+    const noted = await callCompact("sketch", { scene: "wirefram w phone" });
+    expect(textOf(noted)).toMatch(/\(pack ui\)\? If that/);
+  });
+
   it("asks for a whole scene when there is nothing to change", async () => {
     const result = await callCompact("edit_sketch", { changes: "a Alpha" });
     expect(result.isError).toBe(true);

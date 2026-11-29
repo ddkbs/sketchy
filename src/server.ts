@@ -22,7 +22,7 @@ import {
   PATTERNS,
 } from "./patterns.js";
 import { applyPatch } from "./scene/patch.js";
-import { parseCompact, type CompactScene } from "./scene/compact.js";
+import { parseCompact, withNotes, type CompactScene } from "./scene/compact.js";
 import { SceneBuilder, SceneError } from "./scene/builder.js";
 import { fillScene, type SketchInput } from "./scene/fill.js";
 import { suggestIcons } from "./icons.js";
@@ -147,7 +147,7 @@ export function createServer(options: ServerOptions): McpServer {
         : await unseen(laidOut, summary)) +
       (canvases.length ? ` Photo canvases (shapes use these units): ${canvases.join(", ")}.` : "") +
       (issues.length
-        ? ` Sketchy noticed: ${issues.join("; ")}. If that spoils the picture, fix it with ${options.compact ? "edit_sketch" : "another sketch call"} (move or resize those shapes) before explaining.`
+        ? ` Sketchy noticed: ${issues.join("; ")}${/[.?!]$/.test(issues.at(-1)!) ? "" : "."} If that spoils the picture, fix it with ${options.compact ? "edit_sketch" : "another sketch call"} (move or resize those shapes) before explaining.`
         : "");
     const attached = views.attach(laidOut);
     // The plugin reads the drawing from these files; the paths are all it adds.
@@ -191,7 +191,7 @@ export function createServer(options: ServerOptions): McpServer {
       await resolvePhotos(input, photos?.photo);
       await fillScene(builder, input, photos ? (id) => photos.sceneImage(id) : undefined);
     } catch (error) {
-      return failFrom(error);
+      return failFrom(withNotes(error, notes));
     }
     return render(notes);
   };
