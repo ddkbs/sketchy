@@ -124,4 +124,17 @@ Learning
 -- Projects
 - Teaching`,
   },
+  {
+    section: "Ready-made shapes",
+    title: "Pyramid and funnel",
+    scene: `pyramid p : Needs
+Growth
+Belonging
+Safety
+
+funnel f : Sales
+Visitors
+Sign-ups
+Customers`,
+  },
 ];
