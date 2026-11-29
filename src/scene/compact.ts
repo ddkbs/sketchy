@@ -3,8 +3,6 @@ import { isTheme, registry, THEME_NAMES } from "../core/index.js";
 import "../packs/index.js";
 import { parseTree, parseValues } from "../packs/general/structures.js";
 import { emptyDraw, parseDrawLine } from "../packs/general/draw.js";
-import { emptyMap, MAP_REGIONS, parseMapLine, regionBox } from "../packs/geo/map.js";
-import { parseSmiles, SmilesError } from "../packs/science/molecule.js";
 import { emptyTemplate, parseTemplateLine, TEMPLATE_KINDS } from "../packs/general/templates.js";
 import { splitTop } from "../figures/expr.js";
 import type {
@@ -322,35 +320,6 @@ function figureHeader(line: string, fail: (why: string) => never): SceneFigure |
     };
   }
   m = line.match(
-    new RegExp(
-      `^molecule\\s+(${ID})\\s+(\\S+?)(\\s+full)?(?:\\s+in\\s+(${ID}))?\\s*(?::\\s*(.*))?$`,
-    ),
-  );
-  if (m) {
-    try {
-      parseSmiles(m[2]!);
-    } catch (error) {
-      if (error instanceof SmilesError) return fail(error.message);
-      throw error;
-    }
-    return {
-      ...strip({ id: m[1]!, group: m[4], title: m[5]?.trim() || undefined }),
-      spec: { kind: "molecule", smiles: m[2]!, ...(m[3] ? { full: true } : {}) },
-    };
-  }
-  m = line.match(new RegExp(`^map\\s+(${ID})(?:\\s+(?!in\\s)([^\\s:]+))?${tail}$`));
-  if (m) {
-    const region = m[2] ?? "world";
-    if (!regionBox(region))
-      return fail(
-        `unknown map region "${region}"; use ${Object.keys(MAP_REGIONS).join(", ")}, a country, or west,south,east,north`,
-      );
-    return {
-      ...strip({ id: m[1]!, group: m[3], title: m[4]?.trim() || undefined }),
-      spec: emptyMap(region),
-    };
-  }
-  m = line.match(
     new RegExp(`^draw\\s+(${ID})(?:\\s+(\\d+(?:\\.\\d+)?)x(\\d+(?:\\.\\d+)?))?${tail}$`),
   );
   if (m) {
@@ -431,8 +400,9 @@ function figureLine(
   const s = fig.spec;
   if (s.kind === "draw") return parseDrawLine(s, line, fail);
   if (s.kind === "template") return !endsTemplate(line) && parseTemplateLine(s, line, fail);
-  if (s.kind === "map") return !endsTemplate(line) && parseMapLine(s, line, fail);
-  if (s.kind === "molecule") return false;
+  // Core figures that a pack parses (maps, molecules).
+  const owner = registry.coreBlock(s.kind);
+  if (owner) return !endsTemplate(line) && owner.line(s, line, { fail });
   if (s.kind === "pack") {
     // Arrows go to the block first: it keeps those between its own items.
     if (endsTemplate(line) && !EDGE.test(line)) return false;

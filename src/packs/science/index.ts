@@ -1,4 +1,5 @@
 import type { Pack } from "../../core/index.js";
+import { moleculeBlock } from "./block.js";
 import type { MoleculeSpec } from "../../figures/types.js";
 import { layoutMoleculeFigure } from "./molecule.js";
 
@@ -22,6 +23,7 @@ export const science: Pack = {
 Physics and geometry: a general draw block with arrow (forces), angle, measure, brace and axes lines, plus sliders for motion.`,
     examples: [{ title: "Ethanol", scene: "molecule eth CCO : Ethanol" }],
   },
+  figures: [moleculeBlock],
   layouts: {
     molecule: (fig) => layoutMoleculeFigure(fig.id, fig.spec as MoleculeSpec, fig.title),
   },
