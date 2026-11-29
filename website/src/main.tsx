@@ -1,9 +1,10 @@
 import { createRoot } from "react-dom/client";
+import "@fontsource/kalam/400.css";
+import "@fontsource/kalam/700.css";
 import "./index.css";
 import App from "./App";
 
-document.documentElement.style.setProperty("--accent", "#ef5444");
 const page = location.pathname.replace(/\/$/, "").endsWith("/docs") ? "docs" : "home";
 
-// No StrictMode: its double mount would hand the WebGL backgrounds an already lost context.
+// No StrictMode: the demo viewer connects once per mount.
 createRoot(document.getElementById("root")!).render(<App page={page} />);

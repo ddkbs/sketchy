@@ -1,29 +1,14 @@
-/**
- * The Sketchy mark: contour lines around a summit inside target brackets, echoing the
- * topographic background and the cursor. The summit takes the accent colour.
- */
+/** The Sketchy mark: a little pencil, drawn at an angle, its tip on the page. */
 export function LogoMark({ className = "size-6" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 100 100" fill="none" className={className} aria-hidden>
-      <path
-        d="M8 30V14a6 6 0 0 1 6-6h16M70 8h16a6 6 0 0 1 6 6v16M92 70v16a6 6 0 0 1-6 6H70M30 92H14a6 6 0 0 1-6-6V70"
-        stroke="currentColor"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      <path
-        d="M50 22c15 0 30 9 29 26s-12 30-30 30-28-11-28-27 14-29 29-29Z"
-        stroke="currentColor"
-        strokeOpacity=".45"
-        strokeWidth="5"
-      />
-      <path
-        d="M51 34c9 0 17 6 16 15s-8 17-17 17-15-7-15-15 7-17 16-17Z"
-        stroke="currentColor"
-        strokeOpacity=".75"
-        strokeWidth="5"
-      />
-      <circle cx="51" cy="50" r="7.5" fill="var(--accent)" />
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden>
+      <g stroke="#1d1d1f" strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M4 28l2.6-8.2L21.4 5a2.8 2.8 0 0 1 4 0l1.6 1.6a2.8 2.8 0 0 1 0 4L12.2 25.4z" fill="#ffd54a" />
+        <path d="M4 28l2.6-8.2 5.6 5.6z" fill="#f3d6a4" />
+        <path d="M4 28l1.1-3.5 2.4 2.4z" fill="#1d1d1f" />
+        <path d="M21.4 5a2.8 2.8 0 0 1 4 0l1.6 1.6a2.8 2.8 0 0 1 0 4l-1.8 1.8-5.6-5.6z" fill="#f4a3b4" />
+      </g>
+      <path d="M3 30.5c4-1.2 8-.4 12-1.2" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -32,9 +17,9 @@ export function Logo({ href = "/", className = "" }: { href?: string; className?
   return (
     <a
       href={href}
-      className={`flex items-center gap-2 text-[18px] font-semibold tracking-[-0.03em] ${className}`}
+      className={`group flex items-center gap-2 font-hand text-[26px] font-bold leading-none ${className}`}
     >
-      <LogoMark className="size-6" />
+      <LogoMark className="size-8 transition-transform duration-300 group-hover:-rotate-12" />
       Sketchy
     </a>
   );

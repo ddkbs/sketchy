@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
-import { useState } from "react";
+import { PAGE_THEMES, setPageTheme, usePageTheme } from "../../sketch/store";
+import { SketchButton, Tape } from "../../sketch/ui";
 
 type Tile = { src: string; title: string; text: string };
 
@@ -37,73 +38,67 @@ const TILES: Tile[] = [
   },
 ];
 
-const THEMES = ["paper", "whiteboard", "blueprint", "chalk"] as const;
+const TILT = [-2.2, 1.6, -1.2, 2, -1.8, 1.2];
 
 export function Gallery() {
   return (
-    <div className="mt-5">
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {TILES.map((t, i) => (
-          <motion.a
-            key={t.src}
-            href={t.src}
-            target="_blank"
-            rel="noreferrer"
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.45, delay: (i % 3) * 0.06 }}
-            className="cursor-target group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] transition-colors hover:border-white/25"
-          >
-            <span className="block aspect-[4/3] overflow-hidden bg-paper">
-              <img
-                src={t.src}
-                alt={`${t.title}: ${t.text}`}
-                loading="lazy"
-                className="size-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-            </span>
-            <span className="block px-3 py-2.5">
-              <span className="block text-[13.5px] font-medium text-foreground">{t.title}</span>
-              <span className="block text-[12.5px] leading-snug text-muted-foreground">
-                {t.text}
-              </span>
-            </span>
-          </motion.a>
-        ))}
-      </div>
+    <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6">
+      {TILES.map((t, i) => (
+        <motion.a
+          key={t.src}
+          href={t.src}
+          target="_blank"
+          rel="noreferrer"
+          initial={{ opacity: 0, y: 14, rotate: 0 }}
+          whileInView={{ opacity: 1, y: 0, rotate: TILT[i] }}
+          whileHover={{ rotate: 0, y: -4, scale: 1.03 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 260, damping: 20, delay: (i % 3) * 0.05 }}
+          className="relative flex flex-col bg-white p-2 pb-3 shadow-[0_1px_0_rgb(0_0_0/0.08),0_12px_24px_-14px_rgb(0_0_0/0.35)]"
+        >
+          <Tape className="-top-3 left-1/2 -translate-x-1/2" style={{ rotate: `${-TILT[i]! * 2}deg` }} />
+          <span className="block aspect-[4/3] overflow-hidden border border-black/5 bg-[#fffdf7]">
+            <img
+              src={t.src}
+              alt={`${t.title}: ${t.text}`}
+              loading="lazy"
+              className="size-full object-contain p-1"
+            />
+          </span>
+          <span className="mt-2 block px-1 font-hand text-[19px] font-bold leading-tight text-[#1d1d1f]">
+            {t.title}
+          </span>
+          <span className="block px-1 font-hand text-[15px] leading-snug text-[#5c5f66]">
+            {t.text}
+          </span>
+        </motion.a>
+      ))}
     </div>
   );
 }
 
-/** One drawing, four looks: the reader picks the theme. */
+/** One line changes the drawing's paper; here it changes this whole page, too. */
 export function Themes() {
-  const [theme, setTheme] = useState<(typeof THEMES)[number]>("blueprint");
+  const theme = usePageTheme();
   return (
     <div className="mt-5">
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Theme">
-        {THEMES.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTheme(t)}
-            aria-pressed={t === theme}
-            className={`cursor-target rounded-full border px-3 py-1 font-mono text-[12.5px] transition-colors ${
-              t === theme
-                ? "border-accent/50 bg-accent/[0.14] text-foreground"
-                : "border-white/10 text-muted-foreground hover:text-foreground"
-            }`}
-          >
+      <div className="flex flex-wrap gap-3" role="group" aria-label="Theme">
+        {PAGE_THEMES.map((t) => (
+          <SketchButton key={t} size="sm" pressed={t === theme} onClick={() => setPageTheme(t)}>
             theme {t}
-          </button>
+          </SketchButton>
         ))}
       </div>
-      <div className="mt-3 overflow-hidden rounded-xl border border-white/10">
-        <img
+      <div className="relative mt-6">
+        <Tape className="-top-3 left-8 -rotate-3" />
+        <Tape className="-top-3 right-8 rotate-6" />
+        <motion.img
           key={theme}
+          initial={{ opacity: 0, rotate: -1 }}
+          animate={{ opacity: 1, rotate: 0 }}
           src={`/gallery/theme-${theme}.png`}
           alt={`A small request diagram in the ${theme} theme`}
-          className="block w-full"
+          className="block w-full shadow-[0_12px_30px_-16px_rgb(0_0_0/0.4)]"
         />
       </div>
     </div>

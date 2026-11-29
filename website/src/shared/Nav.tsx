@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Rough } from "../sketch/Rough";
+import { SketchButton } from "../sketch/ui";
 import { formatStars, REPO_URL, useRepoInfo } from "./lib";
 import { Logo } from "./Logo";
 
@@ -10,45 +12,29 @@ export function GithubIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-/** "Star on GitHub" with a light sweep on hover and the star turning gold; the count is live from the GitHub API. */
+/** "Star on GitHub" as a hand-drawn button; the count is live from the GitHub API. */
 export function GithubButton({
-  className = "",
+  size = "sm",
   labelClassName = "",
 }: {
-  className?: string;
+  size?: "sm" | "md" | "lg";
   labelClassName?: string;
 }) {
   const { stars } = useRepoInfo();
   return (
-    <a
-      href={REPO_URL}
-      target="_blank"
-      rel="noreferrer"
-      className={`cursor-target group relative inline-flex h-9 items-center justify-center gap-2 overflow-hidden whitespace-pre rounded-md border border-border-strong bg-[#111114] px-4 text-sm font-medium text-white shadow transition-all duration-300 ease-out hover:bg-[#16161a] hover:ring-2 hover:ring-white/25 hover:ring-offset-2 hover:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${className}`}
-    >
-      <span className="absolute right-0 -mt-12 h-32 w-8 translate-x-12 rotate-12 bg-white opacity-10 transition-all duration-1000 ease-out group-hover:-translate-x-48" />
-      <span className="flex items-center">
-        <GithubIcon size={16} />
-        <span className={`ml-1.5 ${labelClassName}`}>Star on GitHub</span>
-      </span>
-      <span className="ml-1 flex items-center gap-1">
-        <svg
-          className="size-4 text-faint transition-all duration-300 group-hover:text-yellow-300"
-          aria-hidden
-          fill="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            clipRule="evenodd"
-            fillRule="evenodd"
-            d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z"
-          />
-        </svg>
-        <span className="inline-block font-mono tabular-nums tracking-wider empty:hidden">
-          {stars ? formatStars(stars) : ""}
-        </span>
-      </span>
-    </a>
+    <SketchButton href={REPO_URL} target="_blank" size={size} label="Star Sketchy on GitHub">
+      <GithubIcon size={size === "lg" ? 20 : 16} />
+      <span className={labelClassName}>Star</span>
+      <svg
+        className="size-4 text-faint transition-colors duration-300 group-hover:text-[#f0b400]"
+        aria-hidden
+        fill="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" />
+      </svg>
+      {stars ? <span className="tabular-nums">{formatStars(stars)}</span> : null}
+    </SketchButton>
   );
 }
 
@@ -62,22 +48,21 @@ export function Nav({ home, docs, cta }: { home: string; docs: string; cta?: Rea
   }, []);
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-border bg-background/70 backdrop-blur-xl"
-          : "border-b border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 isolate transition-colors duration-300 ${
+        scrolled ? "bg-background/90 backdrop-blur-sm" : ""
       }`}
     >
+      {scrolled && <Rough shape="underline" strokeWidth={1.4} roughness={1.6} inset={0} />}
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-5">
-        <Logo href={home} className="cursor-target" />
-        <nav className="flex items-center gap-1 text-[14px] text-muted-foreground">
+        <Logo href={home} />
+        <nav className="flex items-center gap-2 text-foreground">
           <a
             href={docs}
-            className="cursor-target rounded-md px-3 py-1.5 transition-colors hover:text-foreground"
+            className="relative isolate px-3 py-1.5 font-hand text-[19px] font-bold hover:text-accent"
           >
             Docs
           </a>
-          <GithubButton className="ml-1 px-3 sm:px-4" labelClassName="max-sm:hidden" />
+          <GithubButton labelClassName="max-sm:hidden" />
           {cta && <div className="ml-1 hidden sm:block">{cta}</div>}
         </nav>
       </div>

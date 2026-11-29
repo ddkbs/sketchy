@@ -1,7 +1,23 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { Mascot } from "../../sketch/Mascot";
+import { SketchBox } from "../../sketch/ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+
+/** The visitor's question: a hand-drawn bubble on the right. */
+export function Question({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex justify-end">
+      <SketchBox
+        fill="color-mix(in oklch, var(--marker) 70%, var(--card))"
+        className="max-w-[85%] rounded-sm px-5 py-3 font-hand text-[20px] leading-snug text-foreground sm:text-[22px]"
+      >
+        {children}
+      </SketchBox>
+    </div>
+  );
+}
 
 /** A plain chat turn without a drawing: the question and an answer made of any content. */
 export function Exchange({ prompt, children }: { prompt: string; children: ReactNode }) {
@@ -12,11 +28,8 @@ export function Exchange({ prompt, children }: { prompt: string; children: React
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.5 }}
         transition={{ duration: 0.5, ease }}
-        className="flex justify-end"
       >
-        <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-white/[0.09] px-4 py-2.5 text-[15px] sm:text-[16px]">
-          {prompt}
-        </p>
+        <Question>{prompt}</Question>
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: 14 }}
@@ -25,10 +38,8 @@ export function Exchange({ prompt, children }: { prompt: string; children: React
         transition={{ duration: 0.6, delay: 0.25, ease }}
         className="mt-6 flex items-start gap-3"
       >
-        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-border-strong bg-white/[0.04]">
-          <span className="size-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
-        </span>
-        <div className="min-w-0 flex-1 text-[15px] leading-relaxed text-foreground/90 sm:text-[16px]">
+        <Mascot size={26} bubble={false} interactive={false} className="mt-0.5 shrink-0" />
+        <div className="min-w-0 flex-1 text-[16px] leading-relaxed text-foreground sm:text-[17px]">
           {children}
         </div>
       </motion.div>
