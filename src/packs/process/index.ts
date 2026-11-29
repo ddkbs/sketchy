@@ -18,8 +18,8 @@ export const processPack: Pack = {
         summary: "A flowchart; add lane lines for swimlanes (who does what).",
       },
     ],
-    docs: `Inside a flowchart, one line per item: start <id> [label], task <id> <label>, decision <id> <question>, io <id> <label> (input/output), event <id> <label>, timer <id> <label>, end <id> [label]. Arrows after the items: a -> b [label] (--> dashed). "lane <name>" puts the items below it into that swimlane.
-Sketchy ranks the items left to right along the arrows, keeps the first arrow out of a decision on the main line and routes loops underneath. Flowcharts stay on the default paper; write a theme line only when the user asks for that look. Every decision needs two ways out (yes/no). Steps circle items as f[pay] and reveal them in order with f=3.`,
+    docs: `Inside a flowchart, one line per item: start <id> [label], task <id> <label>, decision <id> <question>, io <id> <label> (input/output), event <id> <label>, timer <id> <label>, end <id> [label]. Any item may end with !accent or !muted and "~ small print" shown under its label. Arrows after the items: a -> b [label] (--> dashed). "lane <name>" puts the items below it into that swimlane.
+Sketchy ranks the items left to right along the arrows, keeps the first arrow out of a decision on the main line and routes loops underneath. Flowcharts stay on the default paper; write a theme line only when the user asks for that look. Every decision needs two ways out (yes/no). Steps light items up as f[pay] and reveal them in order with f=3.`,
     examples: [
       {
         title: "Order",
