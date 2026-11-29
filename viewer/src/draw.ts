@@ -35,6 +35,15 @@ export function opts(pen: Pen, id: string, extra: Options = {}): Options {
   return { ...pen.base, seed: seedFor(id), ...extra };
 }
 
+/**
+ * Puts icon markup into a group. Self-closing tags are opened and closed
+ * first: the small DOM the server renders with parses innerHTML as HTML,
+ * where "<path/><circle/>" would nest the circle inside the path.
+ */
+export function setSvgBody(g: Element, body: string): void {
+  g.innerHTML = body.replace(/<([a-zA-Z][\w:-]*)([^<>]*?)\s*\/>/g, "<$1$2></$1>");
+}
+
 export function el<K extends keyof SVGElementTagNameMap>(
   tag: K,
   attrs: Record<string, string | number | undefined> = {},

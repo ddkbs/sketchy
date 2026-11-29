@@ -5,7 +5,7 @@
  */
 import type { IconData } from "../../src/scene/laid-out.js";
 import type { UiItem, UiPaint } from "../../src/packs/ui/layout.js";
-import { el, FONT_STACK, opts, roundedRectPath, type Pen } from "./draw.js";
+import { el, FONT_STACK, opts, roundedRectPath, setSvgBody, type Pen } from "./draw.js";
 import { registerPainter, type CustomPrimitive } from "./painters.js";
 
 type Tokens = {
@@ -404,7 +404,7 @@ function icon(
     "stroke-width": c.t.sketch ? 2.2 : 2,
   });
   // Icon bodies come from the bundled Lucide set, not from user input.
-  g.innerHTML = data.body;
+  setSvgBody(g, data.body);
   parent.appendChild(g);
 }
 

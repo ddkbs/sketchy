@@ -11,6 +11,7 @@ import {
   opts,
   penIn,
   roundedRectPath,
+  setSvgBody,
   text,
   type Pen,
 } from "./draw.js";
@@ -423,7 +424,7 @@ export function paintPrimitive(pen: Pen, p: Primitive, seed: string): SVGGElemen
         class: "icon",
       });
       // Icon bodies come from the bundled Iconify sets, not from user input.
-      icon.innerHTML = p.body;
+      setSvgBody(icon, p.body);
       g.appendChild(icon);
       break;
     }

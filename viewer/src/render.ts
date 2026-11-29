@@ -19,6 +19,7 @@ import {
   opts,
   roundedPath,
   roundedRectPath,
+  setSvgBody,
   text,
   type Pen,
 } from "./draw.js";
@@ -269,7 +270,7 @@ function drawNode(g: SVGGElement, pen: Pen, node: LaidOutNode): void {
       class: "icon",
     });
     // Icon bodies come from the bundled Iconify sets, not from user input.
-    iconG.innerHTML = icon.body;
+    setSvgBody(iconG, icon.body);
     g.appendChild(iconG);
     textTop += size + 6;
     textHeight -= size + 6;
