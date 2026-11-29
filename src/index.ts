@@ -10,10 +10,17 @@ import { terminalFiles } from "./terminal.js";
 import { serveHttp } from "./http.js";
 import { parseEditor } from "./layout/links.js";
 import { PartIndex } from "./parts/index.js";
+import { loadUserPacks } from "./packs/user.js";
 import { PhotoService } from "./photos/service.js";
 import { createPhotoTools } from "./photos/tools.js";
 import { createServer } from "./server.js";
 import { LocalDatabase, defaultDataDir } from "./storage/database.js";
+
+// `sketchy pack …` manages user packs instead of starting the server.
+if (process.argv[2] === "pack") {
+  const { runPackCommand } = await import("./cli/pack.js");
+  process.exit(await runPackCommand(process.argv.slice(3)));
+}
 
 const { values } = parseArgs({
   options: {
@@ -23,6 +30,11 @@ const { values } = parseArgs({
 });
 
 const parts = await PartIndex.load();
+// The user's own packs live on this machine, so a remote server skips them.
+if (!values.http) {
+  const { errors } = loadUserPacks();
+  for (const error of errors) console.error(`sketchy: skipped pack ${error}`);
+}
 const editor = parseEditor(setting("SKETCHY_EDITOR"));
 // Photo grounding needs a local model, so remote deployments leave it off.
 const photosEnabled = (setting("SKETCHY_PHOTOS") ?? (values.http ? "off" : "on")) !== "off";
