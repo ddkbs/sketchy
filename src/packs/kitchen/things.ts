@@ -285,3 +285,31 @@ defineThing({
 });
 
 // Ingredients.
+
+defineThing({
+  name: "egg",
+  summary: "an egg",
+  props: { state: "whole, cracked, fried or scrambled" },
+  draw(props) {
+    switch (state(props)) {
+      case "cracked":
+        return [
+          "shape -6,0 -2,0 -1.6,-1 -2.4,-2 -2,-3 -4,-3.6 -6,-2.6 fill=white",
+          "shape 2,0 6,0 6,-2.6 4,-3.6 2,-3 2.4,-2 1.6,-1 fill=white",
+          "circle 0,2 1.6 fill=yellow",
+        ];
+      case "fried":
+        return [
+          "blob -6,0 -3,-2 1,-1.6 5,-1.2 6,1 2,2 -3,1.8 fill=white",
+          "circle 0,0 1.8 fill=yellow",
+        ];
+      case "scrambled":
+        return [
+          "blob -5,0 -3,-2 0,-1.4 3,-2.2 5,0 2,1.2 -2,1.2 fill=yellow",
+          "blob -2,-2 0,-3.4 2,-2 0,-1.2 fill=yellow",
+        ];
+      default:
+        return ["ellipse 0,0 3 4 fill=white"];
+    }
+  },
+});
