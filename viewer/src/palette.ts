@@ -45,6 +45,7 @@ export function applyTheme(name: string | undefined): void {
     root.setProperty("--ink", INK);
     root.setProperty("--ink-soft", INK_SOFT);
     root.setProperty("--paper", PAPER);
+    root.setProperty("--line", GRID);
   }
   for (const refresh of listeners) refresh();
 }
