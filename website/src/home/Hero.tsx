@@ -22,8 +22,7 @@ const TAPE_EDGE = (() => {
 })();
 
 /**
- * The note swings around its tape like a spring: a slow idle sway, plus a push whenever the
- * pointer sweeps past it.
+ * The note sways very gently around its tape, and barely stirs when the pointer sweeps past.
  */
 function useSwing(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -36,15 +35,15 @@ function useSwing(ref: React.RefObject<HTMLDivElement | null>) {
       const near = e.clientX > b.left - 160 && e.clientX < b.right + 160 && e.clientY > b.top - 60 && e.clientY < b.bottom + 120;
       if (near && lastT) {
         const vx = (e.clientX - lastX) / Math.max(8, now - lastT);
-        vel += Math.max(-0.5, Math.min(0.5, vx * 0.12));
+        vel += Math.max(-0.04, Math.min(0.04, vx * 0.015));
       }
       lastX = e.clientX;
       lastT = now;
     };
     const tick = (ms: number) => {
-      const rest = -1.6 + Math.sin(ms / 1900) * 0.9;
-      vel += (rest - angle) * 0.012;
-      vel *= 0.965;
+      const rest = -1.2 + Math.sin(ms / 3600) * 0.3;
+      vel += (rest - angle) * 0.006;
+      vel *= 0.92;
       angle += vel;
       el.style.transform = `rotate(${angle.toFixed(3)}deg)`;
       raf = requestAnimationFrame(tick);
@@ -74,19 +73,19 @@ function Sense({ n, label, children, example }: { n: number; label: string; chil
 
 /**
  * The hero: a dictionary entry for "sketchy" on a torn white note, hung on the marbled page
- * with a strip of yellow tape. It swings a little.
+ * with a strip of yellow tape. Nothing else: no button, no fine print.
  */
 export function Hero() {
   const note = useRef<HTMLDivElement>(null);
   useSwing(note);
 
   return (
-    <section className="mx-auto flex min-h-svh max-w-[1240px] items-center px-4 pb-16 pt-28 sm:px-8">
-      <div ref={note} className="relative w-full max-w-[440px] origin-[50%_0] will-change-transform sm:ml-[3vw]">
+    <section className="mx-auto flex min-h-svh max-w-[1240px] items-center px-4 pb-[14vh] pt-32 sm:px-8">
+      <div ref={note} className="relative w-full max-w-[410px] origin-[50%_0] will-change-transform">
         {/* The paper, with its shadow on the marble. */}
         <div className="drop-shadow-[0_18px_22px_rgba(40,28,14,.32)]">
           <div
-            className={`relative bg-[#fffdf8] px-8 pb-9 pt-11 text-[#1d1d1f] sm:px-10 ${SERIF}`}
+            className={`relative bg-[#fffdf8] px-8 pb-10 pt-11 text-[#1d1d1f] sm:px-10 ${SERIF}`}
             style={{ clipPath: PAPER_EDGE }}
           >
             {/* A faint crease and the lower corner curling up. */}
@@ -115,17 +114,6 @@ export function Hero() {
                 diagrams you click through step by step, right inside the chat.
               </Sense>
             </ol>
-            <div className="relative mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 font-sans">
-              <a
-                href="#install"
-                className="cursor-target inline-flex h-10 items-center rounded-[7px] border-[1.5px] border-[#1d1d1f] bg-[#1d1d1f] px-4 text-[14px] font-semibold text-[#fbf8f1] shadow-[3px_3px_0_#d6402a] transition-[transform,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#d6402a] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#d6402a]"
-              >
-                Get Sketchy
-              </a>
-              <span className="font-mono text-[11.5px] text-[#1d1d1f]/55">
-                Open source · Claude, Cursor &amp; VS Code
-              </span>
-            </div>
           </div>
         </div>
 
