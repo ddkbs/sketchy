@@ -137,4 +137,24 @@ Visitors
 Sign-ups
 Customers`,
   },
+  {
+    section: "Stages",
+    title: "A cup of tea",
+    scene: `stage t : A cup of tea
+stove s ~ Stove
+pot p on s fill=70% color=blue ~ Water
+mug m right of s ~ Mug
+@1 s heat=3
+@2 p fx=bubble,steam
+@3 p over m color=orange
+@3 m fill=80% color=orange
+@4 p on s
+@4 s heat=0
+@4 m fx=steam
+
+step Heat: Put the water on full heat. | t[s]
+step Boil: Bubbles and steam: it boils. | t[p]:pulse
+step Pour: Pour the water over the tea. | t[m]
+step Steep: Let it steep for three minutes. | t[m]:wiggle`,
+  },
 ];
