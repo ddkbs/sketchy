@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { parseCompact } from "../src/scene/compact.js";
+import { layoutScreen, readState, stateIssues, type UiPaint } from "../src/packs/ui/layout.js";
+import { createScreen, screenIcons, screenLine, type Screen } from "../src/packs/ui/model.js";
+import { figureIssues } from "../src/figures/index.js";
+
+const fail = (why: string): never => {
+  throw new Error(why);
+};
+
+function screen(header: string, body: string): Screen {
+  const s = createScreen(header, fail);
+  for (const line of body.trim().split("\n")) expect(screenLine(s, line.trim()), line).toBe(true);
+  return s;
+}
+
+const customs = (s: Screen, state: Record<string, string> = {}) =>
+  layoutScreen("s", s, undefined, state).prims.filter((p) => p.t === "custom") as Extract<
+    ReturnType<typeof layoutScreen>["prims"][number],
+    { t: "custom" }
+  >[];
+const parts = (s: Screen, state?: Record<string, string>) =>
+  customs(s, state).map((p) => (p.data as UiPaint).part);
+
+describe("screen blocks", () => {
+  it("reads device, style and dark in any order", () => {
+    expect(createScreen("ios dark phone", fail)).toMatchObject({
+      device: "phone",
+      style: "ios",
+      dark: true,
+    });
+    expect(createScreen("", fail)).toMatchObject({ device: "phone", style: "clean", dark: false });
+    expect(() => createScreen("phone neon", fail)).toThrow(
+      /styles: clean, ios, material, wireframe/,
+    );
+  });
+
+  it("parses items with icons, counts, details and the active one", () => {
+    const s = screen("phone", "list @mail Inbox ~ New mail (3), Sent\ntabbar *Home | Search (2)");
+    const [list, bar] = s.pages[0]!.widgets;
+    expect(list!.items[0]).toEqual({ text: "Inbox", sub: "New mail", icon: "mail", badge: "3" });
+    expect(bar!.items).toEqual([
+      { text: "Home", active: true },
+      { text: "Search", badge: "2" },
+    ]);
+  });
+
+  it("reads nav bars with a back arrow, links and actions", () => {
+    const [nav] = screen("phone", "nav < Settings @search @more").pages[0]!.widgets;
+    expect(nav).toMatchObject({ text: "Settings", back: true });
+    expect(nav!.items.map((i) => i.icon)).toEqual(["search", "more"]);
+    const [web] = screen("browser", "nav Acme | *Pricing | Sign in").pages[0]!.widgets;
+    expect(web!.items.map((i) => i.text)).toEqual(["Pricing", "Sign in"]);
+  });
+
+  it("reads overlays with their actions", () => {
+    const [modal] = screen("phone", "modal Delete? ~ It goes to the trash. | Cancel | Delete")
+      .pages[0]!.widgets;
+    expect(modal).toMatchObject({ text: "Delete?", sub: "It goes to the trash." });
+    expect(modal!.items.map((i) => i.text)).toEqual(["Cancel", "Delete"]);
+  });
+
+  it("splits pages and numbers widgets over the whole block", () => {
+    const s = screen("phone", "header One\npage Detail\nheader Two\nbutton Go");
+    expect(s.pages.map((p) => p.name)).toEqual(["", "Detail"]);
+    expect(s.pages[1]!.widgets.map((w) => w.n)).toEqual([2, 3]);
+  });
+
+  it("keeps old wireframe blocks working, tabs as the tab bar", () => {
+    const scene = parseCompact("wireframe w phone\nnav Acme\ntabs *Home | Search");
+    const spec = scene.figures[0]!.spec as { kind: "pack"; data: Screen };
+    expect(spec.data.style).toBe("clean");
+    expect(spec.data.pages[0]!.widgets[1]!.kind).toBe("tabbar");
+  });
+
+  it("leaves nodes called screen alone", () => {
+    expect(parseCompact("screen Screen").nodes[0]).toMatchObject({ id: "screen", label: "Screen" });
+    expect(parseCompact("screen Login screen").figures).toHaveLength(0);
+  });
+
+  it("names the icons the layout must resolve", () => {
+    const names = screenIcons(screen("phone", "tabbar Home | Profile\ncard Hi @star"));
+    expect(names).toEqual(expect.arrayContaining(["house", "user", "star", "chevron-right"]));
+  });
+});
+
+describe("screen layout", () => {
+  const s = screen(
+    "phone ios",
+    `nav Mail
+list Ada, Grace
+toggle Wi-Fi
+tabbar *Inbox | Settings
+page Detail
+header Ada
+button Delete
+modal Delete? | Cancel | Delete`,
+  );
+
+  it("draws the device first and puts the tab bar at the bottom", () => {
+    const all = customs(s);
+    expect((all[0]!.data as UiPaint).part).toBe("device");
+    const bar = all.find((p) => (p.data as UiPaint).part === "tabbar")!;
+    expect(bar.y + bar.h).toBeCloseTo(all[0]!.y + all[0]!.h, 0);
+  });
+
+  it("gives every piece the screen rectangle for clipping", () => {
+    for (const p of customs(s).slice(1)) {
+      const d = p.data as UiPaint;
+      expect(d.screen!.w).toBe(300);
+      expect(p.x + d.screen!.x).toBeCloseTo(customs(s)[0]!.x, 5);
+    }
+  });
+
+  it("follows the step state: pages, reveal, taps, toggles and loading", () => {
+    expect(parts(s)).toEqual(["device", "nav", "list", "toggle", "tabbar"]);
+    expect(parts(s, { s: "detail" })).toEqual(["device", "header", "button", "modal"]);
+    expect(parts(s, { s: "detail+6" })).toEqual(["device", "header", "button"]);
+    const tapped = customs(s, { s: "tap:2.2+on:3+loading:2" });
+    const list = tapped.find((p) => (p.data as UiPaint).part === "list")!.data as UiPaint;
+    expect(list.tap).toEqual({ x: list.items![1]!.x + list.items![1]!.w / 2, y: 48 + 24 });
+    expect(list.loading).toBe(true);
+    expect((tapped.find((p) => (p.data as UiPaint).part === "toggle")!.data as UiPaint).on).toBe(
+      true,
+    );
+  });
+
+  it("reads and checks states", () => {
+    expect(readState(s, "detail+3").page).toBe(1);
+    expect(stateIssues(s, "detial")).toEqual([
+      expect.stringMatching(/"detial" is no page.*detail/),
+    ]);
+    expect(stateIssues(s, "2+tap:1.1+off:3")).toEqual([]);
+  });
+
+  it("reports a step that names no page", () => {
+    const scene = parseCompact(
+      "screen a phone\nheader Hi\npage Two\nheader There\nstep One | a=tow",
+    );
+    expect(figureIssues(scene.figures, scene.steps)).toEqual([
+      expect.stringMatching(/a: "tow" is no page.*in step 1/),
+    ]);
+  });
+});
