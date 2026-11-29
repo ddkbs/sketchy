@@ -15,14 +15,37 @@ import {
 export const ITEM_KINDS = ["start", "end", "task", "decision", "io", "event", "timer"] as const;
 type ItemKind = (typeof ITEM_KINDS)[number];
 
-type Item = { id: string; kind: ItemKind; label: string; lane?: string; tone?: "accent" | "muted" };
+type Item = {
+  id: string;
+  kind: ItemKind;
+  label: string;
+  /** Small print under the label, from "~ note". */
+  note?: string;
+  lane?: string;
+  tone?: "accent" | "muted";
+};
 type Link = { from: string; to: string; label?: string; dashed?: boolean };
 export type Flowchart = { items: Item[]; links: Link[]; lanes: string[]; lane?: string };
 
 const ID = "[A-Za-z0-9_-]+";
-const ITEM = new RegExp(
-  `^(${ITEM_KINDS.join("|")})\\s+(${ID})(?:\\s+(.+?))?(?:\\s+!(accent|muted))?$`,
-);
+const ITEM = new RegExp(`^(${ITEM_KINDS.join("|")})\\s+(${ID})(?:\\s+(.+))?$`);
+
+/** "Pay !accent ~ card or PayPal" → label, tone and small print, in any order. */
+function itemText(text: string): { label: string; note?: string; tone?: "accent" | "muted" } {
+  const [main = "", note] = text.split(/\s*~\s*/, 2) as [string, string | undefined];
+  const tone = /(^|\s)!(accent|muted)(?=\s|$)/.exec(`${main} ${note ?? ""}`)?.[2] as
+    "accent" | "muted" | undefined;
+  const strip = (t: string) =>
+    t
+      .replace(/(^|\s)!(accent|muted)(?=\s|$)/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  return {
+    label: strip(main),
+    ...(note && strip(note) ? { note: strip(note) } : {}),
+    ...(tone ? { tone } : {}),
+  };
+}
 const LINK = new RegExp(`^(${ID})\\s*(-->|->)\\s*(${ID})(?:\\s+(.+))?$`);
 
 export const flowchart: FigureBlock<Flowchart> = {
@@ -38,13 +61,13 @@ export const flowchart: FigureBlock<Flowchart> = {
     const item = line.match(ITEM);
     if (item) {
       if (data.items.some((i) => i.id === item[2])) fail(`"${item[2]}" is used twice`);
+      const text = itemText(item[3] ?? "");
       data.items.push({
         id: item[2]!,
         kind: item[1] as ItemKind,
-        label:
-          item[3]?.trim() || (item[1] === "start" ? "Start" : item[1] === "end" ? "End" : item[2]!),
+        ...text,
+        label: text.label || (item[1] === "start" ? "Start" : item[1] === "end" ? "End" : item[2]!),
         ...(data.lane ? { lane: data.lane } : {}),
-        ...(item[4] ? { tone: item[4] as "accent" | "muted" } : {}),
       });
       return true;
     }
@@ -131,8 +154,19 @@ function ranks(data: Flowchart): { rank: Map<string, number>; back: Set<Link> } 
 
 type Box = Item & { x: number; y: number; w: number; h: number; order: number; row: number };
 
+/** The label with its small print below, as one block of text. */
+function labelBox(item: Item): { w: number; h: number } {
+  const maxW = item.kind === "decision" ? 110 : 140;
+  const t = textBox(item.label, FIG_FONT.label, maxW);
+  if (!item.note) return t;
+  const n = textBox(item.note, FIG_FONT.small, maxW);
+  return { w: Math.max(t.w, n.w), h: t.h + NOTE_GAP + n.h };
+}
+
+const NOTE_GAP = 3;
+
 function size(item: Item): { w: number; h: number } {
-  const t = textBox(item.label, FIG_FONT.label, item.kind === "decision" ? 110 : 140);
+  const t = labelBox(item);
   switch (item.kind) {
     case "start":
     case "end":
@@ -402,10 +436,13 @@ function drawItem(fig: string, b: Box, out: (Primitive & { order?: number })[]):
   // Like the ready-made shapes: an accented item gets a marker fill.
   if (b.tone === "accent") Object.assign(local[local.length - 1]!, { fill: "accent", hatch: true });
   const maxW = b.kind === "decision" ? 110 : 140;
-  const t = textBox(b.label, FIG_FONT.label, maxW);
+  const t = labelBox(b);
   const color: Ink | undefined =
     b.tone === "accent" ? "accent" : b.tone === "muted" ? "muted" : undefined;
-  wrappedText(local, cx, cy - t.h / 2, b.label, FIG_FONT.label, maxW, color ? { color } : {});
+  const top = cy - t.h / 2;
+  const h = wrappedText(local, cx, top, b.label, FIG_FONT.label, maxW, color ? { color } : {});
+  if (b.note)
+    wrappedText(local, cx, top + h + NOTE_GAP, b.note, FIG_FONT.small, maxW, { color: "soft" });
   for (const p of local) out.push({ ...p, ...mark, order: b.order });
 }
 
