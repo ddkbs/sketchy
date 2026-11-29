@@ -1,4 +1,15 @@
 import type { Pack } from "../../core/index.js";
+import type { SceneFigure } from "../../figures/types.js";
+import { drawIssues, layoutDraw } from "./draw.js";
+import { layoutSeq } from "./seq.js";
+import { layoutData, layoutTree } from "./structures.js";
+import { layoutTemplate } from "./templates.js";
+
+type Kind = SceneFigure["spec"]["kind"];
+const spec = <K extends Kind>(fig: SceneFigure) =>
+  fig.spec as Extract<SceneFigure["spec"], { kind: K }>;
+const structure = (fig: SceneFigure, state: Record<string, string>) =>
+  layoutData(fig.id, spec<"array" | "list" | "stack" | "queue">(fig), fig.title, state);
 
 /** The fallback pack: boxes, arrows, groups and the ready-made explanation shapes. */
 export const general: Pack = {
@@ -74,5 +85,18 @@ Use the ready-made shapes for timelines, cycles, pyramids, funnels, Venn diagram
       },
       { title: "Seasons", scene: "cycle s : Seasons\nSpring\nSummer\nAutumn\nWinter" },
     ],
+  },
+  layouts: {
+    draw: (fig, state, live) => layoutDraw(fig.id, spec<"draw">(fig), fig.title, state, live),
+    template: (fig, state) => layoutTemplate(fig.id, spec<"template">(fig), fig.title, state),
+    seq: (fig) => layoutSeq(spec<"seq">(fig), fig.title),
+    tree: (fig, state) => layoutTree(fig.id, spec<"tree">(fig), fig.title, state),
+    array: structure,
+    list: structure,
+    stack: structure,
+    queue: structure,
+  },
+  checks: {
+    draw: (fig, states) => drawIssues(fig.id, spec<"draw">(fig), states),
   },
 };

@@ -1,14 +1,7 @@
 import type { Env } from "./expr.js";
-import { layoutChart } from "../packs/data/chart.js";
-import { layoutData, layoutTree } from "../packs/general/structures.js";
-import { drawIssues, layoutDraw } from "../packs/general/draw.js";
-import { layoutMap } from "../packs/geo/map.js";
-import { layoutMoleculeFigure } from "../packs/science/molecule.js";
-import { layoutTemplate } from "../packs/general/templates.js";
-import { layoutPlot } from "../packs/data/plot.js";
-import { layoutSeq } from "../packs/general/seq.js";
 import type { FigureLayout, FigureState, SceneFigure } from "./types.js";
 import { registry } from "../core/index.js";
+// Installs the built-in packs, which own the layouts of the figure kinds.
 import "../packs/index.js";
 
 export type { FigureLayout, FigureState, Primitive, SceneFigure } from "./types.js";
@@ -16,31 +9,14 @@ export type { FigureLayout, FigureState, Primitive, SceneFigure } from "./types.
 /** Lays out one figure in the given state; `live` holds slider values the user dragged. */
 export function layoutFigure(fig: SceneFigure, state: FigureState = {}, live?: Env): FigureLayout {
   const s = fig.spec;
-  switch (s.kind) {
-    case "plot":
-      return layoutPlot(s, fig.title, state, live);
-    case "chart":
-      return layoutChart(s, fig.title);
-    case "seq":
-      return layoutSeq(s, fig.title);
-    case "tree":
-      return layoutTree(fig.id, s, fig.title, state);
-    case "draw":
-      return layoutDraw(fig.id, s, fig.title, state, live);
-    case "template":
-      return layoutTemplate(fig.id, s, fig.title, state);
-    case "molecule":
-      return layoutMoleculeFigure(fig.id, s, fig.title);
-    case "map":
-      return layoutMap(fig.id, s, fig.title);
-    case "pack": {
-      const found = registry.figure(`${s.pack}.${s.block}`);
-      if (!found) throw new Error(`Pack block "${s.pack}.${s.block}" is not installed.`);
-      return found.block.layout(fig.id, s.data, fig.title, state, live);
-    }
-    default:
-      return layoutData(fig.id, s, fig.title, state);
+  if (s.kind === "pack") {
+    const found = registry.figure(`${s.pack}.${s.block}`);
+    if (!found) throw new Error(`Pack block "${s.pack}.${s.block}" is not installed.`);
+    return found.block.layout(fig.id, s.data, fig.title, state, live);
   }
+  const layout = registry.layoutFor(s.kind);
+  if (!layout) throw new Error(`No pack lays out "${s.kind}" figures.`);
+  return layout(fig, state, live);
 }
 
 /**
@@ -60,6 +36,10 @@ export function stateAt(steps: { set?: FigureState }[], index: number | undefine
  */
 export function figureIssues(figures: SceneFigure[], steps: { set?: FigureState }[]): string[] {
   const issues: string[] = [];
+  const states = [
+    { state: {}, when: "at the start" },
+    ...steps.map((_, i) => ({ state: stateAt(steps, i), when: `in step ${i + 1}` })),
+  ];
   for (const fig of figures) {
     if (fig.spec.kind === "pack") {
       const spec = fig.spec;
@@ -67,12 +47,7 @@ export function figureIssues(figures: SceneFigure[], steps: { set?: FigureState 
       for (const why of found?.block.validate?.(spec.data) ?? []) issues.push(`${fig.id}: ${why}`);
       continue;
     }
-    if (fig.spec.kind !== "draw") continue;
-    const states = [
-      { state: {}, when: "at the start" },
-      ...steps.map((_, i) => ({ state: stateAt(steps, i), when: `in step ${i + 1}` })),
-    ];
-    issues.push(...drawIssues(fig.id, fig.spec, states));
+    issues.push(...(registry.checkFor(fig.spec.kind)?.(fig, states) ?? []));
   }
   // The same slip shows in many steps; say it once with the first one.
   const seen = new Set<string>();

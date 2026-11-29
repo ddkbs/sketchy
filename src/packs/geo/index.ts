@@ -1,4 +1,6 @@
 import type { Pack } from "../../core/index.js";
+import type { MapSpec } from "../../figures/types.js";
+import { layoutMap } from "./map.js";
 
 /** Maps for geography and history. */
 export const geo: Pack = {
@@ -17,5 +19,8 @@ export const geo: Pack = {
     ],
     docs: `Lines inside a map: "<English country name> [fill=<color>|!accent] [~ label]", "place [name] lat,lon [label]", "route [name:] <place> -> <place> [--dashed]". Steps circle countries as m[Germany] and places as m[berlin].`,
     examples: [{ title: "Germany", scene: "map m europe : Europe\nGermany !accent ~ Germany" }],
+  },
+  layouts: {
+    map: (fig) => layoutMap(fig.id, fig.spec as MapSpec, fig.title),
   },
 };

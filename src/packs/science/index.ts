@@ -1,4 +1,6 @@
 import type { Pack } from "../../core/index.js";
+import type { MoleculeSpec } from "../../figures/types.js";
+import { layoutMoleculeFigure } from "./molecule.js";
 
 /** Chemistry and physics. */
 export const science: Pack = {
@@ -19,5 +21,8 @@ export const science: Pack = {
     docs: `Chemistry: "molecule eth CCO : Ethanol"; add "full" to write out every C and H; steps circle atoms as eth[2] in SMILES order.
 Physics and geometry: a general draw block with arrow (forces), angle, measure, brace and axes lines, plus sliders for motion.`,
     examples: [{ title: "Ethanol", scene: "molecule eth CCO : Ethanol" }],
+  },
+  layouts: {
+    molecule: (fig) => layoutMoleculeFigure(fig.id, fig.spec as MoleculeSpec, fig.title),
   },
 };

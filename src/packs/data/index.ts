@@ -1,4 +1,7 @@
 import type { Pack } from "../../core/index.js";
+import type { ChartSpec, PlotSpec } from "../../figures/types.js";
+import { layoutChart } from "./chart.js";
+import { layoutPlot } from "./plot.js";
 
 /** Numbers: charts, function plots and comparison tables. */
 export const data: Pack = {
@@ -33,5 +36,9 @@ export const data: Pack = {
         scene: "matrix m : Plans\ncols Plan | Price\nFree | 0 €\nPro | 9 € !accent",
       },
     ],
+  },
+  layouts: {
+    chart: (fig) => layoutChart(fig.spec as ChartSpec, fig.title),
+    plot: (fig, state, live) => layoutPlot(fig.spec as PlotSpec, fig.title, state, live),
   },
 };
