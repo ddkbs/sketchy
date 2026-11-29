@@ -640,3 +640,19 @@ button:disabled {
     transform: translate(0.6px, -0.8px);
   }
 }
+
+.fx-sparkle {
+  animation: fx-sparkle 1.4s ease-in-out infinite;
+}
+
+@keyframes fx-sparkle {
+  0%,
+  100% {
+    transform: scale(0.4) rotate(0deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.1) rotate(20deg);
+    opacity: 1;
+  }
+}
