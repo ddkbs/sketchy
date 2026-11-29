@@ -54,6 +54,36 @@ Chemistry gets structural formulas from a SMILES string, rings, double bonds and
   </tr>
 </table>
 
+### Processes, screens and themes
+
+Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Wireframes sketch phone, browser and desktop screens from a list of widgets, with notes in the margin. Every drawing can switch from paper to whiteboard, blueprint or chalk.
+
+```
+flowchart f : Order
+lane Customer
+start s Order placed
+task pay Pay
+lane Shop
+decision ok In stock?
+task ship Ship !accent
+end e Done
+s -> pay
+pay -> ok
+ok -> ship yes
+ok -> e no
+ship -> e
+```
+
+### Packs
+
+Sketchy's building blocks come in packs: `general` (the fallback), `circuit`, `data`, `science`, `geo`, `process` and `ui`. It stays one tool: the AI writes a block and Sketchy finds the pack behind it; a scene that is just `help <pack>` returns that pack's docs. You can add your own packs as JSON files with symbols in Sketchy's draw language, no code involved:
+
+```bash
+npx -y @ddkbs/sketchy pack init road-signs
+```
+
+See [docs/packs.md](docs/packs.md) for every block and how to write a pack.
+
 ### Your own code
 
 Ask _"Explain my repo"_. The AI reads the code and draws modules, folders and data flow. **Click a box to open the file** in VS Code, Cursor, Windsurf or Zed; hover to see what it does.
