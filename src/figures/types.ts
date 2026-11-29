@@ -32,6 +32,8 @@ type Common = {
   key?: string;
   /** Primitives sharing a move id travel together when a step changes the figure. */
   move?: string;
+  /** What hovering the shape tells, e.g. a country's name; exports keep it as a tooltip. */
+  tip?: string;
 };
 
 export type Primitive = Common &
@@ -340,6 +342,8 @@ export type TemplateSpec = {
   items: TemplateItem[];
   sets: { id: string; label: string }[];
   cols: string[];
+  /** Timeline: the viewer lets it scroll sideways at a readable size instead of shrinking it. */
+  scroll?: boolean;
 };
 
 /** A structural formula, written in SMILES; Sketchy works out the 2D layout. */
@@ -394,4 +398,13 @@ export type SceneFigure = {
  */
 export type FigureState = Record<string, string>;
 
-export type FigureLayout = { width: number; height: number; prims: Primitive[] };
+export type FigureLayout = {
+  width: number;
+  height: number;
+  prims: Primitive[];
+  /**
+   * The part of the figure a reader may zoom and pan (a map's frame, without
+   * its title). Interactive viewers clip to it; exports ignore it.
+   */
+  camera?: { x: number; y: number; w: number; h: number };
+};

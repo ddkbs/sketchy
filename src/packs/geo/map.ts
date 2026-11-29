@@ -212,6 +212,7 @@ export function layoutMap(id: string, spec: MapSpec, title: string | undefined):
     if (!shapes.length) continue;
     // Steps name a country without spaces: m[United-Kingdom].
     const key = pick ? `${id}[${pick.name.replace(/\s+/g, "-")}]` : undefined;
+    const tip = pick?.label ? `${country.properties.name}: ${pick.label}` : country.properties.name;
     for (const points of shapes)
       prims.push({
         t: "poly",
@@ -222,6 +223,7 @@ export function layoutMap(id: string, spec: MapSpec, title: string | undefined):
         fill: pick ? (pick.fill ?? "s0") : undefined,
         hatch: pick?.hatch || undefined,
         rough: pick ? 0.6 : 0.25,
+        tip,
         ...(key ? { key } : {}),
       });
     if (pick?.label) {
@@ -246,6 +248,7 @@ export function layoutMap(id: string, spec: MapSpec, title: string | undefined):
       ry: 4.5,
       stroke: ink,
       fill: ink,
+      ...(place.label || place.name ? { tip: place.label ?? place.name } : {}),
       ...(key ? { key } : {}),
     });
     if (place.label)
@@ -281,6 +284,7 @@ export function layoutMap(id: string, spec: MapSpec, title: string | undefined):
       arrow: "end",
       dashed: route.dashed || undefined,
       rough: 0.5,
+      ...(route.label ? { tip: route.label } : {}),
       ...(key ? { key } : {}),
     });
     if (route.label) {
@@ -342,6 +346,7 @@ export function layoutMap(id: string, spec: MapSpec, title: string | undefined):
     width: Math.ceil(frameBox.w),
     height: Math.ceil(frameBox.h + titleHeight),
     prims: [...titleOut, ...shift(prims, -frameBox.x, titleHeight - frameBox.y)],
+    camera: { x: 0, y: titleHeight, w: Math.ceil(frameBox.w), h: Math.ceil(frameBox.h) },
   };
 }
 
