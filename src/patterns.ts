@@ -21,7 +21,7 @@ Quality rules:
 - 3–12 nodes. Short labels (1–4 words); put details into description (shown on hover).
 - Use icons sparingly ("lucide:database", "simple-icons:react") to aid recognition.
 - tone "accent" for at most one or two key elements; "muted" for context.
-- Steps: 3–7 steps, each highlights the elements that matter in it; text is one or two sentences. Elements light up on their own (their lines glow green); vary it: pulse for what happens right now, wiggle for a problem or warning, trace to follow a path, circle or arrow at something small, underline a detail, marker for a whole area. Colors carry meaning: green added or good, red danger or wrong, orange hot, blue cold or a second role.
+- Steps: 3–7 steps, each highlights the elements that matter in it; text is one or two sentences. Elements light up on their own (their lines glow in the red pen); vary it: pulse for what happens right now, wiggle for a problem or warning, trace to follow a path, circle or arrow at something small, underline a detail, marker for a whole area. Ask for a color only when it carries meaning: green added or good, orange hot, blue cold or a second role.
 
 Code → diagram: read the repository yourself, then draw modules as nodes (file = absolute path, so clicking opens it), folders/packages as groups, imports or data flow as edges. Edges point in the direction data or control flows.
 
@@ -113,7 +113,7 @@ group <id> <label> [in <parent>]
 <a> -> <b> [label] [!accent|!muted]   (--> dashed, <-> both ends)
 label <id>[.<pin>] <text>      (photo region with spaces: label <image>.<region>: <text>)
 image <id from find_image>
-step <title>: <text> | <ids to highlight; edges as a->b> (by default the element's own lines glow green and arrows redraw; id:pulse|wiggle|trace|circle|underline|marker|arrow|box[:green|red|blue|orange|purple|yellow] lights or marks it another way)
+step <title>: <text> | <ids to highlight; edges as a->b> (by default the element's own lines glow red and arrows redraw; id:pulse|wiggle|trace|circle|underline|marker|arrow|box[:green|red|blue|orange|purple|yellow] lights or marks it another way)
 part <id> <type> [key=value] [caption]   (types and pins: search_parts)
 wire <part.pin> -> <part.pin> [red|black|blue|green|yellow|orange|purple|gray|white]
 draw <id> [WxH] [in <group>] [: title]   (free drawing on its own canvas, default 100x100, y down; the shape lines follow, later lines paint on top)
