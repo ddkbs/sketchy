@@ -509,3 +509,93 @@ function placeLabels(
   }
   return out;
 }
+
+/** Everything a stage draws at one stage, in pixels before the final shift. */
+function stagePrims(figId: string, data: StageData, stage: number, px: number): Primitive[] {
+  const p = plan(data, stage);
+  const { drawn } = drawStage(figId, data, p, px);
+  const ancestors = new Map<string, Set<string>>();
+  for (const id of p.live.keys()) {
+    const set = new Set<string>();
+    let up = p.parent.get(id);
+    while (up) {
+      set.add(up);
+      up = p.parent.get(up);
+    }
+    ancestors.set(id, set);
+  }
+  const prims = drawn.flatMap((d) => d.prims);
+  if (!data.plain && prims.length) {
+    const b = bounds(prims);
+    prims.unshift({
+      t: "line",
+      x1: b.x - 14,
+      y1: 0,
+      x2: b.x + b.w + 14,
+      y2: 0,
+      stroke: "muted",
+      width: 1.6,
+      move: `${figId}~ground`,
+    });
+  }
+  return [...prims, ...placeLabels(figId, drawn, ancestors)];
+}
+
+/** One scale for every stage, so things keep their size while steps change the scene. */
+function scaleFor(data: StageData): number {
+  let box: Box | undefined;
+  for (let s = 0; s <= lastStage(data); s++) {
+    const p = plan(data, s);
+    if (!p.live.size) continue;
+    const prims = drawStage("", data, p, 1).drawn.flatMap((d) => d.prims);
+    if (!prims.length) continue;
+    const b = bounds(prims);
+    box = box
+      ? bounds([
+          { t: "rect", x: box.x, y: box.y, w: box.w, h: box.h },
+          { t: "rect", x: b.x, y: b.y, w: b.w, h: b.h },
+        ])
+      : b;
+  }
+  if (!box) return 4;
+  return Math.max(
+    0.5,
+    Math.min(30, MAX_WIDTH / Math.max(box.w, 1), MAX_HEIGHT / Math.max(box.h, 1)),
+  );
+}
+
+/** Lays a stage out at the stage its figure state names. */
+export function layoutStage(
+  id: string,
+  data: StageData,
+  title: string | undefined,
+  state: FigureState,
+): FigureLayout {
+  const px = scaleFor(data);
+  const stage = stageOf(data, state[id]);
+  // Measured over every stage, so the frame (and every thing in it) stays put between steps.
+  let frame: Box | undefined;
+  for (let s = 0; s <= lastStage(data); s++) {
+    const prims = stagePrims(id, data, s, px);
+    if (!prims.length) continue;
+    const b = bounds(prims);
+    frame = frame
+      ? bounds([
+          { t: "rect", x: frame.x, y: frame.y, w: frame.w, h: frame.h },
+          { t: "rect", x: b.x, y: b.y, w: b.w, h: b.h },
+        ])
+      : b;
+  }
+  const prims = stagePrims(id, data, stage, px);
+  const box = frame ?? { x: 0, y: 0, w: 1, h: 1 };
+  const head: Primitive[] = [];
+  const titleHeight = titlePrims(title, 0, head);
+  const titleWidth = title ? measure(title, FIG_FONT.title) : 0;
+  return {
+    width: Math.ceil(Math.max(box.w, titleWidth)),
+    height: Math.ceil(box.h + titleHeight),
+    prims: [...head, ...shift(prims, -box.x, titleHeight - box.y)],
+  };
+}
+
+export type { Relation };
