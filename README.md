@@ -4,17 +4,17 @@ Sketchy lets your AI assistant **draw while it explains**: clean, hand-drawn, in
 
 The AI decides **what** to draw and label. Sketchy decides **where**: a part library with named anchor points, automatic layout and ready-made shapes. The AI never computes coordinates (except on the small canvas of a free-hand picture), so drawings come out precise and consistent every time.
 
-![Sketchy in a chat: the answer to "What happens when I open a web page?" comes with an interactive drawing and its toolbar (Draw, SVG, PNG, Excalidraw)](docs/images/chat.png)
+![Sketchy in a chat: the answer to "How does a language model pick the next word?" comes with an interactive drawing, its toolbar and five steps to click through](docs/images/chat.png)
 
 ## What it can draw
 
 ### Systems, step by step
 
-Ask _"What happens when I open a web page?"_ and the AI draws the whole path, then walks you through it. Each step lights up what matters and fades the rest: its lines glow, beat, shake or redraw themselves, or a circle, a short underline, a highlighter stroke or a pointing arrow marks it, in a few pen colors. Use the buttons or the arrow keys.
+Ask _"What happens when I open a web page?"_ and the AI draws the whole path, then walks you through it. Each step lights up what matters in red and fades the rest: its lines glow, or on request beat, shake or redraw themselves, or a circle, a short underline, a highlighter stroke or a pointing arrow marks it. Photos and pictures without lines get a red frame. A step can also zoom the camera onto its part when the AI asks for it. Use the buttons or the arrow keys.
 
 ![The life of a web request, from the browser through CDN, load balancer and services to cache, database and queue](docs/images/request.png)
 
-![Step 5 of the walkthrough: the orders service, cache and database are circled](docs/images/request-step.png)
+![Step 5 of the walkthrough: the orders service, cache and database glow red while the rest fades](docs/images/request-step.png)
 
 ### Concepts from computer science and machine learning
 
@@ -41,6 +41,25 @@ Geometry and physics get helpers that would be fiddly by hand: `angle` with the 
 
 For cooking, experiments, repairs or a day in a life, the AI puts real things on a **stage** and only says how they relate: the pan is on the stove, the eggs are in the bowl, the bowl is over the pan. Sketchy places and scales everything at about its real size. Each step changes the stage: things glide to new places, fill up, heat up, crack, melt or get chopped, a tilted bowl pours, and steam, bubbles, flames and stirring keep moving. Recipe cards tick off ingredients and scale with a servings slider.
 
+<table>
+  <tr>
+    <td width="40%"><img alt="Boiling water on a stage: a beaker on a tripod over a Bunsen burner, the thermometer glowing red" src="docs/images/stage.png"></td>
+    <td width="60%"><img alt="Scrambled eggs: a recipe card with ticked-off ingredients above a stove, the bowl pouring eggs into the pan" src="docs/images/recipe.png"></td>
+  </tr>
+</table>
+
+Packs bring the things and cards for each field: a **workshop** with tools, materials and a kit card that ticks off parts per step, a **lab** with glassware, burners and equation cards, a **body** with organs and cells, **inference** with a language-model walk from tokens to the next word, and **trading** with candlestick charts, trade plans and order books.
+
+<table>
+  <tr>
+    <td width="50%"><img alt="Hang a shelf: a kit card with tools and parts next to a brick wall with the drill in it" src="docs/images/workshop.png"></td>
+    <td width="50%"><img alt="How a model picks the next word: tokens, embeddings and three layers with attention arcs glowing red" src="docs/images/inference.png"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img alt="A trade plan on paper: eight candles, a planned entry, a stop with the red 1R risk box and a target with the green 2R reward box" src="docs/images/trading.png"></td>
+  </tr>
+</table>
+
 ### Ready-made shapes
 
 For the classic explanation shapes the AI only names the contents and Sketchy draws the rest: `timeline`, `cycle`, `pyramid`, `funnel`, `venn`, `matrix` and `mindmap`.
@@ -60,7 +79,7 @@ Chemistry gets structural formulas from a SMILES string, rings, double bonds and
 
 ### Processes, screens and themes
 
-Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Screens show phone, tablet, browser and desktop apps from a list of widgets, in a clean, iOS, Material or wireframe look, light or dark, with pages, modals and taps that animate step by step. Every drawing can switch from paper to whiteboard, blueprint or chalk.
+Flowcharts rank their steps along the arrows and can run in swimlanes, so a business process shows who does what. Screens show phone, tablet, browser and desktop apps from a list of widgets, in a clean, iOS, Material or wireframe look, light or dark, with pages, modals and taps that animate step by step. Every drawing can switch from paper to whiteboard, blueprint (on faint graph paper) or chalk; the viewer's buttons follow the theme.
 
 ![An online order as a flowchart in two swimlanes](docs/images/process.png)
 
@@ -222,6 +241,10 @@ The npm package leaves out the photo-labeling runtime (about 470 MB) so it start
 
 - _"What happens when I open a web page? Walk me through it."_
 - _"How does an LLM pick the next word?"_
+- _"How do I hang a shelf on a brick wall?"_
+- _"Why does phenolphthalein turn pink?"_
+- _"How do I make scrambled eggs for four?"_
+- _"Draw a trade plan with entry, stop and target."_
 - _"Explain the architecture of /path/to/my/repo, then walk me through one request."_
 - _"How is this sketch wired?"_ followed by your `.ino` file
 - _"Show me a photo of a Raspberry Pi and label the ports."_
