@@ -6,7 +6,7 @@ Sketchy's core draws boxes, arrows, groups and steps. Packs add the building blo
 The model never picks a pack by hand: a block keyword finds its pack, and `pack <name>` only applies the pack's layout rules.
 Ask for details inside the chat with a scene that is just `help` or `help <pack>`.
 
-Themes for every pack: `paper`, `whiteboard`, `blueprint`, `chalk` (`theme blueprint`).
+Themes for every pack: `paper`, `whiteboard`, `blueprint`, `chalk` (`theme blueprint`). Fonts: `hand`, `neat`, `clean`, `rounded` (`font clean`).
 
 ## General (`general`)
 
