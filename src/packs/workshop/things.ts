@@ -1063,3 +1063,264 @@ define({
     rect(9, 0.6, 2, 2.8, "fill=gray"),
   ],
 });
+
+// Power tools.
+
+define({
+  name: "drill",
+  aliases: ["power-drill"],
+  summary: "a cordless drill; on=yes spins the bit (state=drill|driver)",
+  props: { on: "on=yes spins the bit", state: "drill (long bit) or driver (screw bit)" },
+  draw(props) {
+    const driver = state(props) === "driver";
+    const tipX = driver ? 20.5 : 25;
+    const out: ThingPiece[] = [
+      shape(
+        [
+          [-13, -7],
+          [5, -7],
+          [9, -5],
+          [9, 1],
+          [-13, 1],
+        ],
+        "fill=blue",
+      ),
+      rect(9, -5.4, 4, 5, "fill=gray"),
+      shape(
+        [
+          [-6, 1],
+          [4, 1],
+          [2, 15],
+          [-8, 15],
+        ],
+        "fill=blue",
+      ),
+      shape(
+        [
+          [-9, 15],
+          [5, 15],
+          [5, 19.5],
+          [-9, 19.5],
+        ],
+        "fill=gray",
+      ),
+      shape(
+        [
+          [4.4, 3],
+          [8, 3],
+          [7.6, 6.4],
+          [4.4, 6],
+        ],
+        "fill=gray",
+      ),
+    ];
+    if (driver)
+      out.push(
+        line(
+          [
+            [13, -2.9],
+            [19, -2.9],
+          ],
+          "width=2.4 color=gray",
+        ),
+        shape(
+          [
+            [19, -3.8],
+            [21, -2.9],
+            [19, -2],
+          ],
+          "fill=gray",
+        ),
+      );
+    else {
+      out.push(
+        line(
+          [
+            [13, -2.9],
+            [tipX, -2.9],
+          ],
+          "width=1.6",
+        ),
+      );
+      for (let x = 15; x < tipX - 1; x += 2.6)
+        out.push(
+          line(
+            [
+              [x, -3.8],
+              [x + 1.4, -2],
+            ],
+            "width=1",
+          ),
+        );
+    }
+    if (on(props, "on")) out.push(spinner(tipX + 1.6, -2.9, 2.4));
+    return out;
+  },
+});
+
+define({
+  name: "jigsaw",
+  summary: "a jigsaw; on=yes makes the blade chatter",
+  props: { on: "on=yes shakes the blade" },
+  draw(props) {
+    const blade = [
+      line(
+        [
+          [6, 13],
+          [6, 20],
+        ],
+        "color=gray width=1.4",
+      ),
+    ];
+    return [
+      line(
+        [
+          [-9, -7],
+          [-7, -14.4],
+          [4, -14.4],
+          [7.4, -8],
+        ],
+        "width=3",
+      ),
+      shape(
+        [
+          [-12, 11],
+          [-12, -3],
+          [-7, -9],
+          [9, -9],
+          [11, -3],
+          [11, 11],
+        ],
+        "fill=green",
+      ),
+      rect(-14, 11, 28, 2.4, "fill=gray"),
+      circle(-3, 1, 1.4, "fill=white"),
+      line(
+        [
+          [3, -4],
+          [7, -4],
+        ],
+        "color=white",
+      ),
+      on(props, "on") ? { lines: blade, fx: "sizzle" } : blade[0]!,
+    ];
+  },
+});
+
+define({
+  name: "sander",
+  aliases: ["orbital-sander"],
+  summary: "an orbital sander; on=yes throws up dust",
+  props: { on: "on=yes sends up dust" },
+  draw(props) {
+    const out: ThingPiece[] = [
+      rect(-12, 6, 24, 3, "fill=gray"),
+      rect(-12, 9, 24, 1.6, "fill=orange"),
+      blob(
+        [
+          [-10, 6],
+          [-9, -3],
+          [-3, -7],
+          [3, -7],
+          [9, -3],
+          [10, 6],
+        ],
+        "fill=blue",
+      ),
+      ellipse(0, -9.4, 3.4, 2, "fill=gray"),
+      line(
+        [
+          [-6, 0],
+          [6, 0],
+        ],
+        "color=white",
+      ),
+    ];
+    if (on(props, "on"))
+      for (const side of [-1, 1])
+        out.push({
+          lines: [
+            circle(side * 14.5, 6.6, 0.5, "fill=gray"),
+            circle(side * 16.4, 4.4, 0.4, "fill=gray"),
+            circle(side * 14, 3.4, 0.4, "fill=gray"),
+          ],
+          fx: "sparkle",
+        });
+    return out;
+  },
+});
+
+define({
+  name: "glue-gun",
+  aliases: ["hot-glue-gun"],
+  summary: "a hot glue gun; on=yes lets a drop of glue run out",
+  props: { on: "on=yes lets glue run" },
+  draw(props) {
+    const out: ThingPiece[] = [
+      rect(7, -6.4, 9, 2.6, "fill=white"),
+      shape(
+        [
+          [-6, -9],
+          [6, -9],
+          [8, -2],
+          [-6, -2],
+        ],
+        "fill=green",
+      ),
+      shape(
+        [
+          [-6, -2],
+          [-1, -2],
+          [-2, 11],
+          [-7, 11],
+        ],
+        "fill=green",
+      ),
+      shape(
+        [
+          [-6, -7],
+          [-12, -5],
+          [-15, -3.4],
+          [-15, -2],
+          [-6, -2],
+        ],
+        "fill=gray",
+      ),
+      line(
+        [
+          [-3, 1],
+          [0, 3],
+        ],
+        "width=1.6",
+      ),
+      line(
+        [
+          [-15, -2],
+          [-15, 11],
+        ],
+        "width=1.6",
+      ),
+      line(
+        [
+          [-17.4, 11],
+          [-12.6, 11],
+        ],
+        "width=1.6",
+      ),
+    ];
+    if (on(props, "on"))
+      out.push({
+        lines: [
+          line(
+            [
+              [-15, -1],
+              [-15, 5],
+            ],
+            "color=yellow width=2.6",
+          ),
+        ],
+        fx: "flow",
+      });
+    return out;
+  },
+});
