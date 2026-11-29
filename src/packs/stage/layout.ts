@@ -112,6 +112,17 @@ function rel(g: Geometry, x: number, y: number): [number, number] {
 function plan(data: StageData, stage: number): Plan {
   const live = stageAt(data, stage);
   const geo = new Map([...live].map(([id, l]) => [id, geometry(l)]));
+  // An icon has no real size: it takes about a third of what it relates to.
+  const longSide = (g: Geometry) => Math.max(g.box.w, g.box.h) * g.s;
+  const sized = [...geo.values()].filter((g) => !g.icon);
+  const typical = sized.length ? sized.reduce((sum, g) => sum + longSide(g), 0) / sized.length : 0;
+  for (const [id, g] of geo) {
+    if (!g.icon) continue;
+    const target = live.get(id)!.rel?.target;
+    const ref =
+      target && geo.has(target) && !geo.get(target)!.icon ? longSide(geo.get(target)!) : typical;
+    if (ref) g.s *= Math.max(1, (ref * 0.3) / ICON_SIZE);
+  }
   const parent = new Map<string, string>();
   for (const [id, l] of live) {
     if (!l.rel || !CARRIED.has(l.rel.kind) || !live.has(l.rel.target)) continue;
