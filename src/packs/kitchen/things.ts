@@ -402,3 +402,13 @@ defineThing({
     ];
   },
 });
+
+defineThing({
+  name: "garlic",
+  summary: "a garlic bulb",
+  draw: () => [
+    "blob 0,-4 3.4,-1 3,2.6 -3,2.6 -3.4,-1 fill=white",
+    "curve 0,-3.6 -1,0 0,2.6",
+    "curve 0,-3.6 1.2,0 0.6,2.6",
+  ],
+});
