@@ -109,7 +109,7 @@
     "font": {
       "type": "string",
       "title": "Font",
-      "description": "Lettering for drawings: hand (loose handwriting), neat (tidy handwriting), clean (plain sans) or rounded (rounded sans). A drawing can still pick its own with a font line.",
+      "description": "Lettering for drawings: hand (handwriting) or rounded (a more serious rounded sans). A drawing can still pick its own with a font line.",
       "default": "hand",
       "required": false
     },
