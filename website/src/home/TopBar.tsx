@@ -36,7 +36,10 @@ function RingLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-/** Ink-black "Star" button with the live star count on its own tab. */
+/**
+ * "Star" button as a printed paper label: solid paper, a crisp ink border and a hard offset
+ * shadow, so it reads clearly on top of the busy marbled rings. It presses in when clicked.
+ */
 function StarButton() {
   const { stars } = useRepoInfo();
   return (
@@ -44,11 +47,26 @@ function StarButton() {
       href={REPO_URL}
       target="_blank"
       rel="noreferrer"
-      className="cursor-target group flex h-9 items-center overflow-hidden rounded-full bg-[#1d1d1f] pl-3.5 text-[13.5px] font-medium text-[#f6f1e6] [text-shadow:none]"
+      className="cursor-target group flex h-9 items-stretch rounded-[7px] border-[1.5px] border-[#1d1d1f] bg-[#fbf8f1] text-[13.5px] font-semibold text-[#1d1d1f] shadow-[3px_3px_0_#1d1d1f] transition-[transform,box-shadow] duration-150 [text-shadow:none] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#1d1d1f] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1d1d1f]"
     >
-      <GithubIcon size={15} />
-      <span className="ml-2 mr-3.5 sm:mr-0">Star</span>
-      <span className="ml-3 hidden h-full items-center gap-1.5 border-l border-white/15 pl-3 pr-3.5 font-mono text-[12px] tabular-nums opacity-80 sm:flex">
+      <span className="flex items-center gap-2 px-3">
+        <GithubIcon size={16} />
+        Star
+      </span>
+      <span className="hidden items-center gap-1.5 border-l-[1.5px] border-[#1d1d1f] px-3 font-mono text-[12.5px] font-medium tabular-nums sm:flex">
+        <svg
+          viewBox="0 0 24 24"
+          className="size-[15px] text-[#d6402a] transition-transform duration-500 group-hover:rotate-[72deg]"
+          aria-hidden
+        >
+          <path
+            fill="currentColor"
+            stroke="#1d1d1f"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+            d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"
+          />
+        </svg>
         {stars ? formatStars(stars) : "GitHub"}
       </span>
     </a>
