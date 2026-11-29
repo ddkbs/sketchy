@@ -71,3 +71,13 @@ export function thingBox(thing: Thing, props: ThingProps = {}): Box {
   }
   return box;
 }
+
+/** A number prop, e.g. fill=60% or fill=0.6 → 0.6; heat=2 → 2. */
+export function numberProp(props: ThingProps, name: string, fallback = 0): number {
+  const raw = props[name];
+  if (raw === undefined) return fallback;
+  const percent = raw.endsWith("%");
+  const value = Number(percent ? raw.slice(0, -1) : raw);
+  if (!Number.isFinite(value)) return fallback;
+  return percent ? value / 100 : value;
+}
