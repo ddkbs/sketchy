@@ -124,3 +124,28 @@ defineThing({
   top: -1,
   draw: () => ["ellipse 0,0 16 2.6 fill=white", "ellipse 0,-0.3 10.5 1.5"],
 });
+
+defineThing({
+  name: "glass",
+  summary: "a drinking glass",
+  props: { fill: CONTENT, color: COLOR },
+  inside: { x: -3.6, y: -9, w: 7.2, h: 17.5 },
+  opening: { x: 0, y: -9, w: 8 },
+  draw(props) {
+    const out: ThingPiece[] = ["shape -4.5,-9 4.5,-9 3.6,9 -3.6,9 fill=white"];
+    const f = fillOf(props);
+    if (f > 0) {
+      const top = 8.6 - 17.2 * f;
+      const half = (y: number) => 4.5 - (0.9 * (y + 9)) / 18 - 0.3;
+      out.push(
+        `shape ${pts([
+          [-half(top), top],
+          [half(top), top],
+          [half(8.6), 8.6],
+          [-half(8.6), 8.6],
+        ])} fill=${colorOf(props, "blue")}`,
+      );
+    }
+    return out;
+  },
+});
