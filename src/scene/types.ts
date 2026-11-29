@@ -103,14 +103,25 @@ export type SceneImage = {
  * How a step marks one element. glow lights the element's own lines up,
  * pulse makes it beat once, wiggle shakes it, trace redraws its lines in the
  * pen color; box, circle, underline, marker and arrow are pen marks around it.
+ * zoom lights it up and moves the camera onto it.
  */
 export type MarkStyle =
-  "glow" | "pulse" | "wiggle" | "trace" | "box" | "circle" | "underline" | "marker" | "arrow";
+  | "glow"
+  | "zoom"
+  | "pulse"
+  | "wiggle"
+  | "trace"
+  | "box"
+  | "circle"
+  | "underline"
+  | "marker"
+  | "arrow";
 
 export type MarkColor = "red" | "blue" | "green" | "orange" | "purple" | "yellow";
 
 export const MARK_STYLES: readonly MarkStyle[] = [
   "glow",
+  "zoom",
   "pulse",
   "wiggle",
   "trace",
