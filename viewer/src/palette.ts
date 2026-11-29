@@ -3,8 +3,9 @@ import type { MarkColor, Tone, WireColor } from "../../src/scene/types.js";
 
 /**
  * The fixed Sketchy palette. Ink is black; the only accents are a marker
- * yellow for emphasis, annotation blue for callouts and a red pen for step
- * highlights. Scenes cannot introduce other colors (wires aside).
+ * yellow for emphasis, annotation blue for callouts, a glow green that steps
+ * light elements up with and a red pen. Scenes cannot introduce other colors
+ * (wires aside).
  */
 export let INK = THEMES.paper.ink;
 export let INK_SOFT = THEMES.paper.soft;
