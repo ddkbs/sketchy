@@ -368,3 +368,18 @@ defineThing({
     }
   },
 });
+
+defineThing({
+  name: "carrot",
+  summary: "a carrot",
+  props: { state: "whole or chopped" },
+  draw(props) {
+    if (state(props) === "chopped")
+      return heap(7, 8, (x, y) => `circle ${x.toFixed(1)},${y.toFixed(1)} 0.9 fill=orange`);
+    return [
+      "shape -1.8,-6 1.8,-6 0,8 fill=orange",
+      "line 0,-6 -1.4,-9 color=green",
+      "line 0,-6 1.2,-9.4 color=green",
+    ];
+  },
+});
