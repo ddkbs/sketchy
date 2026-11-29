@@ -1928,3 +1928,224 @@ define({
     ];
   },
 });
+
+// Paint.
+
+define({
+  name: "paint-can",
+  aliases: ["paint-pot"],
+  summary: "a can of paint; open=yes shows the paint, color= says which",
+  props: {
+    open: "open=yes takes the lid off",
+    fill: "how full, e.g. fill=60%",
+    color: "paint color",
+  },
+  inside: { x: -6, y: -9, w: 12, h: 12 },
+  opening: { x: 0, y: -8, w: 14 },
+  top: -8,
+  draw(props) {
+    const c = colorOf(props, "blue");
+    const open = on(props, "open");
+    const out: ThingPiece[] = [
+      curve(
+        [
+          [-8, -6],
+          [-9, -14],
+          [9, -14],
+          [8, -6],
+        ],
+        "width=1.4",
+      ),
+      rect(-8, -8, 16, 18, "fill=gray"),
+      rect(-8, -2, 16, 8, `fill=${c}`),
+      ellipse(0, 10, 8, 1.6, "fill=gray"),
+    ];
+    if (open) {
+      const f = props.fill === undefined && !props.color ? 0.8 : fillOf(props) || 0.8;
+      out.push(
+        ellipse(0, -8, 8, 2.2, "fill=white"),
+        ellipse(0, -8 + (1 - f) * 1.2, 6.8, 1.5, `fill=${c}`),
+        curve(
+          [
+            [5, -7.4],
+            [5.6, -4],
+            [5.2, -2.4],
+          ],
+          `color=${c} width=2`,
+        ),
+      );
+    } else out.push(ellipse(0, -8, 8, 2.2, "fill=gray"), ellipse(0, -8, 5, 1.2));
+    return out;
+  },
+});
+
+define({
+  name: "brush",
+  aliases: ["paintbrush"],
+  summary: "a paintbrush, bristles down (color= puts paint on the tip)",
+  props: { color: "paint on the bristles" },
+  draw(props) {
+    const out: ThingPiece[] = [
+      shape(
+        [
+          [-1.2, -16],
+          [1.2, -16],
+          [1.6, -5],
+          [-1.6, -5],
+        ],
+        `fill=${WOOD}`,
+      ),
+      rect(-2.2, -5, 4.4, 5.4, "fill=gray"),
+      line(
+        [
+          [-2.2, -2.8],
+          [2.2, -2.8],
+        ],
+        "width=1",
+      ),
+      shape(
+        [
+          [-2.2, 0.4],
+          [2.2, 0.4],
+          [2, 6],
+          [-2, 6],
+        ],
+        "fill=white",
+      ),
+    ];
+    if (props.color)
+      out.push(
+        shape(
+          [
+            [-2.1, 3.2],
+            [2.1, 3.2],
+            [2, 6],
+            [0, 7.4],
+            [-2, 6],
+          ],
+          `fill=${colorOf(props, "blue")}`,
+        ),
+      );
+    else
+      out.push(
+        line(
+          [
+            [-1, 1],
+            [-1, 5.6],
+          ],
+          "width=1",
+        ),
+        line(
+          [
+            [1, 1],
+            [1, 5.6],
+          ],
+          "width=1",
+        ),
+      );
+    return out;
+  },
+});
+
+define({
+  name: "roller",
+  aliases: ["paint-roller"],
+  summary: "a paint roller on a frame (color= paints the roller)",
+  props: { color: "paint on the roller" },
+  draw: (props) => [
+    rect(-10, -16, 20, 7.4, `fill=${props.color ? colorOf(props, "white") : "white"}`),
+    line(
+      [
+        [-8, -14],
+        [-8, -11],
+      ],
+      "color=white width=1.2",
+    ),
+    line(
+      [
+        [10, -12.3],
+        [12.6, -12.3],
+        [12.6, -4],
+        [0, -2],
+      ],
+      "color=gray width=1.8",
+    ),
+    line(
+      [
+        [0, -2],
+        [0, 3],
+      ],
+      "color=gray width=1.8",
+    ),
+    rect(-1.8, 3, 3.6, 12, `fill=${WOOD}`),
+  ],
+});
+
+define({
+  name: "paint-tray",
+  aliases: ["tray"],
+  summary: "a paint tray with a ramp (fill=, color= for the paint)",
+  props: { fill: "how much paint, e.g. fill=50%", color: "paint color" },
+  inside: { x: -8, y: -3, w: 16, h: 8 },
+  opening: { x: 0, y: -3, w: 20 },
+  top: -3,
+  draw(props) {
+    const f = fillOf(props);
+    const out: ThingPiece[] = [
+      shape(
+        [
+          [-16, -3],
+          [16, -3],
+          [13, 5],
+          [-13, 5],
+        ],
+        "fill=gray",
+      ),
+      shape(
+        [
+          [-14, -2.4],
+          [-3, -2.4],
+          [-3, 4.4],
+          [-12, 4.4],
+        ],
+        "fill=white",
+      ),
+      line(
+        [
+          [-12, -1.4],
+          [-4, -1.4],
+        ],
+        "color=gray width=1",
+      ),
+      line(
+        [
+          [-11, 0.2],
+          [-4, 0.2],
+        ],
+        "color=gray width=1",
+      ),
+      line(
+        [
+          [-10, 1.8],
+          [-4, 1.8],
+        ],
+        "color=gray width=1",
+      ),
+    ];
+    if (f > 0) {
+      const top = 4.4 - 6 * f;
+      out.push(
+        shape(
+          [
+            [-2.6, top],
+            [14, top],
+            [12.6, 4.4],
+            [-2.6, 4.4],
+          ],
+          `fill=${colorOf(props, "blue")}`,
+        ),
+      );
+    }
+    return out;
+  },
+});
