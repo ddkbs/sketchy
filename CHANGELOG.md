@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows
 - `help` and `help <pack>` as the whole scene return the pack docs, and the tool description lists the installed packs in one line.
 - Flowcharts (`process` pack): start, task, decision, input/output, event, timer and end items ranked along their arrows, with optional swimlanes (`lane <name>`).
 - Wireframes (`ui` pack): phone, browser and desktop screens from widgets (nav, header, text, input, buttons, image, list, card, toggle, checkbox, tabs) with margin notes.
+- Fonts: `font neat` (Patrick Hand), `font clean` (Inter) and `font rounded` (Nunito) next to the default handwriting `hand` (Kalam), in the viewer, exports and terminal images. `SKETCHY_FONT`, or the Font setting of the Claude desktop extension, picks the default.
 - Themes: `theme whiteboard`, `theme blueprint` and `theme chalk` next to the default `paper`, for every pack.
 - Your own packs: JSON files in `~/.sketchy/packs` or `SKETCHY_PACKS` with symbols written in the draw language; they cannot run code. `sketchy pack init`, `pack validate` and `pack list` help writing them.
 - "Sketchy noticed" now catches a misspelled block keyword that fell back to a box and names the block that was probably meant.
