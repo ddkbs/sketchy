@@ -180,15 +180,18 @@ export class FigureView {
           groups.set(p.move, mg);
           root.appendChild(mg);
           anchors.set(p.move, anchorOf(p));
+          // A moving piece moves as a whole (a spoon stirs), inside the group that glides.
+          if (p.fx) mg.appendChild(fxGroup(p.fx, groups.size));
         }
-        parent = mg;
+        parent = (mg.firstElementChild as SVGGElement | null)?.classList.contains("fx")
+          ? (mg.firstElementChild as SVGGElement)
+          : mg;
       }
       const node = paintPrimitive(this.pen, p, `${this.fig.id}:${p.move ?? p.key ?? i}`);
       if (p.key) node.setAttribute("data-key", p.key);
-      if (p.fx) {
+      if (p.fx && !p.move) {
         node.classList.add("fx", `fx-${p.fx}`);
-        // Out of step with each other, like real steam and bubbles.
-        node.style.animationDelay = `${-((i * 0.37) % 2.6).toFixed(2)}s`;
+        node.style.animationDelay = delayFor(i);
       }
       if (p.tip) {
         node.setAttribute("data-tip", p.tip);
@@ -242,6 +245,16 @@ export class FigureView {
     for (const [name, { entering, leaving }] of handoff)
       painter(name)!.transition!(entering, leaving, root);
   }
+}
+
+/** Out of step with each other, like real steam and bubbles. */
+const delayFor = (i: number) => `${-((i * 0.37) % 2.6).toFixed(2)}s`;
+
+/** The group that keeps a looping motion going for everything painted into it. */
+function fxGroup(fx: string, i: number): SVGGElement {
+  const g = el("g", { class: `fx fx-${fx}` });
+  g.style.animationDelay = delayFor(i);
+  return g;
 }
 
 function anchorOf(p: Primitive): Anchor {
