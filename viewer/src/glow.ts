@@ -43,15 +43,16 @@ export function lightUp(
   color: string,
   style: GlowStyle = "glow",
   animate = false,
-): void {
+): number {
   const strokes = penStrokes(target);
+  if (!strokes.length) return 0;
   for (const s of strokes) {
     if (!s.hasAttribute("data-ink")) s.setAttribute("data-ink", s.getAttribute("stroke")!);
     s.setAttribute("stroke", color);
   }
   target.classList.add("lit");
   target.style.filter = halo(color, 1.6);
-  if (!animate || calm() || typeof target.animate !== "function") return;
+  if (!animate || calm() || typeof target.animate !== "function") return strokes.length;
 
   target.animate(
     [
@@ -83,6 +84,7 @@ export function lightUp(
       { duration: 700, easing: "ease-in-out", delay: 120 },
     );
   if (style === "trace") traceStrokes(strokes);
+  return strokes.length;
 }
 
 /** The lines draw themselves again, as if the pen went over them. */
@@ -101,8 +103,45 @@ function traceStrokes(strokes: SVGElement[]): void {
   });
 }
 
+type Remembered = Record<string, { color: string; style: GlowStyle }>;
+
+/**
+ * Lights up parts of a figure by key ("k[pot]", "t[2]") and remembers them on
+ * the figure, so a repaint (a slider gliding, a stage changing) keeps them lit.
+ * "*" stands for the whole figure. Returns the keys nothing was drawn for.
+ */
+export function lightFigure(figure: SVGGElement, lights: Remembered, animate = false): string[] {
+  figure.dataset.glow = JSON.stringify(lights);
+  return Object.entries(lights)
+    .filter(([key, { color, style }]) => !lightKey(figure, key, color, style, animate))
+    .map(([key]) => key);
+}
+
+/** After a figure repainted itself: lights its remembered parts again, without motion. */
+export function relight(figure: SVGGElement): void {
+  const raw = figure.dataset.glow;
+  if (!raw) return;
+  for (const [key, { color, style }] of Object.entries(JSON.parse(raw) as Remembered))
+    lightKey(figure, key, color, style, false);
+}
+
+function lightKey(
+  figure: SVGGElement,
+  key: string,
+  color: string,
+  style: GlowStyle,
+  animate: boolean,
+): number {
+  if (key === "*") return lightUp(figure, color, style, animate);
+  let count = 0;
+  for (const node of figure.querySelectorAll<SVGElement>("[data-key]"))
+    if (node.getAttribute("data-key") === key) count += lightUp(node, color, style, animate);
+  return count;
+}
+
 /** Puts every lit element back to its own ink. */
 export function clearLight(root: Element): void {
+  root.querySelectorAll<SVGElement>("[data-glow]").forEach((n) => delete n.dataset.glow);
   root.querySelectorAll<SVGElement>("[data-ink]").forEach((s) => {
     s.setAttribute("stroke", s.getAttribute("data-ink")!);
     s.removeAttribute("data-ink");
