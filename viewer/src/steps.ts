@@ -156,8 +156,8 @@ function markRect(
   mark: StepMark | undefined,
 ): SVGElement[] {
   const { pen } = rendered;
-  // A pen box only when asked for; what cannot glow (a photo) is ringed.
-  const style = mark?.style && !GLOW_STYLES.includes(mark.style) ? mark.style : "circle";
+  // What cannot glow (a photo) gets the red pen box.
+  const style = mark?.style && !GLOW_STYLES.includes(mark.style) ? mark.style : "box";
   const color = MARK[mark?.color ?? "red"];
   const ink = { stroke: color, strokeWidth: 2.4, roughness: 1.6, bowing: 2 };
   const cx = r.x + r.width / 2;
