@@ -146,10 +146,10 @@ pot p on s fill=70% color=blue ~ Water
 mug m right of s ~ Mug
 @1 s heat=3
 @2 p fx=bubble,steam
-@3 p over m color=orange
+@3 s heat=0
+@3 p over m color=blue
 @3 m fill=80% color=orange
 @4 p on s
-@4 s heat=0
 @4 m fx=steam
 
 step Heat: Put the water on full heat. | t[s]
@@ -161,15 +161,14 @@ step Steep: Let it steep for three minutes. | t[m]:wiggle`,
     section: "Stages",
     title: "Chopping vegetables",
     scene: `stage c : Mise en place
-table t
-board b on t
+board b
 onion o on b ~ Onion
 carrot r on b ~ Carrot
-knife k right of t
+knife k right of b
 @1 k on b
 @2 o state=chopped
 @3 r state=chopped
-@3 k right of t
+@3 k right of b
 
 step Knife: Take the knife to the board. | c[k]
 step Onion: Chop the onion finely. | c[o]:pulse:orange
