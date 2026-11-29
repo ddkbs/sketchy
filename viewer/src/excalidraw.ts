@@ -11,6 +11,7 @@ import {
   MARKER,
   MUTED,
   PAPER,
+  applyTheme,
   WIRE,
   toneStroke,
   toneText,
@@ -32,6 +33,7 @@ const LINE_HEIGHT = 1.25;
 export const WATERMARK = "sketchy";
 
 export function toExcalidraw(scene: LaidOutScene, now = Date.now(), marks: Mark[] = []): string {
+  applyTheme(scene.theme);
   const elements: Element[] = [];
   const files: Record<string, BinaryFile> = {};
   const byId = new Map<string, Element>();

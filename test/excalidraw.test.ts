@@ -26,6 +26,17 @@ async function convert(sample: keyof typeof SAMPLES): Promise<File> {
 }
 
 describe("toExcalidraw", () => {
+  it("uses the scene's theme for paper and pens", async () => {
+    const builder = new SceneBuilder(parts);
+    SAMPLES.architecture!(builder);
+    builder.setMeta({ theme: "chalk" });
+    const file = JSON.parse(toExcalidraw(await layoutScene(builder.scene, parts), 0)) as File & {
+      appState: { viewBackgroundColor: string };
+    };
+    expect(file.appState.viewBackgroundColor).toBe("#2f3e34");
+    toExcalidraw(await layoutScene({ ...builder.scene, theme: undefined }, parts), 0);
+  });
+
   it("writes a valid Excalidraw document with unique ids", async () => {
     const file = await convert("architecture");
     expect(file.type).toBe("excalidraw");
