@@ -8,6 +8,7 @@ import { data } from "./data/index.js";
 import { general } from "./general/index.js";
 import { geo } from "./geo/index.js";
 import { kitchen } from "./kitchen/index.js";
+import { lab } from "./lab/index.js";
 import { processPack } from "./process/index.js";
 import { science } from "./science/index.js";
 import { stagePack } from "./stage/index.js";
@@ -25,6 +26,7 @@ export const BUILTIN_PACKS: Pack[] = [
   stagePack,
   kitchen,
   trading,
+  lab,
 ];
 
 for (const pack of BUILTIN_PACKS) if (!registry.pack(pack.manifest.name)) registry.register(pack);
