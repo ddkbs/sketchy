@@ -26,6 +26,7 @@
       "env": {
         "SKETCHY_EDITOR": "${user_config.editor}",
         "SKETCHY_PHOTOS": "${user_config.photos}",
+        "SKETCHY_FONT": "${user_config.font}",
         "SKETCHY_DATA_DIR": "${user_config.data_dir}"
       }
     }
@@ -103,6 +104,13 @@
       "title": "Photo labeling",
       "description": "\"on\" to enable photo search and local labeling, \"off\" to disable it.",
       "default": "on",
+      "required": false
+    },
+    "font": {
+      "type": "string",
+      "title": "Font",
+      "description": "Lettering for drawings: hand (loose handwriting), neat (tidy handwriting), clean (plain sans) or rounded (rounded sans). A drawing can still pick its own with a font line.",
+      "default": "hand",
       "required": false
     },
     "data_dir": {
