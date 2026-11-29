@@ -5,6 +5,7 @@ import { parseTree, parseValues } from "../packs/general/structures.js";
 import { validatePlot } from "../packs/data/plot.js";
 import { stateNames } from "../figures/index.js";
 import { isTheme, THEME_NAMES } from "../core/theme.js";
+import { registry } from "../core/index.js";
 import type { FigureState, SceneFigure } from "../figures/types.js";
 import {
   emptyScene,
@@ -316,6 +317,15 @@ export class SceneBuilder {
   private checkAssignment(name: string, value: string): void {
     for (const f of this.scene.figures) {
       const s = f.spec;
+      if (s.kind === "pack" && f.id === name) {
+        // Blocks with their own states (UI screens) check them for "Sketchy noticed".
+        const block = registry.figure(`${s.pack}.${s.block}`)?.block;
+        if (!block?.checkState && !/^\d+$/.test(value.trim()))
+          throw new SceneError(
+            `Step sets ${name}=${value}; use the number of items to show, like ${name}=2.`,
+          );
+        return;
+      }
       if (s.kind === "template" && f.id === name) {
         if (!/^\d+$/.test(value.trim()))
           throw new SceneError(

@@ -75,6 +75,8 @@ export type FigureBlock<Data = unknown> = {
    * `data.iconData`, so the viewer, which has no icon sets, gets them along.
    */
   icons?(data: Data): string[];
+  /** Problems with the value a step assigns to the block (`id=…`), for "Sketchy noticed". */
+  checkState?(data: Data, value: string): string[];
   /** Checks a finished block; throws or returns problems for "Sketchy noticed". */
   validate?(data: Data): string[];
   /** Lays the block out in figure-local pixels. `state[id]` is its step state. */

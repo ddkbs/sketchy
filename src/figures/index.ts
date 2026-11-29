@@ -45,6 +45,12 @@ export function figureIssues(figures: SceneFigure[], steps: { set?: FigureState 
       const spec = fig.spec;
       const found = registry.figure(`${spec.pack}.${spec.block}`);
       for (const why of found?.block.validate?.(spec.data) ?? []) issues.push(`${fig.id}: ${why}`);
+      for (const { state, when } of states) {
+        const value = state[fig.id];
+        if (value === undefined || !found?.block.checkState) continue;
+        for (const why of found.block.checkState(spec.data, value))
+          issues.push(`${fig.id}: ${why} ${when}`);
+      }
       continue;
     }
     issues.push(...(registry.checkFor(fig.spec.kind)?.(fig, states) ?? []));
