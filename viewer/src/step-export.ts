@@ -18,6 +18,8 @@ export function freezeStep(scene: LaidOutScene, rendered: RenderedScene, index: 
     g.classList.remove("dim");
     g.setAttribute("opacity", DIM_OPACITY);
   }
+  // A zoomed step exports as zoomed: the camera's view is part of the picture.
+  delete rendered.svg.dataset.full;
   // A step's glow is part of its picture too, so the export keeps the lit ink.
   rendered.svg.querySelectorAll("[data-ink]").forEach((n) => n.removeAttribute("data-ink"));
   rendered.svg.querySelectorAll(".lit").forEach((n) => n.classList.remove("lit"));
