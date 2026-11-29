@@ -11,6 +11,7 @@ import { el, mathLine } from "./draw.js";
 import { layoutLabel, splitMath } from "../../src/math/inline.js";
 import { fmtValue } from "../../src/packs/data/plot.js";
 import { INK } from "./palette.js";
+import { themeVars } from "../../src/core/theme.js";
 
 /** What the view needs from its surroundings (the MCP host or a dev page). */
 export interface Host {
@@ -42,6 +43,10 @@ export interface Host {
 export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): void {
   root.replaceChildren();
   const frame = div("frame");
+  // The controls follow the paper; each frame carries its own theme.
+  for (const [name, value] of Object.entries(themeVars(scene.theme)))
+    frame.style.setProperty(name, value);
+  frame.dataset.theme = scene.theme ?? "paper";
   const canvas = div("canvas");
   const tooltip = div("tooltip");
   tooltip.hidden = true;
