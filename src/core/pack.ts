@@ -9,7 +9,7 @@
  * tested). Packs added by users are declarative, see `declarative.ts`.
  */
 import type { Env } from "../figures/expr.js";
-import type { FigureLayout, FigureState } from "../figures/types.js";
+import type { FigureLayout, FigureState, SceneFigure } from "../figures/types.js";
 
 /** Version of the pack interface; packs name the lowest one they need. */
 export const CORE_VERSION = "0.3.0";
@@ -80,7 +80,19 @@ export type FigureBlock<Data = unknown> = {
   ): FigureLayout;
 };
 
+/** Lays out a figure of a core kind (draw, map, molecule …) that the pack owns. */
+export type KindLayout = (fig: SceneFigure, state: FigureState, live?: Env) => FigureLayout;
+
+/** Problems in a figure at the start and after each step, for "Sketchy noticed". */
+export type KindCheck = (
+  fig: SceneFigure,
+  states: { state: FigureState; when: string }[],
+) => string[];
+
 export type Pack = {
   manifest: PackManifest;
   figures?: FigureBlock<any>[];
+  /** Layouts for the figure kinds this pack owns, by spec kind. */
+  layouts?: Record<string, KindLayout>;
+  checks?: Record<string, KindCheck>;
 };

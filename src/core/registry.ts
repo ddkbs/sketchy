@@ -1,4 +1,11 @@
-import { CORE_VERSION, type FigureBlock, type Pack, type PackManifest } from "./pack.js";
+import {
+  CORE_VERSION,
+  type FigureBlock,
+  type KindCheck,
+  type KindLayout,
+  type Pack,
+  type PackManifest,
+} from "./pack.js";
 import { closest } from "./suggest.js";
 import { compareVersions } from "./version.js";
 
@@ -28,7 +35,9 @@ export const CORE_KEYWORDS = new Set([
 export class PackRegistry {
   private readonly byName = new Map<string, Pack>();
   private readonly figures = new Map<string, { pack: string; block: FigureBlock }>();
-  /** Keywords a pack documents but the core still parses itself (stage 1 packs). */
+  private readonly kindLayouts = new Map<string, KindLayout>();
+  private readonly kindChecks = new Map<string, KindCheck>();
+  /** Keywords a pack documents but the core still parses itself. */
   private readonly documented = new Map<string, string>();
 
   register(pack: Pack): void {
@@ -48,7 +57,13 @@ export class PackRegistry {
           `Pack "${m.name}": block "${block.keyword}" is already provided by pack "${typeof taken === "string" ? taken : taken.pack}".`,
         );
     }
+    for (const kind of Object.keys(pack.layouts ?? {}))
+      if (this.kindLayouts.has(kind))
+        throw new PackError(`Pack "${m.name}": figure kind "${kind}" already has a layout.`);
     this.byName.set(m.name, pack);
+    for (const [kind, layout] of Object.entries(pack.layouts ?? {}))
+      this.kindLayouts.set(kind, layout);
+    for (const [kind, check] of Object.entries(pack.checks ?? {})) this.kindChecks.set(kind, check);
     for (const block of pack.figures ?? [])
       this.figures.set(block.keyword, { pack: m.name, block });
     const own = new Set((pack.figures ?? []).map((b) => b.keyword));
@@ -67,6 +82,15 @@ export class PackRegistry {
       return found && found.pack === keyword.slice(0, dot) ? found : undefined;
     }
     return this.figures.get(keyword);
+  }
+
+  /** The layout a pack registered for a core figure kind. */
+  layoutFor(kind: string): KindLayout | undefined {
+    return this.kindLayouts.get(kind);
+  }
+
+  checkFor(kind: string): KindCheck | undefined {
+    return this.kindChecks.get(kind);
   }
 
   pack(name: string): Pack | undefined {

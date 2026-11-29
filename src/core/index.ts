@@ -10,6 +10,8 @@ export type {
   BlockContext,
   BlockDoc,
   FigureBlock,
+  KindCheck,
+  KindLayout,
   LayoutRules,
   Pack,
   PackManifest,
