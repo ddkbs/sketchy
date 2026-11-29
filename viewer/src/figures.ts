@@ -4,35 +4,51 @@ import { sliderEnv } from "../../src/figures/plot.js";
 import type { FigureState, Ink, Primitive } from "../../src/figures/types.js";
 import type { LaidOutFigure } from "../../src/scene/laid-out.js";
 import { arrowHead, el, fadeOut, mathLine, opts, penIn, text, type Pen } from "./draw.js";
-import { ANNOTATION, CARD, HIGHLIGHT, INK, INK_SOFT, MARKER, MUTED, PAPER } from "./palette.js";
+import {
+  ANNOTATION,
+  CARD,
+  GRID,
+  HIGHLIGHT,
+  INK,
+  INK_SOFT,
+  MARKER,
+  MUTED,
+  onTheme,
+  PAPER,
+} from "./palette.js";
 
 /** Fills for series and markers, and the darker pens for lines in those colors. */
-const FILL: Record<Ink, string> = {
-  ink: INK,
-  soft: INK_SOFT,
-  muted: MUTED,
-  grid: "#e8e3d8",
-  card: CARD,
-  accent: MARKER,
-  blue: ANNOTATION,
-  red: HIGHLIGHT,
-  s0: "#ffd43b",
-  s1: "#74c0fc",
-  s2: "#ff8787",
-  s3: "#8ce99a",
-  s4: "#b197fc",
-  s5: "#ffa94d",
-};
-const PEN: Record<Ink, string> = {
-  ...FILL,
-  accent: INK,
-  s0: "#d9a400",
-  s1: "#1c7ed6",
-  s2: "#e03131",
-  s3: "#2f9e44",
-  s4: "#7048e8",
-  s5: "#e8590c",
-};
+const FILL = {} as Record<Ink, string>;
+const PEN = {} as Record<Ink, string>;
+// Rebuilt from the pens of the current theme; series colors stay the same.
+onTheme(() => {
+  Object.assign(FILL, {
+    ink: INK,
+    soft: INK_SOFT,
+    muted: MUTED,
+    grid: GRID,
+    card: CARD,
+    accent: MARKER,
+    blue: ANNOTATION,
+    red: HIGHLIGHT,
+    s0: "#ffd43b",
+    s1: "#74c0fc",
+    s2: "#ff8787",
+    s3: "#8ce99a",
+    s4: "#b197fc",
+    s5: "#ffa94d",
+  });
+  Object.assign(PEN, {
+    ...FILL,
+    accent: INK,
+    s0: "#d9a400",
+    s1: "#1c7ed6",
+    s2: "#e03131",
+    s3: "#2f9e44",
+    s4: "#7048e8",
+    s5: "#e8590c",
+  });
+});
 
 type Anchor = { x: number; y: number };
 

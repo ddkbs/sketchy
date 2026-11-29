@@ -23,6 +23,7 @@ import {
 } from "./draw.js";
 import {
   ANNOTATION,
+  applyTheme,
   CARD,
   GROUP_FILL,
   INK,
@@ -48,6 +49,7 @@ export type RenderedScene = {
 };
 
 export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene {
+  applyTheme(scene.theme);
   const svg = el("svg", {
     xmlns: "http://www.w3.org/2000/svg",
     viewBox: `0 0 ${scene.width} ${scene.height}`,

@@ -1,3 +1,4 @@
+import { isTheme, THEMES } from "../../src/core/theme.js";
 import type { MarkColor, Tone, WireColor } from "../../src/scene/types.js";
 
 /**
@@ -5,15 +6,48 @@ import type { MarkColor, Tone, WireColor } from "../../src/scene/types.js";
  * yellow for emphasis, annotation blue for callouts and a red pen for step
  * highlights. Scenes cannot introduce other colors (wires aside).
  */
-export const INK = "#1d1d1f";
-export const INK_SOFT = "#5c5f66";
-export const MUTED = "#9a9ea6";
-export const PAPER = "#fffdf7";
-export const CARD = "#ffffff";
-export const GROUP_FILL = "#f5f2ea";
-export const MARKER = "#ffe58a";
-export const ANNOTATION = "#1a5fb4";
-export const HIGHLIGHT = "#e8452c";
+export let INK = THEMES.paper.ink;
+export let INK_SOFT = THEMES.paper.soft;
+export let MUTED = THEMES.paper.muted;
+export let PAPER = THEMES.paper.paper;
+export let CARD = THEMES.paper.card;
+export let GROUP_FILL = THEMES.paper.groupFill;
+export let GRID = THEMES.paper.grid;
+export let MARKER = THEMES.paper.marker;
+export let ANNOTATION = THEMES.paper.annotation;
+export let HIGHLIGHT = THEMES.paper.highlight;
+
+const listeners: (() => void)[] = [];
+
+/** Runs `refresh` now and whenever the theme changes (for color tables built from the pens). */
+export function onTheme(refresh: () => void): void {
+  listeners.push(refresh);
+  refresh();
+}
+
+/** Switches paper and pens before a scene is drawn; unknown names fall back to paper. */
+export function applyTheme(name: string | undefined): void {
+  const t = THEMES[name && isTheme(name) ? name : "paper"];
+  INK = t.ink;
+  INK_SOFT = t.soft;
+  MUTED = t.muted;
+  PAPER = t.paper;
+  CARD = t.card;
+  GROUP_FILL = t.groupFill;
+  GRID = t.grid;
+  MARKER = t.marker;
+  ANNOTATION = t.annotation;
+  HIGHLIGHT = t.highlight;
+  MARK.red = HIGHLIGHT;
+  MARK.blue = ANNOTATION;
+  if (typeof document !== "undefined") {
+    const root = document.documentElement.style;
+    root.setProperty("--ink", INK);
+    root.setProperty("--ink-soft", INK_SOFT);
+    root.setProperty("--paper", PAPER);
+  }
+  for (const refresh of listeners) refresh();
+}
 
 /** Pen colors a step may mark with; red is the default pen, yellow the highlighter. */
 export const MARK: Record<MarkColor, string> = {
