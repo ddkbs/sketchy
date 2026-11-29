@@ -1,4 +1,4 @@
-import { isTheme, THEMES } from "../../src/core/theme.js";
+import { isTheme, THEMES, type ThemeColors } from "../../src/core/theme.js";
 import type { MarkColor, Tone, WireColor } from "../../src/scene/types.js";
 
 /**
@@ -18,6 +18,8 @@ export let MARKER = THEMES.paper.marker;
 export let ANNOTATION = THEMES.paper.annotation;
 export let HIGHLIGHT = THEMES.paper.highlight;
 export let GLOW = THEMES.paper.glow;
+/** Squared paper of the theme, if it has any. */
+export let SQUARES: ThemeColors["squares"] = undefined;
 
 const listeners: (() => void)[] = [];
 
@@ -41,6 +43,7 @@ export function applyTheme(name: string | undefined): void {
   ANNOTATION = t.annotation;
   HIGHLIGHT = t.highlight;
   GLOW = t.glow;
+  SQUARES = (t as ThemeColors).squares;
   MARK.red = HIGHLIGHT;
   MARK.blue = ANNOTATION;
   MARK.green = GLOW;
