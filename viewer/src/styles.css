@@ -562,3 +562,9 @@ button:disabled {
     transition: none;
   }
 }
+
+/* Looping motion of figure shapes (steam, bubbles, flames …); exports show them at rest. */
+.fx {
+  transform-box: fill-box;
+  transform-origin: center;
+}
