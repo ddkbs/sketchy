@@ -16,6 +16,7 @@ import { science } from "./science/index.js";
 import { stagePack } from "./stage/index.js";
 import { trading } from "./trading/index.js";
 import { ui } from "./ui/index.js";
+import { workshop } from "./workshop/index.js";
 
 export const BUILTIN_PACKS: Pack[] = [
   general,
@@ -31,6 +32,7 @@ export const BUILTIN_PACKS: Pack[] = [
   lab,
   inference,
   body,
+  workshop,
 ];
 
 for (const pack of BUILTIN_PACKS) if (!registry.pack(pack.manifest.name)) registry.register(pack);
