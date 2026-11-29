@@ -473,3 +473,15 @@ defineThing({
     "rect -1.5,-4 3 3 fill=white",
   ],
 });
+
+defineThing({
+  name: "salt",
+  aliases: ["pepper"],
+  summary: "a salt shaker",
+  draw: () => [
+    "rect -2.6,-3 5.2 8 fill=white",
+    `shape ${pts(ellipseArc(0, -3, 2.6, 2.6, Math.PI, 2 * Math.PI, 10))} fill=gray`,
+    "circle -0.8,-4.2 0.3",
+    "circle 0.8,-4.2 0.3",
+  ],
+});
