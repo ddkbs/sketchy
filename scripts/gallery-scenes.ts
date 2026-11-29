@@ -47,4 +47,17 @@ step Marker: A highlighter over the draft. | b:marker
 step Arrow: A hand-drawn arrow points to the review. | c:arrow
 step Underline and box: Two more pens. | d:underline:blue d:box:orange`,
   },
+  {
+    section: "Draw blocks",
+    title: "Sliders and stages: a wave",
+    scene: `title Sine wave
+draw wave 120x80: A wave you can bend
+slider a 0.5..2.5 = 1
+slider k 1..4 = 2
+axes 10,40 100 30 ~ x
+curve 10,40 20,40-10*a 40,40 60,40+10*a 80,40 100,40-10*a 110,40 color=blue width=2
+text 12,8 amplitude a size=10
+step Taller: a stretches the wave | wave a=2
+step Back to normal | wave a=1`,
+  },
 ];
