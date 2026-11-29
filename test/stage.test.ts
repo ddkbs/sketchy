@@ -81,7 +81,7 @@ describe("stage layout", () => {
   it("draws looping effects and icons", () => {
     const fig = stage("stage k\nperson p fx=sparkle\n@cheese c right of p");
     const { prims } = layoutFigure(fig, {});
-    expect(prims.some((p) => p.fx === "sparkle" && p.key === "k[p]")).toBe(true);
+    expect(prims.some((p) => p.fx === "sparkle" && p.move?.startsWith("k~p~fx"))).toBe(true);
     expect(prims.some((p) => p.key === "k[c]")).toBe(true);
   });
 });

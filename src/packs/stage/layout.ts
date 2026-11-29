@@ -428,7 +428,7 @@ function drawStage(figId: string, data: StageData, p: Plan, px: number): { drawn
     // Effects around it (steam, bubbles …) sit base-relative, unturned.
     fxPieces(g, live.props).forEach(({ lines, fx }, i) => {
       for (const prim of drawLinesAt(lines, { x: at.x * px, y: at.y * px, k: at.k * px }))
-        prims.push({ ...prim, key, move: `${figId}~${id}~fx${i}`, fx } as Primitive);
+        prims.push({ ...prim, move: `${figId}~${id}~fx${i}`, fx } as Primitive);
     });
     // A thing held over another pours into it.
     if (live.rel?.kind === "over" && p.parent.get(id)) {
