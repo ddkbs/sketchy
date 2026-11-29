@@ -554,3 +554,15 @@ defineThing({
     ];
   },
 });
+
+defineThing({
+  name: "herbs",
+  aliases: ["basil", "parsley"],
+  summary: "a bunch of herbs",
+  draw: () => [
+    "line 0,6 0,-2 color=green",
+    "blob 0,-2 -3,-5 -1,-7 0,-4 fill=green",
+    "blob 0,-2 3,-5 1.4,-7.4 0,-4 fill=green",
+    "blob 0,1 -3.6,-0.6 -2.6,2 fill=green",
+  ],
+});
