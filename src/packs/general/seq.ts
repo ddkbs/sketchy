@@ -222,6 +222,7 @@ function shiftX(p: Primitive, dx: number): Primitive {
   switch (p.t) {
     case "rect":
     case "photo":
+    case "custom":
       return { ...p, x: p.x + dx };
     case "line":
       return { ...p, x1: p.x1 + dx, x2: p.x2 + dx };

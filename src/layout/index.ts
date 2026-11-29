@@ -3,7 +3,9 @@ import type { ElkExtendedEdge, ElkNode, ElkPort } from "elkjs/lib/elk-api.js";
 import { resolveIcon } from "../icons.js";
 import type { PartIndex } from "../parts/index.js";
 import { partMeta } from "../parts/metadata.js";
+import { registry } from "../core/index.js";
 import type {
+  IconData,
   LaidOutEdge,
   LaidOutGroup,
   LaidOutImage,
@@ -192,6 +194,18 @@ function layoutFigures(scene: Scene): Map<string, FigureFit> {
       // Resolved here so the laid-out scene carries them to the viewer.
       for (const shape of fig.spec.shapes) {
         if (shape.geo.g === "icon") shape.geo.data ??= resolveIcon(shape.geo.icon);
+      }
+    }
+    if (fig.spec.kind === "pack") {
+      const spec = fig.spec;
+      const names = registry.figure(`${spec.pack}.${spec.block}`)?.block.icons?.(spec.data) ?? [];
+      if (names.length) {
+        const data = spec.data as { iconData?: Record<string, IconData> };
+        data.iconData ??= {};
+        for (const name of names) {
+          const icon = data.iconData[name] ?? resolveIcon(name);
+          if (icon) data.iconData[name] = icon;
+        }
       }
     }
     const base = layoutFigure(fig, {});

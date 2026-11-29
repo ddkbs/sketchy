@@ -121,6 +121,19 @@ export type Primitive = Common &
       }
     | { t: "photo"; x: number; y: number; w: number; h: number; url: string }
     | {
+        /**
+         * A box a pack's own painter fills in the viewer (UI screens). The
+         * layout fixes where it goes; how it looks lives with the painter.
+         */
+        t: "custom";
+        painter: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        data: unknown;
+      }
+    | {
         t: "text";
         x: number;
         y: number;

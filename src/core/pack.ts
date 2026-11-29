@@ -70,6 +70,11 @@ export type FigureBlock<Data = unknown> = {
   create(args: string, ctx: BlockContext): Data;
   /** Reads one content line; false when the line does not belong to the block. */
   line(data: Data, line: string, ctx: BlockContext): boolean;
+  /**
+   * Icon names the block draws (Lucide). The scene layout resolves them into
+   * `data.iconData`, so the viewer, which has no icon sets, gets them along.
+   */
+  icons?(data: Data): string[];
   /** Checks a finished block; throws or returns problems for "Sketchy noticed". */
   validate?(data: Data): string[];
   /** Lays the block out in figure-local pixels. `state[id]` is its step state. */
