@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Stages (`stage` pack): real things placed by how they relate (`pan p on s`, `egg e in b`, `bowl b right of s`, `over`, `above`, `next to`), never by coordinates, drawn at about their real size. `@<n>` lines change a stage from step n on: things move and glide there, fill up, heat up, crack, melt, get chopped or leave; `over` tilts a thing above another and pours into it. Step N shows stage N by default. Looping effects keep moving in the viewer: steam, smoke, bubbles, sizzle, sparkle, stirring, spinning and flames that flicker. Anything without a drawing stands in as a Lucide icon (`@cheese c on b`).
 - Packs: Sketchy's blocks now come in packs with a manifest (name, blocks, layout rules, docs, examples): `general` as the fallback, `circuit`, `data`, `science`, `geo`, and the new `process` and `ui`. It stays one `sketch` tool; a block keyword finds its pack, `<pack>.<block>` works too, and `pack <name>` applies the pack's layout rules.
 - `help` and `help <pack>` as the whole scene return the pack docs, and the tool description lists the installed packs in one line.
 - Flowcharts (`process` pack): start, task, decision, input/output, event, timer and end items ranked along their arrows, with optional swimlanes (`lane <name>`).
