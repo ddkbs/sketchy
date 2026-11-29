@@ -23,12 +23,13 @@ export function freezeStep(scene: LaidOutScene, rendered: RenderedScene, index: 
 }
 
 /**
- * Draws one step off screen, so the visible drawing stays where it is.
+ * Draws one step (or, without an index, the whole drawing) off screen, so
+ * the visible drawing stays where it is.
  * `annotations` are the reader's own marks, copied on top.
  */
 export async function stepSvg(
   scene: LaidOutScene,
-  index: number,
+  index: number | undefined,
   annotations?: Element | null,
 ): Promise<SVGSVGElement> {
   const rendered = renderScene(scene, FONT_CSS);
@@ -38,7 +39,7 @@ export async function stepSvg(
   document.body.appendChild(stage);
   try {
     await document.fonts.ready;
-    freezeStep(scene, rendered, index);
+    if (index !== undefined) freezeStep(scene, rendered, index);
     fitText(rendered.svg);
     if (annotations) rendered.svg.appendChild(annotations.cloneNode(true));
   } finally {

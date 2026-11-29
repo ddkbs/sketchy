@@ -133,10 +133,8 @@ async function pictureFile(
   format: DownloadFormat,
 ) {
   const step = choice === undefined ? undefined : scene.steps[choice];
-  const svg =
-    choice === undefined
-      ? rendered.svg
-      : await stepSvg(scene, choice, rendered.svg.querySelector(".layer-annotations"));
+  // Drawn afresh, so a zoomed map or folded timeline exports whole.
+  const svg = await stepSvg(scene, choice, rendered.svg.querySelector(".layer-annotations"));
   const title = scene.title?.lines.join(" ");
   const stem = step
     ? `${slug(title)}-${String(choice! + 1).padStart(2, "0")}-${slug(step.title)}`
