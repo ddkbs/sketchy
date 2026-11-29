@@ -37,6 +37,10 @@ Geometry and physics get helpers that would be fiddly by hand: `angle` with the 
   </tr>
 </table>
 
+### Stages: real things that change step by step
+
+For cooking, experiments, repairs or a day in a life, the AI puts real things on a **stage** and only says how they relate: the pan is on the stove, the eggs are in the bowl, the bowl is over the pan. Sketchy places and scales everything at about its real size. Each step changes the stage: things glide to new places, fill up, heat up, crack, melt or get chopped, a tilted bowl pours, and steam, bubbles, flames and stirring keep moving. Recipe cards tick off ingredients and scale with a servings slider.
+
 ### Ready-made shapes
 
 For the classic explanation shapes the AI only names the contents and Sketchy draws the rest: `timeline`, `cycle`, `pyramid`, `funnel`, `venn`, `matrix` and `mindmap`.
