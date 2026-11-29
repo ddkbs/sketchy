@@ -505,3 +505,9 @@ defineThing({
     "rect -1.2,-11.4 2.4 1.6 fill=gray",
   ],
 });
+
+defineThing({
+  name: "lemon",
+  summary: "a lemon",
+  draw: () => ["blob -4.4,0 -2,-2.6 2,-2.6 4.4,0 2,2.6 -2,2.6 fill=yellow"],
+});
