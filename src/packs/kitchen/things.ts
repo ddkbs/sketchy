@@ -453,3 +453,13 @@ defineThing({
     ];
   },
 });
+
+defineThing({
+  name: "flour",
+  summary: "a bag of flour",
+  draw: () => [
+    "shape -5,-8 5,-8 6,8 -6,8 fill=white",
+    "line -5,-5 5,-5",
+    "shape -2.4,0 0,-2.6 2.4,0 0,2.6 fill=yellow",
+  ],
+});
