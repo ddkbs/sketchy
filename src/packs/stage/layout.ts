@@ -308,3 +308,154 @@ function fxPieces(g: Geometry, props: Record<string, string>): { lines: string[]
   }
   return out;
 }
+
+/** Motions that move the whole thing rather than adding shapes around it. */
+const WHOLE: Set<string> = new Set(["stir", "spin", "flow", "flicker"]);
+
+type Drawn = { id: string; prims: Primitive[]; box: Box; label?: string; depth: number };
+
+/** Draws one stage in units scaled by `px`; returns the pieces of every thing. */
+function drawStage(figId: string, data: StageData, p: Plan, px: number): { drawn: Drawn[] } {
+  const drawn: Drawn[] = [];
+  const order: string[] = [];
+  const walk = (id: string, depth: number) => {
+    order.push(id);
+    depths.set(id, depth);
+    for (const k of p.children.get(id) ?? []) walk(k, depth + 1);
+  };
+  const depths = new Map<string, number>();
+  for (const r of p.roots) walk(r, 0);
+  for (const id of order) {
+    const live = p.live.get(id)!;
+    const g = p.geo.get(id)!;
+    const at = p.world.get(id);
+    if (!at) continue;
+    const S = g.s * at.k;
+    const bx = g.box.x + g.box.w / 2;
+    const by = g.box.y + g.box.h;
+    // The thing's own origin, so it turns about the middle of its drawing.
+    const cx = at.x + (g.box.x + g.box.w / 2 - bx) * S;
+    const cy = at.y + (g.box.y + g.box.h / 2 - by) * S;
+    const midX = g.box.x + g.box.w / 2;
+    const midY = g.box.y + g.box.h / 2;
+    const flip = /^(yes|true|1)$/.test(live.props.flip ?? "");
+    const turn = live.props.turn !== undefined ? Number(live.props.turn) || 0 : 0;
+    const degrees = at.degrees || turn;
+    // Lines are drawn around their own middle: shift them so it sits at the origin.
+    const centre = (lines: string[]) =>
+      drawLinesAt(
+        lines,
+        {
+          x:
+            (cx -
+              midX * S * Math.cos((degrees * Math.PI) / 180) +
+              midY * S * Math.sin((degrees * Math.PI) / 180)) *
+            px,
+          y:
+            (cy -
+              midX * S * Math.sin((degrees * Math.PI) / 180) -
+              midY * S * Math.cos((degrees * Math.PI) / 180)) *
+            px,
+          k: S * px,
+          degrees,
+          flip,
+        },
+        live.tone === "muted" ? "muted" : undefined,
+      );
+    const prims: Primitive[] = [];
+    const key = `${figId}[${id}]`;
+    const whole = (live.props.fx ?? "").split(",").find((f) => WHOLE.has(f)) as Fx | undefined;
+    if (g.icon) {
+      const icon =
+        data.iconData?.[g.icon.includes(":") ? g.icon : `lucide:${g.icon}`] ??
+        data.iconData?.[g.icon];
+      const size = ICON_SIZE * S * px;
+      if (icon)
+        prims.push({
+          t: "icon",
+          x: cx * px - size / 2,
+          y: cy * px - size / 2,
+          size,
+          body: icon.body,
+          vw: icon.width,
+          vh: icon.height,
+          key,
+          move: `${figId}~${id}`,
+        });
+      else
+        prims.push({
+          t: "rect",
+          x: cx * px - size / 2,
+          y: cy * px - size / 2,
+          w: size,
+          h: size,
+          dashed: true,
+          key,
+          move: `${figId}~${id}`,
+        });
+    } else if (g.thing) {
+      const pieces: ThingPiece[] = g.thing.draw(live.props);
+      pieces.forEach((piece, i) => {
+        const own = typeof piece === "string" ? undefined : piece.fx;
+        const lines = typeof piece === "string" ? [piece] : piece.lines;
+        for (const prim of centre(lines))
+          prims.push({
+            ...prim,
+            key,
+            move: own ? `${figId}~${id}~${i}` : `${figId}~${id}`,
+            ...(own ? { fx: own } : whole ? { fx: whole } : {}),
+          } as Primitive);
+      });
+    }
+    if (live.tone === "accent")
+      for (const prim of prims)
+        if ((prim.t === "poly" || prim.t === "rect" || prim.t === "ellipse") && !prim.fill)
+          Object.assign(prim, { width: 3 });
+    // Effects around it (steam, bubbles …) sit base-relative, unturned.
+    fxPieces(g, live.props).forEach(({ lines, fx }, i) => {
+      for (const prim of drawLinesAt(lines, { x: at.x * px, y: at.y * px, k: at.k * px }))
+        prims.push({ ...prim, key, move: `${figId}~${id}~fx${i}`, fx } as Primitive);
+    });
+    // A thing held over another pours into it.
+    if (live.rel?.kind === "over" && p.parent.get(id)) {
+      const target = p.parent.get(id)!;
+      const tg = p.geo.get(target)!;
+      const tw = p.world.get(target)!;
+      const [ox, oy] = openingOf(tg);
+      const end: [number, number] = [tw.x + ox * tw.k, tw.y + oy * tw.k + 2];
+      const a = (degrees * Math.PI) / 180;
+      // The lip: the upper corner that ends up lowest once the thing leans.
+      const lipLocal: [number, number] = [g.box.x - midX, g.box.y - midY];
+      const lip: [number, number] = [
+        cx + (lipLocal[0] * Math.cos(a) - lipLocal[1] * Math.sin(a)) * S,
+        cy + (lipLocal[0] * Math.sin(a) + lipLocal[1] * Math.cos(a)) * S,
+      ];
+      const color = live.props.color ?? "blue";
+      const mid: [number, number] = [lip[0] - 1, (lip[1] + end[1]) / 2];
+      prims.push({
+        t: "poly",
+        points: [lip, mid, end].map(([x, y]) => [x * px, y * px] as [number, number]),
+        stroke:
+          color === "blue"
+            ? "s1"
+            : color === "yellow"
+              ? "s0"
+              : color === "red"
+                ? "s2"
+                : color === "white"
+                  ? "muted"
+                  : "s5",
+        width: Math.max(2, 1.2 * S * px * 0.6),
+        rough: 0.4,
+        key,
+        move: `${figId}~${id}~pour`,
+        fx: "flow",
+      });
+    }
+    const box = bounds(
+      prims.length ? prims : [{ t: "rect", x: at.x * px, y: at.y * px, w: 1, h: 1 }],
+    );
+    drawn.push({ id, prims, box, label: live.label, depth: depths.get(id) ?? 0 });
+  }
+  return { drawn };
+}
