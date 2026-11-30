@@ -46,7 +46,7 @@ import type { PhotoTools } from "./photos/tools.js";
 import { photoCanvases, resolvePhotos } from "./scene/photos.js";
 import { ViewStore } from "./views.js";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 export const VIEWER_URI = "ui://sketchy/viewer.html";
 export const VIEWER_URL = new URL("../build/viewer.html", import.meta.url);
 export { SCENE_META_KEY } from "./views.js";

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
 ### Added
 
 - Stages (`stage` pack): real things placed by how they relate (`pan p on s`, `egg e in b`, `bowl b right of s`, `over`, `above`, `next to`), never by coordinates, drawn at about their real size. `@<n>` lines change a stage from step n on: things move and glide there, fill up, heat up, crack, melt, get chopped or leave; `over` tilts a thing above another and pours into it. Step N shows stage N by default. Looping effects keep moving in the viewer: steam, smoke, bubbles, sizzle, sparkle, stirring, spinning and flames that flicker. Anything without a drawing stands in as a Lucide icon (`@cheese c on b`).
@@ -189,7 +191,8 @@ All notable changes to this project are documented here. The format follows
 - Drawings appear in Claude Code sessions of the Claude desktop app. The regular Claude chat does not display views from local extensions yet; support is planned.
 - Photo labeling is not available on Intel Macs (no ONNX Runtime build for macOS x64).
 
-[Unreleased]: https://github.com/ddkbs/sketchy/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ddkbs/sketchy/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ddkbs/sketchy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ddkbs/sketchy/compare/v0.1.8...v0.2.0
 [0.1.8]: https://github.com/ddkbs/sketchy/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/ddkbs/sketchy/compare/v0.1.6...v0.1.7
