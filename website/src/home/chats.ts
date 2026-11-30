@@ -46,12 +46,12 @@ export const CHATS: Chat[] = [
     scene: "process",
   },
   {
-    id: "breath",
+    id: "respiration",
     title: "On the chalkboard",
-    question: "Where does the air I breathe actually go?",
-    reply: "All the way into your cells. Follow the oxygen.",
+    question: "How do my cells actually turn sugar into energy?",
+    reply: "Cellular respiration, from the glucose ring to ATP.",
     blurb:
-      "Lungs, blood, heart, and one cell where the oxygen is burned: biology that moves, on a chalkboard.",
-    scene: "breath",
+      "The full equation, real structural formulas, the Krebs cycle and the electron transport chain, on a chalkboard.",
+    scene: "respiration",
   },
 ];
