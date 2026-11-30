@@ -30,25 +30,27 @@ const SECTIONS = [
 export function Docs({ header }: { header?: ReactNode }) {
   const [active, setActive] = useState<string>(SECTIONS[0][0]);
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-90px 0px -70% 0px" },
-    );
-    for (const [id] of SECTIONS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    // The current section is the last one whose heading has passed the top bar; at the very end
+    // of the page it is the last section, even when its heading never gets that far up.
+    const on = () => {
+      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current: string = SECTIONS[0][0];
+      for (const [id] of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < 120) current = id;
+      }
+      setActive(end ? SECTIONS[SECTIONS.length - 1][0] : current);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
   }, []);
 
   return (
     <div className="mx-auto grid max-w-[1180px] gap-10 px-5 pb-32 pt-28 lg:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="hidden lg:block">
         <nav className="sticky top-28 flex flex-col gap-0.5 text-[14px]">
-          <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">
+          <div className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50">
             Documentation
           </div>
           {SECTIONS.map(([id, label]) => (
@@ -60,8 +62,8 @@ export function Docs({ header }: { header?: ReactNode }) {
               }`}
             >
               <span
-                className={`absolute left-0 top-1/2 h-4 w-px -translate-y-1/2 transition-colors ${
-                  active === id ? "bg-accent" : "bg-border-strong"
+                className={`absolute left-0 top-1/2 h-4 -translate-y-1/2 rounded-full transition-all ${
+                  active === id ? "w-[3px] bg-accent" : "w-px bg-border-strong"
                 }`}
               />
               {label}
@@ -72,8 +74,9 @@ export function Docs({ header }: { header?: ReactNode }) {
 
       <article className="prose-docs min-w-0 max-w-[740px]">
         {header}
-        <h1 id="introduction" className="scroll-mt-28 text-[40px] font-semibold tracking-[-0.04em]">
-          Sketchy documentation
+        <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50">Docs</div>
+        <h1 id="introduction" className="mt-3 scroll-mt-28 text-[clamp(38px,4.4vw,54px)] leading-[1.02] tracking-[-0.03em]">
+          Sketchy, <span className="text-accent">explained.</span>
         </h1>
         <p>
           Sketchy is open source and lets your AI assistant draw while it explains, in Claude,
