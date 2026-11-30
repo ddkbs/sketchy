@@ -121,7 +121,7 @@ export function ScrollyChat() {
         </div>
 
         <div className="hidden md:block">
-          <div className="sticky top-[8vh] mx-auto w-[85%] overflow-hidden rounded-2xl border border-white/10 bg-[#202020] shadow-[0_40px_60px_-30px_rgba(20,14,8,.75)]">
+          <div className="sticky top-[8vh] mx-auto w-full 2xl:w-[85%] overflow-hidden rounded-2xl border border-white/10 bg-[#202020] shadow-[0_40px_60px_-30px_rgba(20,14,8,.75)]">
             <div className="flex items-center gap-2 border-b border-white/[.06] px-4 py-3">
               {[0, 1, 2].map((i) => (
                 <span key={i} className="h-2.5 w-2.5 rounded-full bg-white/15" />
