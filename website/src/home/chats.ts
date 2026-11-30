@@ -19,12 +19,13 @@ export const CHATS: Chat[] = [
     scene: "llm",
   },
   {
-    id: "shelf",
-    title: "Doing it yourself",
-    question: "How do I hang a shelf on a brick wall?",
-    reply: "Five steps. Watch the drill, the plugs and the shelf go in.",
-    blurb: "Real tools on a real wall, and every step moves them: mark, drill, plug, screw, check.",
-    scene: "diy",
+    id: "eggs",
+    title: "In the kitchen",
+    question: "How do I make really soft scrambled eggs?",
+    reply: "Low heat and patience. Watch the pan.",
+    blurb:
+      "The butter melts, the eggs go in, the spoon stirs, the steam rises. Four steps at the stove.",
+    scene: "eggs",
   },
   {
     id: "web",
