@@ -1,9 +1,12 @@
 import { useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { SketchFrame } from "../shared/demo/SketchFrame";
+import { SketchFrame, loadScene } from "../shared/demo/SketchFrame";
 import { CHATS } from "./chats";
 
 const SERIF = "font-['Georgia','Times_New_Roman',serif]";
+/** Height of the chat window's scroll area, and what the chat and the viewer take besides the drawing. */
+const WINDOW = "80vh";
+const CHROME = 290;
 const LABEL = "font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50";
 
 function Question({ text }: { text: string }) {
@@ -59,6 +62,20 @@ export function ScrollyChat() {
   }, []);
 
   const chat = CHATS[active];
+
+  // Tall drawings get a narrower frame, so drawing and step bar fit the window without scrolling.
+  const [aspect, setAspect] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!near) return;
+    for (const c of CHATS)
+      void loadScene(c.scene).then((file) => {
+        const { width, height } = file.scene as { width: number; height: number };
+        setAspect((a) => ({ ...a, [c.scene]: width / height }));
+      });
+  }, [near]);
+  const ratio = aspect[chat.scene];
+  const fit = ratio ? `calc((${WINDOW} - ${CHROME}px) * ${ratio.toFixed(3)})` : undefined;
+
   return (
     <section ref={root} className="mx-auto max-w-[1440px] px-4 sm:px-8">
       <div className={`max-w-[560px] ${SERIF}`}>
@@ -110,12 +127,17 @@ export function ScrollyChat() {
                 <span key={i} className="h-2.5 w-2.5 rounded-full bg-white/15" />
               ))}
             </div>
-            <div className="max-h-[80vh] overflow-y-auto px-3 py-4">
+            <div className="max-h-[80vh] overflow-y-auto px-3 py-4" data-chat-scroll>
               <div className="px-2">
                 <Question text={chat.question} />
               </div>
               <p className="mt-4 px-2 font-sans text-[15px] text-[#ececea]">{chat.reply}</p>
-              <SketchFrame load={near} run={started} scene={chat.scene} className="mt-3" />
+              <div
+                className="mx-auto mt-3 transition-[max-width] duration-500"
+                style={{ maxWidth: fit }}
+              >
+                <SketchFrame load={near} run={started} scene={chat.scene} />
+              </div>
             </div>
           </div>
         </div>
