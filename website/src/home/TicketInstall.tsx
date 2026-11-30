@@ -33,7 +33,7 @@ function Face({ c, i, big = false }: { c: Client; i: number; big?: boolean }) {
         </div>
         {big ? (
           <div>
-            <div className="mt-3 break-all rounded-sm bg-[#1d1d1f]/[.05] px-2.5 py-1.5 font-mono text-[12px] text-[#1d1d1f]">
+            <div className="mt-3 break-words rounded-sm bg-[#1d1d1f]/[.05] px-2.5 py-1.5 font-mono text-[12px] text-[#1d1d1f]">
               {c.kind === "copy" ? "$ " : "→ "}
               {shown(c)}
             </div>
@@ -67,26 +67,48 @@ function Stub({ c, onTear }: { c: Client; onTear: () => void }) {
   );
 }
 
+/** One ticket, big enough to read: tear off its stub to copy the command or open the link. */
+function Ticket({ c, i }: { c: Client; i: number }) {
+  const [torn, setTorn] = useState(false);
+  const tear = async () => {
+    if (torn) return;
+    setTorn(true);
+    await act(c);
+  };
+  return (
+    <motion.div
+      initial={{ rotate: i ? 2.5 : -2.5 }}
+      whileHover={{ rotate: 0, y: -6 }}
+      transition={{ type: "spring", stiffness: 260, damping: 22 }}
+      className="relative h-[220px] w-full max-w-[500px] drop-shadow-[0_18px_18px_rgba(40,28,14,.25)]"
+    >
+      {/* Paper only left of the perforation, so the stub leaves a real gap when torn. */}
+      <div className="absolute inset-y-0 left-0 right-[100px] bg-[#fffdf8]" />
+      <div className="relative h-full">
+        <Face c={c} i={i} big />
+      </div>
+      {!torn && <Notches />}
+      <AnimatePresence>{!torn && <Stub key="stub" c={c} onTear={tear} />}</AnimatePresence>
+      {torn && (
+        <motion.button
+          type="button"
+          onClick={() => setTorn(false)}
+          initial={{ opacity: 0, scale: 1.5, rotate: -20 }}
+          animate={{ opacity: 1, scale: 1, rotate: -12 }}
+          className="cursor-target absolute right-[118px] top-4 border-[3px] border-[#d6402a] bg-[#fffdf8]/70 px-3 py-1.5 font-mono text-[16px] font-bold tracking-[0.12em] text-[#d6402a]"
+        >
+          {c.kind === "copy" ? "COPIED" : "OPENED"}
+        </motion.button>
+      )}
+    </motion.div>
+  );
+}
+
 /**
- * Install as tickets: one perforated ticket per client, fanned out like a hand of cards. Pick
- * one and it flies to the front; tear off its stub to copy the command or open the link.
+ * Install as two tickets side by side: one for the Claude chat (the skill), one for every
+ * other app (the MCP server). Tear off a stub to copy the command or open the download.
  */
 export function TicketInstall() {
-  const [pick, setPick] = useState<number | null>(null);
-  const [hover, setHover] = useState<number | null>(null);
-  const [torn, setTorn] = useState(false);
-  const n = CLIENTS.length;
-
-  const choose = (i: number) => {
-    setTorn(false);
-    setPick(i);
-  };
-  const tear = async () => {
-    if (pick === null || torn) return;
-    setTorn(true);
-    await act(CLIENTS[pick]);
-  };
-
   return (
     <section id="install" className="mx-auto max-w-[1180px] px-4 sm:px-8">
       <div className={`mx-auto max-w-[760px] text-center ${SERIF}`}>
@@ -94,74 +116,12 @@ export function TicketInstall() {
         <h2 className="mt-3 text-[clamp(34px,4vw,52px)] font-bold leading-[1.02] tracking-[-0.03em] text-[#1d1d1f]">
           Pick your ticket. <span className="text-[#d6402a]">Tear it off.</span>
         </h2>
-        <p className="mt-4 text-[17px] leading-[1.55] text-[#1d1d1f]/70">Three ways in. Free, open source, no account.</p>
+        <p className="mt-4 text-[17px] leading-[1.55] text-[#1d1d1f]/70">Two ways in. Free, open source, no account.</p>
       </div>
-
-      {/* The chosen ticket, front and centre. */}
-      <div className="mt-10 flex h-[230px] items-center justify-center">
-        <AnimatePresence mode="wait">
-          {pick === null ? (
-            <motion.p key="hint" exit={{ opacity: 0 }} className={`text-[19px] italic text-[#1d1d1f]/55 ${SERIF}`}>
-              ↓ pick a ticket from the hand
-            </motion.p>
-          ) : (
-            <motion.div
-              key={CLIENTS[pick].id}
-              layoutId={`ticket-${CLIENTS[pick].id}`}
-              transition={{ type: "spring", stiffness: 260, damping: 26 }}
-              className="relative h-[210px] w-full max-w-[560px] drop-shadow-[0_18px_18px_rgba(40,28,14,.28)]"
-            >
-              {/* Paper only left of the perforation, so the stub leaves a real gap when torn. */}
-              <div className="absolute inset-y-0 left-0 right-[100px] bg-[#fffdf8]" />
-              <div className="relative h-full">
-                <Face c={CLIENTS[pick]} i={pick} big />
-              </div>
-              {!torn && <Notches />}
-              <AnimatePresence>{!torn && <Stub key="stub" c={CLIENTS[pick]} onTear={tear} />}</AnimatePresence>
-              {torn && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 1.5, rotate: -20 }}
-                  animate={{ opacity: 1, scale: 1, rotate: -12 }}
-                  className="absolute right-[124px] top-1/2 -translate-y-1/2 border-[3px] bg-[#fffdf8]/60 border-[#d6402a] px-3 py-1.5 font-mono text-[18px] font-bold tracking-[0.12em] text-[#d6402a]"
-                >
-                  {CLIENTS[pick].kind === "copy" ? "COPIED" : "OPENED"}
-                </motion.div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* The hand: tickets fanned from a point below, the hovered one lifted. */}
-      <div className="relative mx-auto mt-6 h-[230px] max-w-[1000px]">
-        {CLIENTS.map((c, i) => {
-          if (i === pick) return null;
-          // The hand closes up around the gap the picked ticket leaves.
-          const k = pick !== null && i > pick ? i - 1 : i;
-          const mid = (pick === null ? n - 1 : n - 2) / 2;
-          const angle = (k - mid) * 7;
-          const lifted = hover === i;
-          return (
-            <motion.button
-              key={c.id}
-              type="button"
-              layoutId={`ticket-${c.id}`}
-              onClick={() => choose(i)}
-              onHoverStart={() => setHover(i)}
-              onHoverEnd={() => setHover(null)}
-              animate={{ rotate: angle, x: (k - mid) * 230, y: lifted ? -34 : Math.abs(k - mid) * 18 }}
-              transition={{ type: "spring", stiffness: 300, damping: 24 }}
-              className="cursor-target absolute bottom-0 left-1/2 -ml-[170px] h-[150px] w-[340px] bg-[#fffdf8] text-left shadow-[0_12px_24px_-12px_rgba(40,28,14,.45),0_1px_2px_rgba(0,0,0,.08)]"
-              style={{ transformOrigin: "50% 260%", zIndex: lifted ? 20 : i }}
-            >
-              <Face c={c} i={i} />
-              <Notches />
-              <span className="absolute inset-y-0 right-0 flex w-[100px] items-center justify-center font-mono text-[9px] uppercase tracking-[0.16em] text-[#1d1d1f]/40 [writing-mode:vertical-rl]">
-                stub · sketchy
-              </span>
-            </motion.button>
-          );
-        })}
+      <div className="mt-14 flex flex-col items-center justify-center gap-10 lg:flex-row lg:gap-8">
+        {CLIENTS.map((c, i) => (
+          <Ticket key={c.id} c={c} i={i} />
+        ))}
       </div>
     </section>
   );
