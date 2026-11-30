@@ -12,6 +12,7 @@ export type Client = {
 
 const RELEASE = "https://github.com/ddkbs/sketchy/releases/latest";
 
+// Three tickets on purpose: the chat, Claude Code, and one line for every other app.
 export const CLIENTS: Client[] = [
   {
     id: "chat",
@@ -22,14 +23,6 @@ export const CLIENTS: Client[] = [
     note: "Upload the zip under Settings → Capabilities → Skills. Works on your phone too.",
   },
   {
-    id: "desktop",
-    name: "Claude desktop",
-    kind: "link",
-    value: RELEASE,
-    verb: "Get the .mcpb",
-    note: "Double-click the file and confirm. Drawings appear in the Code tab.",
-  },
-  {
     id: "code",
     name: "Claude Code",
     kind: "copy",
@@ -38,30 +31,12 @@ export const CLIENTS: Client[] = [
     note: "Run it once in your terminal. Needs Node.js 20 or newer.",
   },
   {
-    id: "codex",
-    name: "Codex",
+    id: "other",
+    name: "Other apps",
     kind: "copy",
-    value: "codex mcp add sketchy -- npx -y @ddkbs/sketchy",
+    value: "npx -y @ddkbs/sketchy",
     verb: "Copy",
-    note: "Run it once, then start a new session.",
-  },
-  {
-    id: "cursor",
-    name: "Cursor",
-    kind: "link",
-    value:
-      "https://cursor.com/en/install-mcp?name=sketchy&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBkZGticy9za2V0Y2h5Il0sImVudiI6eyJTS0VUQ0hZX0VESVRPUiI6ImN1cnNvciJ9fQ%3D%3D",
-    verb: "Add to Cursor",
-    note: "Opens Cursor and asks you to confirm.",
-  },
-  {
-    id: "vscode",
-    name: "VS Code",
-    kind: "link",
-    value:
-      "https://vscode.dev/redirect/mcp/install?name=sketchy&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40ddkbs%2Fsketchy%22%5D%7D",
-    verb: "Add to VS Code",
-    note: "Opens VS Code and asks you to confirm.",
+    note: "Cursor, VS Code, Codex or any MCP client. Setup for each is in the docs.",
   },
 ];
 
