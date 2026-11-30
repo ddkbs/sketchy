@@ -26,18 +26,36 @@ export function ScrollyChat() {
   const [started, setStarted] = useState(false);
   const steps = useRef<(HTMLDivElement | null)[]>([]);
 
+  // The chat switches to an example once its text has scrolled up to about the middle of the
+  // screen, not as soon as the example's (much taller) section touches the middle.
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          setActive(Number((e.target as HTMLElement).dataset.i));
-          setStarted(true);
-        }),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    steps.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.55;
+      let next = 0;
+      let seen = false;
+      steps.current.forEach((el, i) => {
+        const text = el?.querySelector<HTMLElement>("[data-text]");
+        if (!text) return;
+        const r = text.getBoundingClientRect();
+        if (r.top + r.height / 2 <= line) next = i;
+        if (r.top < window.innerHeight * 0.9 && r.bottom > 0) seen = true;
+      });
+      setActive(next);
+      if (seen) setStarted(true);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   const chat = CHATS[active];
@@ -63,6 +81,7 @@ export function ScrollyChat() {
               className="flex min-h-[85vh] flex-col justify-center py-12"
             >
               <div
+                data-text
                 className={`transition-opacity duration-500 ${i === active ? "md:opacity-100" : "md:opacity-25"} ${SERIF}`}
               >
                 <div className={`${LABEL} text-[#d6402a]/80`}>
