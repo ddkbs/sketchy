@@ -92,7 +92,7 @@ function Answer({ c, back }: { c: Client; back: () => void }) {
             onClick={go}
             className="cursor-target bg-[#7dffa8] px-1.5 text-[#0b1f13] [text-shadow:none]"
           >
-            [ENTER] {did ? (c.kind === "copy" ? "COPIED ✓" : "OPENED ✓") : c.kind === "copy" ? "COPY" : "OPEN DOWNLOAD"}
+            [ENTER] {did ? (c.kind === "copy" ? "COPIED ✓" : "DOWNLOADING ✓") : c.kind === "copy" ? "COPY" : "DOWNLOAD ZIP"}
           </button>
           <button type="button" onClick={back} className="cursor-target opacity-60 hover:opacity-100">
             [ESC] back

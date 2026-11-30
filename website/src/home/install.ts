@@ -1,9 +1,11 @@
+import { loadRepoInfo } from "../shared/lib";
+
 /** Where Sketchy can be installed, and the one thing each place needs (from the README). */
 export type Client = {
   id: string;
   name: string;
-  /** What the action does: copy a command, or open a download or install link. */
-  kind: "copy" | "link";
+  /** What the action does: copy a command, or download the latest skill zip. */
+  kind: "copy" | "download";
   value: string;
   /** The verb on the button. */
   verb: string;
@@ -17,7 +19,7 @@ export const CLIENTS: Client[] = [
   {
     id: "chat",
     name: "Claude chat",
-    kind: "link",
+    kind: "download",
     value: RELEASE,
     verb: "Get the skill",
     note: "Upload the zip under Settings → Capabilities → Skills. Works on your phone too.",
@@ -32,10 +34,16 @@ export const CLIENTS: Client[] = [
   },
 ];
 
-/** Copies the command or opens the link; resolves once done. */
+/**
+ * Copies the command, or downloads the skill zip of the latest release straight away. GitHub
+ * serves release files as attachments, so going to the file's address downloads it and the page
+ * stays. If the release cannot be looked up, the releases page opens instead.
+ */
 export async function act(client: Client) {
-  if (client.kind === "link") {
-    window.open(client.value, "_blank", "noopener");
+  if (client.kind === "download") {
+    const { skill } = await loadRepoInfo();
+    if (skill) window.location.href = skill;
+    else window.open(client.value, "_blank", "noopener");
     return;
   }
   try {
