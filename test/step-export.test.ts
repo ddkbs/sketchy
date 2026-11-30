@@ -7,7 +7,7 @@ import { parseCompact } from "../src/scene/compact.js";
 import { fillScene } from "../src/scene/fill.js";
 import { toSvgString } from "../viewer/src/export.js";
 import { renderScene } from "../viewer/src/render.js";
-import { freezeStep, pictureHtml } from "../viewer/src/step-export.js";
+import { freezeStep, pictureHtml, slidesHtml, stackSvgs } from "../viewer/src/step-export.js";
 import { HIGHLIGHT } from "../viewer/src/palette.js";
 import { applyStep } from "../viewer/src/steps.js";
 
@@ -57,5 +57,28 @@ describe("step export", () => {
     expect(html).not.toContain("<script");
     expect(html).toContain("<title>a &#60;b&#62;</title>");
     expect(html).toContain("<h1>First</h1>");
+  });
+
+  it("puts several slides on one page, each with its caption", async () => {
+    const { view } = await rendered();
+    const html = slidesHtml("Deck", [
+      { svg: view.svg, captionHtml: "<h1>First</h1>" },
+      { svg: view.svg, captionHtml: "<h1>Second</h1>" },
+    ]);
+    expect(html.match(/<section>/g)).toHaveLength(2);
+    expect(html).toContain("<h1>Second</h1>");
+    expect(html).not.toContain("<script");
+  });
+
+  it("stacks slides into one picture, one below the other", async () => {
+    const { view } = await rendered();
+    const w = Number(view.svg.getAttribute("width"));
+    const h = Number(view.svg.getAttribute("height"));
+    const stacked = stackSvgs([view.svg, view.svg]);
+    expect(Number(stacked.getAttribute("width"))).toBe(w);
+    expect(Number(stacked.getAttribute("height"))).toBe(2 * h + 48);
+    const slides = stacked.querySelectorAll(":scope > svg");
+    expect(slides).toHaveLength(2);
+    expect(slides[1]!.getAttribute("y")).toBe(String(h + 48));
   });
 });

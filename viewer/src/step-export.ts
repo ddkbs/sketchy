@@ -53,9 +53,8 @@ export async function stepSvg(
   return rendered.svg;
 }
 
-/** A page with the drawing and its caption; needs no scripts and no network. */
-export function pictureHtml(title: string, svg: SVGSVGElement, captionHtml = ""): string {
-  const picture = toSvgString(svg).replace(/^<\?xml[^>]*\?>\s*/, "");
+/** The page around exported drawings; the picture is full width and each slide can print alone. */
+function page(title: string, width: number, body: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -64,18 +63,72 @@ export function pictureHtml(title: string, svg: SVGSVGElement, captionHtml = "")
 <title>${title.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`)}</title>
 <style>
 body { margin: 0; padding: 24px; background: #fffdf7; color: #1d1d1f; font: 20px/1.4 Kalam, "Comic Sans MS", cursive; }
-main { max-width: ${svg.getAttribute("width")}px; margin: 0 auto; }
-main > svg { display: block; width: 100%; height: auto; }
+main { max-width: ${width}px; margin: 0 auto; }
+main svg { display: block; width: 100%; height: auto; }
+section + section { margin-top: 56px; padding-top: 40px; border-top: 1.5px dashed #c9c4b8; }
 h1 { margin: 16px 0 4px; font-size: 26px; }
 p { margin: 0; }
+@media print { section { break-after: page; } section + section { margin: 0; padding: 0; border: 0; } }
 </style>
 </head>
 <body>
 <main>
-${picture}
-${captionHtml}
+${body}
 </main>
 </body>
 </html>
 `;
+}
+
+const inline = (svg: SVGSVGElement) => toSvgString(svg).replace(/^<\?xml[^>]*\?>\s*/, "");
+
+/** A page with the drawing and its caption; needs no scripts and no network. */
+export function pictureHtml(title: string, svg: SVGSVGElement, captionHtml = ""): string {
+  return page(title, Number(svg.getAttribute("width")), `${inline(svg)}\n${captionHtml}`);
+}
+
+/** One page with several slides, each a drawing and its caption, one below the other. */
+export function slidesHtml(title: string, slides: { svg: SVGSVGElement; captionHtml?: string }[]): string {
+  const width = Math.max(...slides.map((s) => Number(s.svg.getAttribute("width"))));
+  const body = slides
+    .map((s) => `<section>\n${inline(s.svg)}\n${s.captionHtml ?? ""}\n</section>`)
+    .join("\n");
+  return page(title, width, body);
+}
+
+/** Space between stacked slides, in drawing units. */
+const STACK_GAP = 48;
+
+/**
+ * Puts several drawings into one SVG, one below the other and centred, for a
+ * single PNG or SVG file with every picked slide.
+ */
+export function stackSvgs(svgs: SVGSVGElement[]): SVGSVGElement {
+  const NS = "http://www.w3.org/2000/svg";
+  const parts = svgs.map((svg) => {
+    const doc = new DOMParser().parseFromString(inline(svg), "image/svg+xml");
+    return document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+  });
+  const sizes = parts.map((p) => [Number(p.getAttribute("width")), Number(p.getAttribute("height"))]);
+  const width = Math.max(...sizes.map(([w]) => w!));
+  const height = sizes.reduce((sum, [, h]) => sum + h!, 0) + STACK_GAP * (parts.length - 1);
+  const out = document.createElementNS(NS, "svg");
+  out.setAttribute("xmlns", NS);
+  out.setAttribute("width", String(width));
+  out.setAttribute("height", String(height));
+  out.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  const paper = document.createElementNS(NS, "rect");
+  paper.setAttribute("width", "100%");
+  paper.setAttribute("height", "100%");
+  paper.setAttribute("fill", "#fffdf7");
+  out.appendChild(paper);
+  let y = 0;
+  parts.forEach((part, i) => {
+    const [w, h] = sizes[i]!;
+    part.setAttribute("x", String((width - w!) / 2));
+    part.setAttribute("y", String(y));
+    out.appendChild(part);
+    y += h! + STACK_GAP;
+  });
+  return out;
 }
