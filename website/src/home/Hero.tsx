@@ -90,8 +90,8 @@ export function Hero() {
               <span className="italic">adjective</span>
             </p>
             <ol className="relative mt-5 space-y-3.5 text-[15.5px] leading-[1.55]">
-              <Sense n={1} label="informal" example="a sketchy explanation.">
-                Rough, unfinished; not quite to be trusted.
+              <Sense n={1} label="informal" example="a sketchy map on a napkin.">
+                Drawn by hand, quick and loose, like a sketch.
               </Sense>
               <Sense n={2} label="here" example="just make it sketchy.">
                 Makes Claude draw its answers instead of writing walls of text: hand-drawn
