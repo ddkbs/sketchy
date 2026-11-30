@@ -51,7 +51,7 @@ export const CHATS: Chat[] = [
     question: "How do my cells actually turn sugar into energy?",
     reply: "Cellular respiration, from the glucose ring to ATP.",
     blurb:
-      "The full equation, real structural formulas, the Krebs cycle and the electron transport chain, on a chalkboard.",
+      "Real structural formulas, glycolysis, the Krebs cycle and the electron transport chain, from sugar to ATP on a chalkboard.",
     scene: "respiration",
   },
 ];
