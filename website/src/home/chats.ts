@@ -1,4 +1,4 @@
-/** The three example chats shown on the home page; `scene` names a file in public/scenes. */
+/** The example chats shown on the home page; `scene` names a file in public/scenes. */
 export type Chat = { id: string; title: string; question: string; reply: string; blurb: string; scene: string };
 
 export const CHATS: Chat[] = [
@@ -25,5 +25,13 @@ export const CHATS: Chat[] = [
     reply: "Four lanes, one change. Red sends it back.",
     blurb: "Who does what, and where it loops back: a real process in swimlanes, on blueprint paper.",
     scene: "process",
+  },
+  {
+    id: "cell",
+    title: "Learning for school",
+    question: "Explain cellular respiration, I have a bio test tomorrow.",
+    reply: "Four steps, from sugar to ATP. Click through them.",
+    blurb: "Biology homework at midnight: glucose, mitochondria and ATP, built up one step at a time.",
+    scene: "cell",
   },
 ];
