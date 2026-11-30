@@ -2,3 +2,5 @@ build/
 dist/
 node_modules/
 package-lock.json
+# Scenes written by website/scripts/scenes.mjs, kept compact on purpose
+website/public/scenes/
