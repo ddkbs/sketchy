@@ -1,3 +1,4 @@
+import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { Marble } from "./Marble";
 import { RetroInstall } from "./RetroInstall";
@@ -17,8 +18,9 @@ export function Home() {
         <ScrollyChat />
         <div aria-hidden className="h-[20vh]" />
         <RetroInstall />
-        <div aria-hidden className="h-[30vh]" />
+        <div aria-hidden className="h-[24vh]" />
       </main>
+      <Footer />
     </>
   );
 }
