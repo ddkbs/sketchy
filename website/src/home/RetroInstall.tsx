@@ -6,12 +6,32 @@ const SERIF = "font-['Georgia','Times_New_Roman',serif]";
 const LABEL = "font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50";
 const GLOW = "0 0 6px rgba(125,255,168,.55), 0 0 1px rgba(125,255,168,.9)";
 
-const BOOT = ["SKETCHY BIOS v1.0", "checking pencils ........ ok", "loading paper ........... ok", ""];
+const BOOT = [
+  "SKETCHY BIOS v1.0",
+  "checking pencils ........ ok",
+  "loading paper ........... ok",
+  "",
+];
 
 /** What the screen prints once a way is picked. */
 const ANSWER: Record<string, string[]> = {
-  chat: ["OK. YOU NEED THE SKILL.", "", "1  download the zip", "2  Settings > Capabilities > Skills", "3  upload it. works on your phone too.", ""],
-  mcp: ["OK. ONE LINE IN YOUR TERMINAL:", "", `$ ${CLIENTS[1].value}`, "", "cursor, vs code, codex:", "  npx -y @ddkbs/sketchy as mcp server", ""],
+  chat: [
+    "OK. YOU NEED THE SKILL.",
+    "",
+    "1  download the zip",
+    "2  Settings > Capabilities > Skills",
+    "3  upload it. works on your phone too.",
+    "",
+  ],
+  mcp: [
+    "OK. ONE LINE IN YOUR TERMINAL:",
+    "",
+    `$ ${CLIENTS[1].value}`,
+    "",
+    "cursor, vs code, codex:",
+    "  npx -y @ddkbs/sketchy as mcp server",
+    "",
+  ],
 };
 
 /** Reveals `lines` a character at a time; `done` once everything is on screen. */
@@ -38,7 +58,15 @@ function Cursor() {
 }
 
 /** The menu: two ways, picked by click, hover + Enter, the number keys or the arrows. */
-function Menu({ sel, setSel, pick }: { sel: number; setSel: (i: number) => void; pick: (i: number) => void }) {
+function Menu({
+  sel,
+  setSel,
+  pick,
+}: {
+  sel: number;
+  setSel: (i: number) => void;
+  pick: (i: number) => void;
+}) {
   const labels = ["Claude chat (also phone)", "Claude Code, Cursor & co"];
   return (
     <div className="mt-1">
@@ -52,7 +80,7 @@ function Menu({ sel, setSel, pick }: { sel: number; setSel: (i: number) => void;
             onClick={() => pick(i)}
             className={`cursor-target block w-full whitespace-pre px-1 text-left ${sel === i ? "bg-[#7dffa8] text-[#0b1f13] [text-shadow:none]" : ""}`}
           >
-            {sel === i ? ">" : " "} {i + 1}  {l}
+            {sel === i ? ">" : " "} {i + 1} {l}
           </button>
         ))}
       </div>
@@ -92,9 +120,20 @@ function Answer({ c, back }: { c: Client; back: () => void }) {
             onClick={go}
             className="cursor-target bg-[#7dffa8] px-1.5 text-[#0b1f13] [text-shadow:none]"
           >
-            [ENTER] {did ? (c.kind === "copy" ? "COPIED ✓" : "DOWNLOADING ✓") : c.kind === "copy" ? "COPY" : "DOWNLOAD ZIP"}
+            [ENTER]{" "}
+            {did
+              ? c.kind === "copy"
+                ? "COPIED ✓"
+                : "DOWNLOADING ✓"
+              : c.kind === "copy"
+                ? "COPY"
+                : "DOWNLOAD ZIP"}
           </button>
-          <button type="button" onClick={back} className="cursor-target opacity-60 hover:opacity-100">
+          <button
+            type="button"
+            onClick={back}
+            className="cursor-target opacity-60 hover:opacity-100"
+          >
             [ESC] back
           </button>
         </div>
@@ -141,7 +180,9 @@ export function RetroInstall() {
         <h2 className="mt-3 text-[clamp(34px,4vw,52px)] font-bold leading-[1.02] tracking-[-0.03em] text-[#1d1d1f]">
           One question. <span className="text-[#d6402a]">One line.</span>
         </h2>
-        <p className="mt-4 text-[17px] leading-[1.55] text-[#1d1d1f]/70">Free, open source, no account.</p>
+        <p className="mt-4 text-[17px] leading-[1.55] text-[#1d1d1f]/70">
+          Free, open source, no account.
+        </p>
       </div>
 
       <div ref={root} className="mx-auto mt-12 w-full max-w-[460px]">
@@ -152,7 +193,9 @@ export function RetroInstall() {
               {/* Switching on: a bright line that opens into the picture. */}
               <motion.div
                 initial={{ scaleY: 0.004, scaleX: 0, opacity: 0 }}
-                animate={on ? { scaleX: [0, 1, 1], scaleY: [0.004, 0.004, 1], opacity: [1, 1, 1] } : {}}
+                animate={
+                  on ? { scaleX: [0, 1, 1], scaleY: [0.004, 0.004, 1], opacity: [1, 1, 1] } : {}
+                }
                 transition={{ duration: 0.7, times: [0, 0.45, 1], ease: "easeOut" }}
                 className="absolute inset-0 origin-center"
               >

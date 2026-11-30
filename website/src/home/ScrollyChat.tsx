@@ -8,7 +8,9 @@ const LABEL = "font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f
 
 function Question({ text }: { text: string }) {
   return (
-    <div className="ml-auto w-fit max-w-[85%] rounded-2xl bg-[#3a3a38] px-4 py-2.5 font-sans text-[15px] text-[#f2f2f0]">{text}</div>
+    <div className="ml-auto w-fit max-w-[85%] rounded-2xl bg-[#3a3a38] px-4 py-2.5 font-sans text-[15px] text-[#f2f2f0]">
+      {text}
+    </div>
   );
 }
 
@@ -60,12 +62,18 @@ export function ScrollyChat() {
               data-i={i}
               className="flex min-h-[85vh] flex-col justify-center py-12"
             >
-              <div className={`transition-opacity duration-500 ${i === active ? "md:opacity-100" : "md:opacity-25"} ${SERIF}`}>
-                <div className={`${LABEL} text-[#d6402a]/80`}>0{i + 1} · {c.title}</div>
+              <div
+                className={`transition-opacity duration-500 ${i === active ? "md:opacity-100" : "md:opacity-25"} ${SERIF}`}
+              >
+                <div className={`${LABEL} text-[#d6402a]/80`}>
+                  0{i + 1} · {c.title}
+                </div>
                 <p className="mt-4 text-[clamp(24px,2.4vw,32px)] font-bold leading-[1.15] tracking-[-0.02em] text-[#1d1d1f]">
                   “{c.question}”
                 </p>
-                <p className="mt-4 max-w-[400px] text-[16.5px] leading-[1.6] text-[#1d1d1f]/70">{c.blurb}</p>
+                <p className="mt-4 max-w-[400px] text-[16.5px] leading-[1.6] text-[#1d1d1f]/70">
+                  {c.blurb}
+                </p>
               </div>
               {/* Small screens: the chat sits right under its example. */}
               <div className="mt-8 rounded-2xl border border-white/10 bg-[#202020] p-4 shadow-[0_30px_50px_-30px_rgba(20,14,8,.7)] md:hidden">
@@ -84,7 +92,9 @@ export function ScrollyChat() {
               ))}
             </div>
             <div className="max-h-[70vh] overflow-y-auto px-3 py-4">
-              <div className="px-2"><Question text={chat.question} /></div>
+              <div className="px-2">
+                <Question text={chat.question} />
+              </div>
               <p className="mt-4 px-2 font-sans text-[15px] text-[#ececea]">{chat.reply}</p>
               <SketchFrame load={near} run={started} scene={chat.scene} className="mt-3" />
             </div>

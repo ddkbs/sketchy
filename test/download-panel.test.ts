@@ -54,7 +54,11 @@ describe("download panel", () => {
 
   it("saves the whole drawing when there are no steps", async () => {
     const save = vi.fn(async () => true);
-    const panel = downloadPanel([], save, vi.fn(async () => true));
+    const panel = downloadPanel(
+      [],
+      save,
+      vi.fn(async () => true),
+    );
     expect(boxes(panel)).toHaveLength(0);
     expect(panel.querySelector("input[name=sketchy-mode]")).toBeNull();
     [...panel.querySelectorAll<HTMLInputElement>("input[name=sketchy-format]")][2]!.checked = true;

@@ -57,7 +57,10 @@ export function Compare() {
           <Header label="Without Sketchy" hint={`${WORDS} words`} />
           <div className="relative h-[300px] overflow-hidden px-5 pb-5 lg:absolute lg:inset-x-0 lg:bottom-0 lg:top-11 lg:h-auto">
             {WALL.map((p) => (
-              <p key={p.slice(0, 20)} className="mb-3 text-[13px] leading-[1.65] text-muted-foreground">
+              <p
+                key={p.slice(0, 20)}
+                className="mb-3 text-[13px] leading-[1.65] text-muted-foreground"
+              >
                 {p}
               </p>
             ))}

@@ -17,8 +17,12 @@ export function Footer() {
       <div className="flex flex-col items-center justify-between gap-5 border-t border-[#1d1d1f]/15 pt-8 sm:flex-row">
         <div className="flex items-center gap-2.5">
           <Mark className="size-6" />
-          <span className="font-['Georgia',serif] text-[17px] font-bold tracking-[-0.02em] text-[#1d1d1f]">Sketchy</span>
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50">· MIT · open source</span>
+          <span className="font-['Georgia',serif] text-[17px] font-bold tracking-[-0.02em] text-[#1d1d1f]">
+            Sketchy
+          </span>
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50">
+            · MIT · open source
+          </span>
         </div>
         <nav className="flex flex-wrap justify-center gap-x-1">
           {LINKS.map(([href, text]) => (

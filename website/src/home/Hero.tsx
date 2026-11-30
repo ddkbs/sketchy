@@ -12,11 +12,19 @@ function useSwing(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let angle = 0, vel = 0, raf = 0, lastX = 0, lastT = 0;
+    let angle = 0,
+      vel = 0,
+      raf = 0,
+      lastX = 0,
+      lastT = 0;
     const onMove = (e: PointerEvent) => {
       const now = performance.now();
       const b = el.getBoundingClientRect();
-      const near = e.clientX > b.left - 160 && e.clientX < b.right + 160 && e.clientY > b.top - 60 && e.clientY < b.bottom + 120;
+      const near =
+        e.clientX > b.left - 160 &&
+        e.clientX < b.right + 160 &&
+        e.clientY > b.top - 60 &&
+        e.clientY < b.bottom + 120;
       if (near && lastT) {
         const vx = (e.clientX - lastX) / Math.max(8, now - lastT);
         vel += Math.max(-0.04, Math.min(0.04, vx * 0.015));
@@ -41,7 +49,17 @@ function useSwing(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref]);
 }
 
-function Sense({ n, label, children, example }: { n: number; label: string; children: ReactNode; example: string }) {
+function Sense({
+  n,
+  label,
+  children,
+  example,
+}: {
+  n: number;
+  label: string;
+  children: ReactNode;
+  example: string;
+}) {
   return (
     <li className="grid grid-cols-[1.3em_1fr] gap-x-1.5">
       <span className="font-bold">{n}.</span>
@@ -65,7 +83,10 @@ export function Hero() {
 
   return (
     <section className="mx-auto flex min-h-svh max-w-[1240px] items-center px-4 pb-[14vh] pt-32 sm:px-8">
-      <div ref={note} className="relative w-full max-w-[410px] origin-[50%_0] will-change-transform">
+      <div
+        ref={note}
+        className="relative w-full max-w-[410px] origin-[50%_0] will-change-transform"
+      >
         {/* The paper, with its shadow on the marble. */}
         <div className="drop-shadow-[0_18px_22px_rgba(40,28,14,.32)]">
           <div
@@ -94,8 +115,8 @@ export function Hero() {
                 Drawn by hand, quick and loose, like a sketch.
               </Sense>
               <Sense n={2} label="here" example="just make it sketchy.">
-                Makes Claude draw its answers instead of writing walls of text: hand-drawn
-                diagrams you click through step by step, right inside the chat.
+                Makes Claude draw its answers instead of writing walls of text: hand-drawn diagrams
+                you click through step by step, right inside the chat.
               </Sense>
             </ol>
           </div>

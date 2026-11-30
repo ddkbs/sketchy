@@ -74,8 +74,13 @@ export function Docs({ header }: { header?: ReactNode }) {
 
       <article className="prose-docs min-w-0 max-w-[740px]">
         {header}
-        <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50">Docs</div>
-        <h1 id="introduction" className="mt-3 scroll-mt-28 text-[clamp(38px,4.4vw,54px)] leading-[1.02] tracking-[-0.03em]">
+        <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1d1d1f]/50">
+          Docs
+        </div>
+        <h1
+          id="introduction"
+          className="mt-3 scroll-mt-28 text-[clamp(38px,4.4vw,54px)] leading-[1.02] tracking-[-0.03em]"
+        >
           Sketchy, <span className="text-accent">explained.</span>
         </h1>
         <p>

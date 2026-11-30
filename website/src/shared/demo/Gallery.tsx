@@ -55,7 +55,10 @@ export function Gallery() {
           transition={{ type: "spring", stiffness: 260, damping: 20, delay: (i % 3) * 0.05 }}
           className="cursor-target relative flex flex-col bg-white p-2 pb-3 shadow-[0_1px_0_rgb(0_0_0/0.08),0_12px_24px_-14px_rgb(0_0_0/0.35)]"
         >
-          <Tape className="-top-3 left-1/2 -translate-x-1/2" style={{ rotate: `${-TILT[i]! * 2}deg` }} />
+          <Tape
+            className="-top-3 left-1/2 -translate-x-1/2"
+            style={{ rotate: `${-TILT[i]! * 2}deg` }}
+          />
           <span className="block aspect-[4/3] overflow-hidden border border-black/5 bg-[#fffdf7]">
             <img
               src={t.src}

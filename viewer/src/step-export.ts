@@ -88,7 +88,10 @@ export function pictureHtml(title: string, svg: SVGSVGElement, captionHtml = "")
 }
 
 /** One page with several slides, each a drawing and its caption, one below the other. */
-export function slidesHtml(title: string, slides: { svg: SVGSVGElement; captionHtml?: string }[]): string {
+export function slidesHtml(
+  title: string,
+  slides: { svg: SVGSVGElement; captionHtml?: string }[],
+): string {
   const width = Math.max(...slides.map((s) => Number(s.svg.getAttribute("width"))));
   const body = slides
     .map((s) => `<section>\n${inline(s.svg)}\n${s.captionHtml ?? ""}\n</section>`)
@@ -109,7 +112,10 @@ export function stackSvgs(svgs: SVGSVGElement[]): SVGSVGElement {
     const doc = new DOMParser().parseFromString(inline(svg), "image/svg+xml");
     return document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
   });
-  const sizes = parts.map((p) => [Number(p.getAttribute("width")), Number(p.getAttribute("height"))]);
+  const sizes = parts.map((p) => [
+    Number(p.getAttribute("width")),
+    Number(p.getAttribute("height")),
+  ]);
   const width = Math.max(...sizes.map(([w]) => w!));
   const height = sizes.reduce((sum, [, h]) => sum + h!, 0) + STACK_GAP * (parts.length - 1);
   const out = document.createElementNS(NS, "svg");

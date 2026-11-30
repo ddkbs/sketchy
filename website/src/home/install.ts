@@ -54,4 +54,5 @@ export async function act(client: Client) {
 }
 
 /** The line printed for a client: the command itself, or where the link goes. */
-export const shown = (c: Client) => (c.kind === "copy" ? c.value : c.value.replace(/^https:\/\//, "").split("?")[0]);
+export const shown = (c: Client) =>
+  c.kind === "copy" ? c.value : c.value.replace(/^https:\/\//, "").split("?")[0];

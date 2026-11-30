@@ -46,7 +46,10 @@ export function creditOf(title: string, author: string, license: string): string
     .replace(/\.(jpe?g|png|gif|webp|tiff?|svg)$/i, "")
     .replace(/_/g, " ")
     .trim();
-  const by = author.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  const by = author
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return [clip(name, 60), by && clip(by, 40), license].filter(Boolean).join(" · ");
 }
 

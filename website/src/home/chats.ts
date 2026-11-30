@@ -1,5 +1,12 @@
 /** The example chats shown on the home page; `scene` names a file in public/scenes. */
-export type Chat = { id: string; title: string; question: string; reply: string; blurb: string; scene: string };
+export type Chat = {
+  id: string;
+  title: string;
+  question: string;
+  reply: string;
+  blurb: string;
+  scene: string;
+};
 
 export const CHATS: Chat[] = [
   {
@@ -7,7 +14,8 @@ export const CHATS: Chat[] = [
     title: "How an LLM works",
     question: "How does an LLM pick the next word?",
     reply: "Here it is in five steps. Click through them.",
-    blurb: "From your prompt to the next word: tokens, embeddings, attention, odds. One click per step.",
+    blurb:
+      "From your prompt to the next word: tokens, embeddings, attention, odds. One click per step.",
     scene: "llm",
   },
   {
@@ -23,7 +31,8 @@ export const CHATS: Chat[] = [
     title: "Opening a website",
     question: "What actually happens when I open a website?",
     reply: "The whole trip, from your browser to the database.",
-    blurb: "Browser, DNS, CDN, server and database on one page, and the request lighting up its path.",
+    blurb:
+      "Browser, DNS, CDN, server and database on one page, and the request lighting up its path.",
     scene: "request",
   },
   {
@@ -31,7 +40,8 @@ export const CHATS: Chat[] = [
     title: "A real process",
     question: "How does a change get from a pull request to production?",
     reply: "Four lanes, one change. Red sends it back.",
-    blurb: "Who does what, and where it loops back: a real process in swimlanes, on blueprint paper.",
+    blurb:
+      "Who does what, and where it loops back: a real process in swimlanes, on blueprint paper.",
     scene: "process",
   },
 ];

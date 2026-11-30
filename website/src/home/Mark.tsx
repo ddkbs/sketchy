@@ -29,7 +29,12 @@ export function Mark({ className = "size-7" }: { className?: string }) {
         </pattern>
         <filter id={`${id}r`} x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            scale="9"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
         </filter>
         <clipPath id={`${id}l`}>
           <rect x="0" y="0" width="256" height="512" />
