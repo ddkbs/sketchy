@@ -1,4 +1,4 @@
-import { GithubIcon } from "../shared/Nav";
+import { GithubIcon } from "../shared/GithubIcon";
 import { formatStars, REPO_URL, useRepoInfo } from "../shared/lib";
 import { Mark } from "./Mark";
 
@@ -7,7 +7,7 @@ const INK = "#1d1d1f";
 const HALO = "[text-shadow:0_0_2px_#f3eee3,0_0_6px_#f3eee3,0_0_12px_#f3eee3,0_0_18px_#f3eee3]";
 
 /** A text link that gets circled in red ink on hover, like one of the marbled rings. */
-function RingLink({ href, children }: { href: string; children: string }) {
+export function RingLink({ href, children }: { href: string; children: string }) {
   return (
     <a
       href={href}
@@ -29,7 +29,7 @@ function RingLink({ href, children }: { href: string; children: string }) {
           strokeWidth="1.6"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          className="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-500 ease-out group-hover:[stroke-dashoffset:0]"
+          className="opacity-0 [stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset,opacity] duration-500 ease-out group-hover:opacity-100 group-hover:[stroke-dashoffset:0]"
         />
       </svg>
     </a>
@@ -73,8 +73,11 @@ function StarButton() {
   );
 }
 
-/** No bar: the logo and links stand straight on the marbled paper and scroll away with it. */
-export function TopBar() {
+/**
+ * No bar: the logo and links stand straight on the marbled paper and scroll away with it.
+ * `install` is where the Install link goes, so other pages can point back to the home page.
+ */
+export function TopBar({ install = "#install" }: { install?: string }) {
   return (
     <header className="absolute inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8 sm:pt-6">
       <div className={`mx-auto flex max-w-[1240px] items-center justify-between ${HALO}`}>
@@ -89,7 +92,7 @@ export function TopBar() {
         </a>
         <nav className="flex items-center gap-1">
           <RingLink href="/docs/">Docs</RingLink>
-          <RingLink href="#install">Install</RingLink>
+          <RingLink href={install}>Install</RingLink>
           <span className="ml-2" />
           <StarButton />
         </nav>
