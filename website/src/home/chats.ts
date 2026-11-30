@@ -46,12 +46,12 @@ export const CHATS: Chat[] = [
     scene: "process",
   },
   {
-    id: "thunder",
+    id: "breath",
     title: "On the chalkboard",
-    question: "Why do I see lightning before I hear the thunder?",
-    reply: "Light wins the race by a lot. Count along with me.",
+    question: "Where does the air I breathe actually go?",
+    reply: "All the way into your cells. Follow the oxygen.",
     blurb:
-      "A physics lesson on a chalkboard: one flash, two speeds, and a rule you can use tonight.",
-    scene: "thunder",
+      "Lungs, blood, heart, and one cell where the oxygen is burned: biology that moves, on a chalkboard.",
+    scene: "breath",
   },
 ];
