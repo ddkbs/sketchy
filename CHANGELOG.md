@@ -35,6 +35,8 @@ All notable changes to this project are documented here. The format follows
 - Draw on your own pictures: a `photo` line puts a picture under a `draw` block, from a file path, an https URL or a `find_image` id, and circles, arrows, text and step marks go on top. The canvas takes the picture's shape. In the chat skill, uploaded files work the same way.
 - Step marks: a step can mark each target its own way, with a circle, a short underline, a highlighter stroke or a pointing arrow, in red, blue, green, orange, purple or yellow (`step Title: text | dns:circle:blue db:underline a->b:marker`).
 
+- Export picks slides for every drawing: the whole drawing and any steps, as PNG, SVG or HTML, either one file per slide or all in one file (an HTML page with every slide and its caption, or one tall picture). Drawings without steps get HTML too.
+
 ### Changed
 
 - The blueprint theme draws on faint squared paper, like a cutting mat.
@@ -53,6 +55,7 @@ All notable changes to this project are documented here. The format follows
 - Steps that set or circle an unknown id now name the scene's drawings and sliders and suggest the right one ("did you mean k?"). The docs use `<draw-id>` instead of the example name `pic`, which models copied literally.
 - Exporting a step keeps its marks and dimmed elements; before, every export showed the whole drawing.
 - Long photo credits no longer stretch a drawing without end: they are shortened and wrapped to two lines under the photo.
+- The Download button in the export panel did nothing where the viewer runs in a sandboxed frame without form permission; it now starts the download directly.
 
 ## [0.2.0] - 2026-11-12
 
