@@ -12,7 +12,7 @@ export type Client = {
 
 const RELEASE = "https://github.com/ddkbs/sketchy/releases/latest";
 
-// Three tickets on purpose: the chat, Claude Code, and one line for every other app.
+// Two ways on purpose: the chat loads Sketchy as a skill, every other app runs the MCP server.
 export const CLIENTS: Client[] = [
   {
     id: "chat",
@@ -23,20 +23,12 @@ export const CLIENTS: Client[] = [
     note: "Upload the zip under Settings → Capabilities → Skills. Works on your phone too.",
   },
   {
-    id: "code",
-    name: "Claude Code",
+    id: "mcp",
+    name: "Everywhere else",
     kind: "copy",
     value: "claude mcp add sketchy --scope user -- npx -y @ddkbs/sketchy",
     verb: "Copy",
-    note: "Run it once in your terminal. Needs Node.js 20 or newer.",
-  },
-  {
-    id: "other",
-    name: "Other apps",
-    kind: "copy",
-    value: "npx -y @ddkbs/sketchy",
-    verb: "Copy",
-    note: "Cursor, VS Code, Codex or any MCP client. Setup for each is in the docs.",
+    note: "Claude Code, once in your terminal. Cursor, VS Code, Codex: the same npx command as an MCP server.",
   },
 ];
 
