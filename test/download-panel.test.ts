@@ -20,6 +20,13 @@ describe("download panel", () => {
     ]);
   });
 
+  it("starts from the button too, where a sandbox blocks form submits", async () => {
+    const save = vi.fn(async () => true);
+    const panel = downloadPanel(["First"], save);
+    panel.querySelector<HTMLButtonElement>(".download-go")!.click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  });
+
   it("stops when the user cancels", async () => {
     const save = vi.fn(async () => false);
     const panel = downloadPanel(["First", "Second"], save);

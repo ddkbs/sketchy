@@ -44,8 +44,11 @@ export function downloadPanel(
     return { format, ...radio };
   });
 
+  // A plain button, not a form submit: inside a sandboxed frame without allow-forms the browser
+  // blocks a submit silently, and the download would never start.
   const submit = document.createElement("button");
-  submit.type = "submit";
+  submit.type = "button";
+  submit.className = "download-go";
   const close = plainButton("Close", () => (panel.hidden = true));
   panel.append(pick, list, row(...formats.map((f) => f.row)), row(submit, close));
 
@@ -57,6 +60,9 @@ export function downloadPanel(
   };
   panel.addEventListener("change", sync);
   pick.addEventListener("click", sync);
+  submit.onclick = () => {
+    if (!busy) void run();
+  };
   panel.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!busy) void run();
