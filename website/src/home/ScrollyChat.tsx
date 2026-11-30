@@ -15,7 +15,7 @@ function Question({ text }: { text: string }) {
 }
 
 /**
- * Scrollytelling: the chat window stays put on the right while the three examples scroll past on
+ * Scrollytelling: the chat window stays put on the right while the examples scroll past on
  * the left. Whichever is in the middle of the screen is the one the chat answers, as a new call
  * to the real viewer. On small screens each example carries its own chat below it.
  */

@@ -19,12 +19,12 @@ export const CHATS: Chat[] = [
     scene: "llm",
   },
   {
-    id: "seasons",
-    title: "Everyday questions",
-    question: "Why is it cold in winter? We're not further from the sun.",
-    reply: "Right, it's not the distance. It's the tilt.",
-    blurb: "The question everyone half-knows the answer to. Four steps, and it finally clicks.",
-    scene: "seasons",
+    id: "shelf",
+    title: "Doing it yourself",
+    question: "How do I hang a shelf on a brick wall?",
+    reply: "Five steps. Watch the drill, the plugs and the shelf go in.",
+    blurb: "Real tools on a real wall, and every step moves them: mark, drill, plug, screw, check.",
+    scene: "diy",
   },
   {
     id: "web",
@@ -43,5 +43,14 @@ export const CHATS: Chat[] = [
     blurb:
       "Who does what, and where it loops back: a real process in swimlanes, on blueprint paper.",
     scene: "process",
+  },
+  {
+    id: "thunder",
+    title: "On the chalkboard",
+    question: "Why do I see lightning before I hear the thunder?",
+    reply: "Light wins the race by a lot. Count along with me.",
+    blurb:
+      "A physics lesson on a chalkboard: one flash, two speeds, and a rule you can use tonight.",
+    scene: "thunder",
   },
 ];
