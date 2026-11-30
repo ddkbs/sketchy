@@ -6,7 +6,7 @@ import { toExcalidraw } from "./excalidraw.js";
 import { downloadPanel, type DownloadChoice, type DownloadFormat } from "./download-panel.js";
 import { slug, toPngBase64, toSvgString } from "./export.js";
 import { fitText, renderScene, type RenderedScene } from "./render.js";
-import { pictureHtml, stepSvg } from "./step-export.js";
+import { pictureHtml, slidesHtml, stackSvgs, stepSvg } from "./step-export.js";
 import { applyStep, drawHighlights } from "./steps.js";
 import { enableInteraction } from "./interact.js";
 import { el, mathLine } from "./draw.js";
@@ -120,23 +120,24 @@ function toolbar(
   if (download) {
     const save = (choice: DownloadChoice, format: DownloadFormat) =>
       pictureFile(scene, rendered, choice, format).then(download);
-    if (scene.steps.length) {
-      const panel = downloadPanel(
-        scene.steps.map((s) => s.title),
-        save,
-      );
-      frame.appendChild(panel);
-      bar.append(
-        button("Download", "Download steps as PNG, SVG or HTML", () => {
+    const saveAll = (choices: DownloadChoice[], format: DownloadFormat) =>
+      slidesFile(scene, rendered, choices, format).then(download);
+    // Every drawing gets the same panel: with steps it also picks slides and one file or many.
+    const panel = downloadPanel(
+      scene.steps.map((s) => s.title),
+      save,
+      saveAll,
+    );
+    frame.appendChild(panel);
+    bar.append(
+      button(
+        "Download",
+        scene.steps.length ? "Download the drawing or its steps" : "Download as PNG, SVG or HTML",
+        () => {
           panel.hidden = !panel.hidden;
-        }),
-      );
-    } else {
-      bar.append(
-        button("SVG", "Download as SVG", () => save(undefined, "svg")),
-        button("PNG", "Download as PNG", () => save(undefined, "png")),
-      );
-    }
+        },
+      ),
+    );
     bar.append(
       button("Excalidraw", "Download for Excalidraw", async () => {
         await download({
@@ -151,6 +152,22 @@ function toolbar(
     bar.append(button("⤢", "Toggle fullscreen", () => host.toggleFullscreen!()));
   }
   return bar;
+}
+
+/** A step's title and text as caption HTML; empty for the whole drawing. */
+function captionOf(scene: LaidOutScene, choice: DownloadChoice): string {
+  const step = choice === undefined ? undefined : scene.steps[choice];
+  if (!step) return "";
+  const caption = div("caption");
+  const head = document.createElement("h1");
+  richText(head, step.title, 26);
+  caption.appendChild(head);
+  if (step.text) {
+    const p = document.createElement("p");
+    richText(p, step.text, 20);
+    caption.appendChild(p);
+  }
+  return caption.innerHTML;
 }
 
 /** The whole drawing, or one step of it, as a file. */
@@ -171,22 +188,38 @@ async function pictureFile(
     return { name: `${stem}.png`, mimeType: "image/png", base64: await toPngBase64(svg) };
   if (format === "svg")
     return { name: `${stem}.svg`, mimeType: "image/svg+xml", text: toSvgString(svg) };
-  const caption = div("caption");
-  if (step) {
-    const head = document.createElement("h1");
-    richText(head, step.title, 26);
-    caption.appendChild(head);
-    if (step.text) {
-      const p = document.createElement("p");
-      richText(p, step.text, 20);
-      caption.appendChild(p);
-    }
-  }
   return {
     name: `${stem}.html`,
     mimeType: "text/html",
-    text: pictureHtml(step?.title ?? title ?? "Sketchy", svg, caption.innerHTML),
+    text: pictureHtml(step?.title ?? title ?? "Sketchy", svg, captionOf(scene, choice)),
   };
+}
+
+/** Several slides in one file: a page of slides as HTML, or one tall picture as PNG or SVG. */
+async function slidesFile(
+  scene: LaidOutScene,
+  rendered: RenderedScene,
+  choices: DownloadChoice[],
+  format: DownloadFormat,
+) {
+  const marks = rendered.svg.querySelector(".layer-annotations");
+  const svgs: SVGSVGElement[] = [];
+  for (const choice of choices) svgs.push(await stepSvg(scene, choice, marks));
+  const title = scene.title?.lines.join(" ");
+  const stem = `${slug(title)}-slides`;
+  if (format === "html")
+    return {
+      name: `${stem}.html`,
+      mimeType: "text/html",
+      text: slidesHtml(
+        title ?? "Sketchy",
+        svgs.map((svg, i) => ({ svg, captionHtml: captionOf(scene, choices[i]) })),
+      ),
+    };
+  const stacked = stackSvgs(svgs);
+  if (format === "png")
+    return { name: `${stem}.png`, mimeType: "image/png", base64: await toPngBase64(stacked) };
+  return { name: `${stem}.svg`, mimeType: "image/svg+xml", text: toSvgString(stacked) };
 }
 
 function setDrawing(frame: HTMLElement, on: boolean): void {

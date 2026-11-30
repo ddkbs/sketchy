@@ -1,6 +1,10 @@
 export type DownloadFormat = "png" | "svg" | "html";
 /** `undefined` stands for the whole drawing. */
 export type DownloadChoice = number | undefined;
+/** Saves one file; resolves to false to stop, for example when the user cancels. */
+export type SaveOne = (choice: DownloadChoice, format: DownloadFormat) => Promise<boolean>;
+/** Saves the picked slides together in one file. */
+export type SaveAll = (choices: DownloadChoice[], format: DownloadFormat) => Promise<boolean>;
 
 const FORMATS: { format: DownloadFormat; label: string }[] = [
   { format: "png", label: "PNG" },
@@ -9,13 +13,11 @@ const FORMATS: { format: DownloadFormat; label: string }[] = [
 ];
 
 /**
- * Asks which steps to save, and as what. Every picked step becomes a file of
- * its own. `save` resolves to false to stop, for example when the user cancels.
+ * Asks what to save and as what. With steps, the reader picks the slides (the
+ * whole drawing and any of the steps) and whether they go into one file or a
+ * file each. Without steps there is only the whole drawing to save.
  */
-export function downloadPanel(
-  steps: string[],
-  save: (choice: DownloadChoice, format: DownloadFormat) => Promise<boolean>,
-): HTMLElement {
+export function downloadPanel(steps: string[], save: SaveOne, saveAll?: SaveAll): HTMLElement {
   const panel = document.createElement("form");
   panel.className = "download-panel";
   panel.hidden = true;
@@ -25,11 +27,23 @@ export function downloadPanel(
     if (e.key === "Escape") panel.hidden = true;
   });
 
+  const stepped = steps.length > 0;
+  const modes = (
+    [
+      ["each", "One file per slide"],
+      ["one", "All in one file"],
+    ] as const
+  ).map(([mode, label], i) => {
+    const radio = check("radio", label, i === 0);
+    radio.input.name = "sketchy-mode";
+    return { mode, ...radio };
+  });
+
   const list = document.createElement("div");
   list.className = "download-list";
   const choices = [undefined, ...steps.keys()].map((choice) => {
     const label = choice === undefined ? "Whole drawing" : `${choice + 1}. ${steps[choice]}`;
-    const box = check("checkbox", label, choice !== undefined);
+    const box = check("checkbox", label, !stepped || choice !== undefined);
     list.appendChild(box.row);
     return { choice, input: box.input };
   });
@@ -49,20 +63,26 @@ export function downloadPanel(
   const submit = document.createElement("button");
   submit.type = "button";
   submit.className = "download-go";
-  const close = plainButton("Close", () => (panel.hidden = true));
-  panel.append(pick, list, row(...formats.map((f) => f.row)), row(submit, close));
-
-  let busy = false;
-  const sync = () => {
-    const count = choices.filter((c) => c.input.checked).length;
-    submit.disabled = busy || count === 0;
-    submit.textContent = `Download ${count} ${count === 1 ? "file" : "files"}`;
-  };
-  panel.addEventListener("change", sync);
-  pick.addEventListener("click", sync);
   submit.onclick = () => {
     if (!busy) void run();
   };
+  const close = plainButton("Close", () => (panel.hidden = true));
+  const formatRow = row(...formats.map((f) => f.row));
+  if (stepped && saveAll) panel.append(row(...modes.map((m) => m.row)));
+  if (stepped) panel.append(pick, list);
+  panel.append(formatRow, row(submit, close));
+
+  let busy = false;
+  const together = () => stepped && Boolean(saveAll) && modes[1]!.input.checked;
+  const sync = () => {
+    const count = choices.filter((c) => c.input.checked).length;
+    submit.disabled = busy || count === 0;
+    submit.textContent = together()
+      ? `Download 1 file, ${count} ${count === 1 ? "slide" : "slides"}`
+      : `Download ${count} ${count === 1 ? "file" : "files"}`;
+  };
+  panel.addEventListener("change", sync);
+  pick.addEventListener("click", sync);
   panel.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!busy) void run();
@@ -70,10 +90,15 @@ export function downloadPanel(
 
   async function run(): Promise<void> {
     const format = formats.find((f) => f.input.checked)!.format;
+    const picked = choices.filter((c) => c.input.checked).map((c) => c.choice);
     busy = true;
     sync();
     try {
-      for (const c of choices) if (c.input.checked && !(await save(c.choice, format))) return;
+      if (together()) {
+        if (!(await saveAll!(picked, format))) return;
+      } else {
+        for (const choice of picked) if (!(await save(choice, format))) return;
+      }
       panel.hidden = true;
     } finally {
       busy = false;
