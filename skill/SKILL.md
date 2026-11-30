@@ -47,9 +47,9 @@ node <skill-folder>/scripts/render.mjs /tmp/scene.txt /mnt/user-data/outputs/<sh
 
 ## Downloads and slides
 
-The inline widget cannot save files. When the user wants to download the drawing, single steps of it, or pictures for PowerPoint, Keynote or Google Slides, write the same scene to a file, render the standalone page with the command above and share it. Tell them: save the page, open it in a browser, click **Download** at the top right of the drawing, pick the steps and PNG, SVG or HTML. Every step becomes a file of its own. If the browser asks whether the page may download several files, allow it.
+The inline widget cannot save files. When the user wants to download the drawing, single steps of it, or pictures for PowerPoint, Keynote or Google Slides, write the same scene to a file, render the standalone page with the command above and share it. Tell them: save the page, open it in a browser, click **Download** at the top right of the drawing, pick the slides (the whole drawing and any steps), PNG, SVG or HTML, and whether they go into **one file per slide** or **all in one file** (one HTML page with every slide and its caption, or one tall picture). If the browser asks whether the page may download several files, allow it.
 
-For slides recommend PNG, one picture per slide: PowerPoint cannot embed HTML pages. A drawing without steps has an **SVG** and a **PNG** button instead.
+For slides recommend PNG, one file per slide: PowerPoint cannot embed HTML pages. To read or print every step at once, recommend all in one file as HTML.
 
 ## Scene syntax
 
