@@ -34,7 +34,7 @@ export type RepoInfo = {
 
 /** One shared fetch per page load: release assets and star count from the public GitHub API. */
 let repoInfo: Promise<RepoInfo> | null = null;
-function loadRepoInfo(): Promise<RepoInfo> {
+export function loadRepoInfo(): Promise<RepoInfo> {
   const get = (path: string) =>
     fetch(`https://api.github.com/repos/${REPO}${path}`)
       .then((r) => (r.ok ? r.json() : null))
