@@ -46,6 +46,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Dependencies: zod 4.6.6 or later, and updated hono, ip-address, qs and other transitive packages with known security advisories.
 - Flowchart items read `!accent` anywhere and `~ small print`, which shows under the label instead of as literal text.
 - Dark themes no longer show light corners around the drawing in the chat: the page takes the paper color and the frame is square.
 - Flowchart swimlanes: the lane head widens to the longest word, so names like "Geschäftsführung" no longer break mid-word.
