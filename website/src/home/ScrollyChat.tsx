@@ -77,13 +77,13 @@ export function ScrollyChat() {
         </div>
 
         <div className="hidden md:block">
-          <div className="sticky top-[10vh] overflow-hidden rounded-2xl border border-white/10 bg-[#202020] shadow-[0_40px_60px_-30px_rgba(20,14,8,.75)]">
+          <div className="sticky top-[12vh] mx-auto w-[85%] overflow-hidden rounded-2xl border border-white/10 bg-[#202020] shadow-[0_40px_60px_-30px_rgba(20,14,8,.75)]">
             <div className="flex items-center gap-2 border-b border-white/[.06] px-4 py-3">
               {[0, 1, 2].map((i) => (
                 <span key={i} className="h-2.5 w-2.5 rounded-full bg-white/15" />
               ))}
             </div>
-            <div className="max-h-[80vh] overflow-y-auto px-3 py-4">
+            <div className="max-h-[70vh] overflow-y-auto px-3 py-4">
               <div className="px-2"><Question text={chat.question} /></div>
               <p className="mt-4 px-2 font-sans text-[15px] text-[#ececea]">{chat.reply}</p>
               <SketchFrame load={near} run={started} scene={chat.scene} className="mt-3" />
