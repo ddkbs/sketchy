@@ -21,6 +21,20 @@ function build(sample: keyof typeof SAMPLES): SceneBuilder {
 }
 
 describe("layoutScene", () => {
+  it("turns a long flow downwards in a phone-sized view, even against dir", async () => {
+    const chain = () => {
+      const b = new SceneBuilder(parts);
+      b.setMeta({ direction: "right" });
+      for (let i = 0; i < 6; i++) b.addNode({ id: `n${i}`, label: `Stage number ${i}` });
+      for (let i = 1; i < 6; i++) b.addEdge({ from: `n${i - 1}`, to: `n${i}` });
+      return b.scene;
+    };
+    const wide = await layoutScene(chain(), parts);
+    const phone = await layoutScene(chain(), parts, { view: { width: 360, height: 720 } });
+    expect(wide.width).toBeGreaterThan(wide.height);
+    expect(phone.height).toBeGreaterThan(phone.width);
+  });
+
   it("places ten connected nodes without overlap", async () => {
     const b = new SceneBuilder(parts);
     for (let i = 0; i < 10; i++) b.addNode({ id: `n${i}`, label: `Node number ${i}` });

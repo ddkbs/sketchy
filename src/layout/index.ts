@@ -40,6 +40,11 @@ export type LayoutOptions = {
   elk?: Record<string, string>;
   /** The previous drawing of a follow-up; elements it shares keep their order and places. */
   previous?: PreviousLayout;
+  /**
+   * The space the drawing is shown in, when it is known. A narrow view (a phone)
+   * may turn a flow around so its text stays readable, even against `dir`.
+   */
+  view?: { width: number; height: number };
 };
 
 /** Where the elements of an earlier drawing ended up, by id. */
@@ -167,12 +172,16 @@ export async function layoutScene(
   if (hints) {
     // A follow-up keeps the earlier flow so nothing turns around.
     result = await run(scene.direction ?? options.previous!.direction);
-  } else if (scene.direction) {
+  } else if (scene.direction && !isNarrow(options.view)) {
     result = await run(scene.direction);
   } else {
-    // Try both flows and keep the one that stays larger in a chat-sized view.
+    // Try both flows and keep the one that stays larger in the view (chat-sized by
+    // default). On a phone the asked-for flow only wins while it is about as readable.
+    const view = options.view ?? CHAT_VIEW;
     const [right, down] = await Promise.all([run("right"), run("down")]);
-    result = readability(down) > readability(right) * 1.15 ? down : right;
+    const preferred = scene.direction ?? "right";
+    const [first, other] = preferred === "right" ? [right, down] : [down, right];
+    result = readability(other, view) > readability(first, view) * 1.15 ? other : first;
   }
 
   return collect(scene, parts, result, frames, nodeSizes, options, figures);
@@ -783,8 +792,17 @@ function collect(
 }
 
 /** Scale at which a layout fits a typical chat viewport (about 720 × 480). */
-function readability(graph: ElkNode): number {
-  return Math.min(720 / (graph.width ?? 1), 480 / (graph.height ?? 1));
+const CHAT_VIEW = { width: 720, height: 480 };
+
+/** Below this width a view counts as a phone. */
+const NARROW = 600;
+
+function isNarrow(view: LayoutOptions["view"]): boolean {
+  return view !== undefined && view.width < NARROW;
+}
+
+function readability(graph: ElkNode, view = CHAT_VIEW): number {
+  return Math.min(view.width / (graph.width ?? 1), view.height / (graph.height ?? 1));
 }
 
 function sectionPoints(edge: ElkExtendedEdge): Point[] {
