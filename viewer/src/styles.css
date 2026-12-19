@@ -100,6 +100,17 @@ body {
   opacity: 1;
 }
 
+/* Touch screens have no hover: the tools sit in a row above the drawing instead of
+   appearing over its title after a tap. */
+@media (hover: none) {
+  .toolbar {
+    position: static;
+    justify-content: flex-end;
+    padding: 8px 8px 0;
+    opacity: 1;
+  }
+}
+
 button {
   font: inherit;
   color: var(--ink);
@@ -228,7 +239,7 @@ button:disabled {
   accent-color: var(--control);
 }
 
-.step-dots .dot {
+.step-dots button.dot {
   width: 9px;
   height: 9px;
   padding: 0;
@@ -237,7 +248,7 @@ button:disabled {
   box-shadow: none;
 }
 
-.step-dots .dot.on {
+.step-dots button.dot.on {
   background: var(--accent);
   border-color: var(--accent);
 }
