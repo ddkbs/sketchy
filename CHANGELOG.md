@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Gemini: a Gemini CLI extension (`gemini extensions install https://github.com/ddkbs/sketchy`) with Sketchy's MCP server, a context file and a `/sketch` command, and ready-made Gem instructions for the Gemini app. Drawings open as interactive pages in the browser. See `docs/gemini.md`.
+
+### Fixed
+
+- Phones: inline drawings in the Claude app no longer shrink to unreadable text. On narrow screens a flow turns downwards when that keeps it larger, wide drawings keep a minimum size and scroll sideways, the drawing tools sit above the drawing on touch screens, and step dots stay round.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
