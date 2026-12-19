@@ -1,11 +1,39 @@
 # Sketchy with Gemini
 
-Sketchy works with Google Gemini in two ways:
+Sketchy works with Google Gemini in three ways:
 
+- **Antigravity**: a plugin with Sketchy's MCP server and a skill. Drawings render inline in the agent conversation.
 - **Gemini CLI**: an extension that adds Sketchy's MCP server. Drawings open in your browser as interactive pages.
 - **Gemini app** ([gemini.google.com](https://gemini.google.com)): a Gem whose instructions make Gemini write a Canvas page that loads Sketchy from a CDN.
 
-Neither shows drawings inline in the chat the way Claude, Cursor or VS Code do, because they do not support [MCP Apps](https://github.com/modelcontextprotocol/ext-apps).
+Antigravity supports [MCP Apps](https://github.com/modelcontextprotocol/ext-apps), so drawings appear right in the conversation, as in Claude, Cursor or VS Code. Gemini CLI and the Gemini app do not, so there the drawing opens as a page.
+
+## Antigravity
+
+Needs [Node.js](https://nodejs.org) 20 or newer. Install the plugin with Antigravity's CLI:
+
+```bash
+agy plugin install https://github.com/ddkbs/sketchy/tree/main/antigravity
+```
+
+This adds Sketchy's MCP server and a `sketchy` skill that tells the agent when and how to draw. Restart Antigravity, then ask for a drawing, for example "Sketch how a web request travels from the browser to the database".
+
+Check it with `agy plugin list`; remove it with `agy plugin uninstall sketchy`.
+
+### Without the plugin
+
+Add the server to `~/.gemini/config/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "sketchy": {
+      "command": "npx",
+      "args": ["-y", "@ddkbs/sketchy"]
+    }
+  }
+}
+```
 
 ## Gemini CLI
 
@@ -53,7 +81,7 @@ Gems are custom assistants with their own instructions, and Canvas shows HTML an
 
 ### Gem instructions
 
-````text
+```text
 You explain things with hand-drawn interactive diagrams made with Sketchy. When a concept, system, process or comparison is easier to understand as a drawing, or when the user asks for a sketch or diagram, answer with a Canvas containing one complete HTML page (create the Canvas; do not paste the code into the chat). Use exactly this page, with your scene between the backticks and nothing else added:
 
 <!DOCTYPE html>
@@ -93,7 +121,7 @@ Shapes: (cylinder) storage, (person) actor, (note), (circle), (rounded), (text).
 Patterns, pick one per drawing: structure (components as nodes, groups for areas), flow (left-to-right chain, one step per stage), comparison (one group per option, parallel nodes, !accent on the key difference), metaphor (one group for the real thing, one for an everyday counterpart, dashed arrows between matches).
 Quality: 3-12 nodes, !accent on at most one or two elements, 3-7 steps of one or two sentences each.
 If the page shows "Sketchy could not draw this", fix the line the message names and write the page again.
-````
+```
 
 The `0.3` in the script address follows Sketchy's minor version; patch releases update that folder in place, so the Gem keeps working.
 

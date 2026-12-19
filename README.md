@@ -1,6 +1,6 @@
 # Sketchy
 
-Sketchy lets your AI assistant **draw while it explains**: clean, hand-drawn, interactive diagrams, pictures, molecules and maps rendered right next to the answer. It works in the Claude chat as a skill, **including the Claude app on your phone**, and as an [MCP](https://modelcontextprotocol.io) server in Claude Code, Codex, Cursor, VS Code, Gemini CLI and other MCP clients.
+Sketchy lets your AI assistant **draw while it explains**: clean, hand-drawn, interactive diagrams, pictures, molecules and maps rendered right next to the answer. It works in the Claude chat as a skill, **including the Claude app on your phone**, and as an [MCP](https://modelcontextprotocol.io) server in Claude Code, Codex, Cursor, VS Code, Antigravity, Gemini CLI and other MCP clients.
 
 The AI decides **what** to draw and label. Sketchy decides **where**: a part library with named anchor points, automatic layout and ready-made shapes. The AI never computes coordinates (except on the small canvas of a free-hand picture), so drawings come out precise and consistent every time.
 
@@ -231,7 +231,7 @@ To add it by hand, put this into `~/.cursor/mcp.json` (Cursor, all projects) or 
 
 ### Gemini
 
-Gemini CLI: `gemini extensions install https://github.com/ddkbs/sketchy`, then ask for a drawing or use `/sketch`. Drawings open as interactive pages in your browser. The Gemini app works through a Gem that writes a Canvas page. See [docs/gemini.md](docs/gemini.md).
+Antigravity: `agy plugin install https://github.com/ddkbs/sketchy/tree/main/antigravity`, restart Antigravity and ask for a drawing; it appears right in the conversation. Gemini CLI: `gemini extensions install https://github.com/ddkbs/sketchy`, then ask for a drawing or use `/sketch`. Drawings open as interactive pages in your browser. The Gemini app works through a Gem that writes a Canvas page. See [docs/gemini.md](docs/gemini.md).
 
 ### Other MCP clients
 
