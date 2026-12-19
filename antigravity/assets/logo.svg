@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 66 380 380" width="1024" height="1024">
+  <defs>
+    <pattern id="h" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <path d="M0 11 H22" stroke="#1d1d1f" stroke-width="7"/>
+    </pattern>
+    <filter id="r" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <clipPath id="l"><rect x="0" y="0" width="256" height="512"/></clipPath>
+    <clipPath id="g"><rect x="256" y="0" width="256" height="512"/></clipPath>
+  </defs>
+  <g clip-path="url(#l)">
+    <text x="256" y="372" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="330" fill="#1d1d1f">S</text>
+  </g>
+  <g clip-path="url(#g)" filter="url(#r)">
+    <text x="256" y="372" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="330" fill="url(#h)" stroke="#1d1d1f" stroke-width="11" stroke-linejoin="round">S</text>
+  </g>
+  <path d="M256 96 V416" stroke="#d6402a" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 26"/>
+</svg>

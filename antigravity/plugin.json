@@ -1,0 +1,15 @@
+{
+  "name": "sketchy",
+  "displayName": "Sketchy",
+  "description": "Hand-drawn, interactive diagrams right in the conversation: architecture, flows with step-by-step walkthroughs, comparisons, circuits, molecules and maps.",
+  "version": "0.3.0",
+  "logo": "assets/logo.svg",
+  "author": { "name": "ddkbs", "url": "https://github.com/ddkbs" },
+  "homepage": "https://sketchy.davidkubus.dev",
+  "repository": "https://github.com/ddkbs/sketchy",
+  "suggestedPrompts": [
+    "Sketch how a web request travels from the browser to the database",
+    "Walk me through how a CPU runs an instruction, step by step",
+    "Draw REST vs GraphQL side by side"
+  ]
+}

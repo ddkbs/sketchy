@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sketchy": {
+      "command": "npx",
+      "args": ["-y", "@ddkbs/sketchy"]
+    }
+  }
+}
