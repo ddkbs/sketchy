@@ -104,7 +104,12 @@ export async function draw(target: HTMLElement | string, scene: unknown): Promis
     await fillScene(builder, input).catch((error: unknown) => {
       throw withNotes(error, (input as { notes?: string[] }).notes);
     });
-    const laidOut = await layoutScene(builder.scene, parts);
+    // On a phone the flow may turn around so the text stays readable; the reader
+    // scrolls the chat anyway, so a tall drawing beats a tiny wide one.
+    const width = root.clientWidth || window.innerWidth;
+    const view =
+      width < 600 ? { width, height: Math.max(480, window.innerHeight * 0.9) } : undefined;
+    const laidOut = await layoutScene(builder.scene, parts, { view });
     mountScene(root, laidOut, {
       openLink(url) {
         const host = (window as { openLink?: (url: string) => void }).openLink;
