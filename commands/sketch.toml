@@ -1,0 +1,6 @@
+description = "Explain a topic with a hand-drawn, interactive Sketchy diagram"
+prompt = """
+Use the Sketchy `sketch` tool to explain the following with a drawing, then summarize it in 2-4 sentences and say where the page was saved:
+
+{{args}}
+"""

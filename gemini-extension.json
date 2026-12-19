@@ -1,0 +1,13 @@
+{
+  "name": "sketchy",
+  "version": "0.3.0",
+  "description": "Draws hand-sketched, interactive diagrams while Gemini explains. Each drawing is saved as an HTML page and opened in your browser.",
+  "mcpServers": {
+    "sketchy": {
+      "command": "npx",
+      "args": ["-y", "@ddkbs/sketchy"],
+      "env": { "SKETCHY_OPEN": "1" }
+    }
+  },
+  "contextFileName": "gemini/GEMINI.md"
+}
