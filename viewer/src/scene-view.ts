@@ -63,10 +63,12 @@ export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): 
   }
   // Wide screens: large scenes scroll sideways rather than shrinking text into illegibility.
   // Phones: fit the whole drawing to the width; a tap opens it fullscreen, where it can be panned.
+  // Hosts without fullscreen (inline chat widgets) keep it readable and scroll sideways instead.
   const fit = () => {
     const fullscreen = document.documentElement.classList.contains("fullscreen");
     const narrow = window.innerWidth < 600;
-    const factor = scrolls ? 0.9 : narrow ? (fullscreen ? 0.75 : 0) : 0.62;
+    const phone = fullscreen ? 0.75 : host.toggleFullscreen ? 0 : 0.65;
+    const factor = scrolls ? 0.9 : narrow ? phone : 0.62;
     rendered.svg.style.minWidth = factor ? `${Math.round(scene.width * factor)}px` : "0";
     frame.classList.toggle(
       "tap-zoom",
