@@ -6,6 +6,9 @@ const LINKS: [string, string][] = [
   ["/docs/", "Docs"],
   [`${REPO_URL}/blob/main/CHANGELOG.md`, "Changelog"],
   [REPO_URL, "GitHub"],
+  ["https://www.npmjs.com/package/@ddkbs/sketchy", "npm"],
+  ["https://www.producthunt.com/products/sketchy-2", "Product Hunt"],
+  ["https://glama.ai/mcp/servers/ct4ltw7hro", "Glama"],
   ["https://davidkubus.dev/impressum", "Impressum"],
   ["https://davidkubus.dev/datenschutz", "Datenschutz"],
 ];
