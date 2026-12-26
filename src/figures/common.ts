@@ -1,8 +1,9 @@
 import { textWidth } from "../layout/text.js";
+import { FIG_FONT } from "../style/metrics.js";
 import { labelWidth } from "../math/inline.js";
 import type { Ink, Primitive } from "./types.js";
 
-export const FIG_FONT = { title: 18, label: 15, small: 12, value: 16 } as const;
+export { FIG_FONT };
 
 /** Width of a label that may contain $math$. */
 export function measure(text: string, size: number): number {

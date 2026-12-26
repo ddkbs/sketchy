@@ -42,8 +42,6 @@ export type LabelItem = {
   move: string;
 };
 
-const LABEL = FIG_FONT.label - 1;
-const LINE = LABEL + 3;
 const WRAP = 150;
 
 /** Which side a part's label goes: by where the part is, the middle ones to the emptier side. */
@@ -69,6 +67,8 @@ export function placeLabels(
   items: LabelItem[],
   width: number,
 ): { prims: Primitive[]; left: number; right: number; bottom: number } {
+  const LABEL = FIG_FONT.label - 1;
+  const LINE = LABEL + 3;
   const prims: Primitive[] = [];
   let left = 0;
   let right = 0;

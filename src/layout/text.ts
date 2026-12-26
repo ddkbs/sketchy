@@ -1,23 +1,13 @@
 /**
- * Text metrics for the handwriting font, without a DOM.
- *
- * Widths are per-character estimates in em for Kalam, rounded up slightly so
- * boxes err on the roomy side; the viewer shrinks text that still overflows.
+ * Text metrics without a DOM, in the font of the scene's manner: estimates
+ * for the handwriting, real advances for Geist. The viewer shrinks text
+ * that still overflows.
  */
 
 import { extraHeight, labelWidth } from "../math/inline.js";
+import { charWidthEm } from "../style/metrics.js";
 
-const NARROW = new Set([..."il.,:;'|!`()[]{}/\\ "]);
-const WIDE = new Set([..."mwMW@%&"]);
-
-export function charWidthEm(ch: string): number {
-  if (NARROW.has(ch)) return 0.3;
-  if (WIDE.has(ch)) return 0.82;
-  if (/[A-Z]/.test(ch)) return 0.62;
-  if (/[0-9]/.test(ch)) return 0.55;
-  if (ch === "-" || ch === "_") return 0.45;
-  return 0.52;
-}
+export { charWidthEm };
 
 export function textWidth(text: string, fontSize: number): number {
   let em = 0;

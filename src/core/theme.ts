@@ -1,8 +1,16 @@
 /**
- * Themes swap the paper and pens; the hand-drawn style stays. Every pack
+ * Themes swap paper and pens, and may swap the manner of drawing. Every pack
  * draws with semantic inks, so each theme works for every pack.
  */
+
+/**
+ * How things are drawn: "rough" by hand (rough.js, handwriting), "clay" as
+ * clean geometry on a quiet dark surface with a few glossy clay objects.
+ */
+export type Manner = "rough" | "clay";
+
 export type ThemeColors = {
+  manner?: Manner;
   ink: string;
   soft: string;
   muted: string;
@@ -110,6 +118,11 @@ export const THEME_NAMES = Object.keys(THEMES) as ThemeName[];
 
 export function isTheme(name: string): name is ThemeName {
   return name in THEMES;
+}
+
+export function mannerOf(theme: string | undefined): Manner {
+  const t: ThemeColors | undefined = theme && isTheme(theme) ? THEMES[theme] : undefined;
+  return t?.manner ?? "rough";
 }
 
 /**

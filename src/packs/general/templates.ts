@@ -105,8 +105,9 @@ export function parseTemplateLine(
 
 type Out = { prims: Primitive[]; item: (index: number) => Pick<Primitive, "key" | "move"> };
 
-const LABEL = FIG_FONT.label;
-const SMALL = FIG_FONT.small + 1;
+/** Set from the scene's manner before each layout. */
+let LABEL = FIG_FONT.label;
+let SMALL = FIG_FONT.small + 1;
 
 function textBlock(
   out: Primitive[],
@@ -314,7 +315,7 @@ function stacked(spec: TemplateSpec, { prims, item }: Out, inverted: boolean): v
       width: 1.6,
       ...mark,
     });
-    const room = Math.max(70, 2 * Math.min(top, bottom) - 16);
+    const room = Math.max(FIG_FONT.level, 2 * Math.min(top, bottom) - 16);
     const h = heightOf(it.label, LABEL, room);
     textBlock(prims, mark, 0, y + (rowHeight - h) / 2, it.label, LABEL, room, { weight: 700 });
     if (it.detail) {
@@ -662,6 +663,8 @@ export function layoutTemplate(
   title: string | undefined,
   state: FigureState,
 ): FigureLayout {
+  LABEL = FIG_FONT.label;
+  SMALL = FIG_FONT.small + 1;
   const prims: Primitive[] = [];
   const out: Out = {
     prims,

@@ -38,7 +38,6 @@ import type {
 
 /** Length of the canvas' longer side, in pixels. */
 const CANVAS_PX = 520;
-const LABEL_SIZE = FIG_FONT.label;
 const MAX_REPEAT = 300;
 
 const COLORS: Record<string, Ink> = {
@@ -998,7 +997,7 @@ function drawMark(
       x: x * scale,
       y: y * scale,
       text: words,
-      size: LABEL_SIZE,
+      size: FIG_FONT.label,
       anchor,
       baseline,
       color: ink === "accent" ? "accent" : "ink",
@@ -1028,7 +1027,7 @@ function drawMark(
       // The label sits inside the angle, on its bisector.
       const mid = ((from + sweep / 2) * Math.PI) / 180;
       const label = shape.label
-        ? { w: measure(shape.label, LABEL_SIZE) + 12, h: LABEL_SIZE * 1.3 + 8 }
+        ? { w: measure(shape.label, FIG_FONT.label) + 12, h: FIG_FONT.label * 1.3 + 8 }
         : { w: 4, h: 4 };
       const reach = r * scale + Math.max(label.w, label.h) / 2;
       const at: Pt = [
@@ -1509,7 +1508,7 @@ function composeDraw(id: string, spec: DrawSpec, state: FigureState, live?: Env)
       x: (num(shape.geo.x, values) + dx) * scale,
       y: (num(shape.geo.y, values) + dy) * scale,
       text: shape.geo.text,
-      size: shape.size ?? LABEL_SIZE,
+      size: shape.size ?? FIG_FONT.label,
       anchor: "middle",
       baseline: "middle",
       color: shape.stroke ?? (shape.tone === "muted" ? "muted" : "ink"),
@@ -1540,7 +1539,7 @@ function composeDraw(id: string, spec: DrawSpec, state: FigureState, live?: Env)
     for (const prim of now.prims) shapes.push({ prim, index });
     restShapes.push(...before.prims);
     if (!shape.label) return;
-    const size = { w: measure(shape.label, LABEL_SIZE), h: LABEL_SIZE * 1.3 };
+    const size = { w: measure(shape.label, FIG_FONT.label), h: FIG_FONT.label * 1.3 };
     const { box, leader } = placeLabel(size, before, taken, outline, canvas, onPhoto);
     taken.push(box);
     const dx = now.around.x + now.around.w / 2 - (before.around.x + before.around.w / 2);
@@ -1564,7 +1563,7 @@ function composeDraw(id: string, spec: DrawSpec, state: FigureState, live?: Env)
         x: box.x + dx,
         y: box.y + dy,
         text: shape.label,
-        size: LABEL_SIZE,
+        size: FIG_FONT.label,
         baseline: "top",
         color: "ink",
       },

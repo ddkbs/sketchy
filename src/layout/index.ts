@@ -18,7 +18,7 @@ import type {
   TextBox,
 } from "../scene/laid-out.js";
 import type { Scene, SceneNode } from "../scene/types.js";
-import { FONT, SPACING } from "../style/metrics.js";
+import { FONT, SPACING, useMetrics } from "../style/metrics.js";
 import { followSteps, layoutFigure, stateAt, stateNames } from "../figures/index.js";
 import type { FigureLayout } from "../figures/types.js";
 import { planCallouts, type CalloutPlan } from "./callouts.js";
@@ -78,6 +78,8 @@ export async function layoutScene(
   parts: PartIndex,
   options: LayoutOptions = {},
 ): Promise<LaidOutScene> {
+  // Text is measured in the font this scene will be drawn with.
+  useMetrics(scene.theme);
   // Stages move along with the steps unless a step says otherwise.
   scene = followSteps(scene);
   const frames = new Map<string, Frame>();
@@ -324,7 +326,11 @@ function measureNode(node: SceneNode): { width: number; height: number; lines: s
     return { width: text.width + 8, height: text.height + 4, lines: text.lines };
   }
   if (shape === "person") {
-    return { width: Math.max(70, text.width + 8), height: 64 + text.height, lines: text.lines };
+    return {
+      width: Math.max(70, text.width + 8),
+      height: SPACING.personHeight + text.height,
+      lines: text.lines,
+    };
   }
   let width = Math.max(SPACING.nodeMinWidth, text.width + SPACING.nodePaddingX * 2);
   let height = Math.max(SPACING.nodeMinHeight, text.height + iconHeight + SPACING.nodePaddingY * 2);
@@ -332,7 +338,7 @@ function measureNode(node: SceneNode): { width: number; height: number; lines: s
     const d = Math.ceil(Math.hypot(text.width, text.height + iconHeight) + 24);
     width = height = Math.max(d, 80);
   } else if (shape === "cylinder") {
-    height += 22;
+    height += SPACING.cylinderExtra;
   } else if (shape === "note") {
     width += 12;
   }
@@ -580,6 +586,8 @@ function collect(
   options: LayoutOptions,
   figureFits: Map<string, FigureFit> = new Map(),
 ): LaidOutScene {
+  // Another scene may have been laid out while ELK ran.
+  useMetrics(scene.theme);
   const boxes = new Map<string, { x: number; y: number; width: number; height: number }>();
   const visit = (n: ElkNode) => {
     for (const child of n.children ?? []) {
