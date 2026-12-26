@@ -110,6 +110,28 @@ export const THEMES = {
     glow: "#b2f2bb",
     ui: { surface: "#253229", hover: "#3f5245", accent: "#ffa8a8", control: "#a5d8ff", dark: true },
   },
+  /** Meant for an almost black page: the drawing itself has no background. */
+  clay: {
+    manner: "clay",
+    ink: "#f2f2f5",
+    soft: "#a0a0a9",
+    muted: "#6e6e78",
+    paper: "#0a0a0c",
+    card: "#1c1c20",
+    groupFill: "#121215",
+    grid: "#232329",
+    marker: "#3b82ff",
+    annotation: "#8fc2ff",
+    highlight: "#ff6a4d",
+    glow: "#5fddb4",
+    ui: {
+      surface: "#1a1a1e",
+      hover: "#2a2a30",
+      accent: "#0a84ff",
+      control: "#0a84ff",
+      dark: true,
+    },
+  },
 } satisfies Record<string, ThemeColors>;
 
 export type ThemeName = keyof typeof THEMES;

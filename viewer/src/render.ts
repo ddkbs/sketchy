@@ -13,6 +13,8 @@ import { WATERMARK } from "./excalidraw.js";
 import { FigureView } from "./figures.js";
 import { painterCss } from "./painters.js";
 import { drawing } from "./manner.js";
+// Registers the clay manner.
+import "./clay/index.js";
 import {
   arrowHead,
   createPen,

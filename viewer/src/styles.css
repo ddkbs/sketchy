@@ -710,3 +710,284 @@ button:disabled {
     animation: none !important;
   }
 }
+
+/* Clay: pills on quiet surfaces, one blue accent, one calm curve. */
+.frame[data-manner="clay"] {
+  --font: Geist, -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hair: rgba(255, 255, 255, 0.08);
+  --lift: rgba(255, 255, 255, 0.09);
+  --pop: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 24px 60px -16px rgba(0, 0, 0, 0.8);
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.45;
+  border: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.frame[data-manner="clay"] button {
+  min-height: 30px;
+  padding: 0 14px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  transition:
+    background-color 0.22s var(--ease),
+    color 0.22s var(--ease),
+    opacity 0.22s var(--ease);
+}
+
+.frame[data-manner="clay"] button:hover:not(:disabled) {
+  background: var(--lift);
+}
+
+.frame[data-manner="clay"] button:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.frame[data-manner="clay"] button:focus-visible,
+.frame[data-manner="clay"] input:focus-visible {
+  outline: 2px solid var(--control);
+  outline-offset: 2px;
+}
+
+.frame[data-manner="clay"] .toolbar button {
+  color: var(--ink-soft);
+  background: #1c1c20;
+}
+
+.frame[data-manner="clay"] .toolbar button:hover {
+  color: var(--ink);
+  background: #2a2a30;
+}
+
+.frame[data-manner="clay"] .stepper {
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 12px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.frame[data-manner="clay"] .stepper > button {
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0 0 3px;
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.frame[data-manner="clay"] .stepper > button:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.frame[data-manner="clay"] .step-body {
+  min-height: 44px;
+  text-align: center;
+  align-items: center;
+}
+
+.frame[data-manner="clay"] .step-body .start {
+  align-self: center;
+}
+
+.frame[data-manner="clay"] .step-title {
+  font-size: 14px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.frame[data-manner="clay"] .step-body p {
+  max-width: 56ch;
+  font-size: 13px;
+  text-wrap: pretty;
+}
+
+.frame[data-manner="clay"] .step-count {
+  margin-right: 8px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* Marbles: two soft lights, from the upper right. */
+.frame[data-manner="clay"] .step-dots {
+  gap: 2px;
+}
+
+.frame[data-manner="clay"] .step-dots button.dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.frame[data-manner="clay"] .step-dots button.dot::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition:
+    inset 0.28s var(--ease),
+    background-color 0.28s var(--ease);
+}
+
+.frame[data-manner="clay"] .step-dots button.dot:hover::after {
+  inset: 5px;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.frame[data-manner="clay"] .step-dots button.dot.on::after {
+  inset: 4px;
+  background:
+    radial-gradient(circle at 64% 28%, rgba(255, 255, 255, 0.75), transparent 34%),
+    radial-gradient(circle at 56% 40%, #2b84ff 36%, #7cc4ff 78%);
+}
+
+.frame[data-manner="clay"] .tooltip,
+.frame[data-manner="clay"] .download-panel,
+.frame[data-manner="clay"] .notice {
+  background: var(--surface);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--pop);
+  animation: clay-in 0.24s var(--ease);
+}
+
+.frame[data-manner="clay"] .tooltip {
+  padding: 9px 13px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.frame[data-manner="clay"] .tooltip .file {
+  font-size: 12px;
+}
+
+.frame[data-manner="clay"] .download-panel {
+  padding: 14px 16px 16px;
+  border-radius: 24px;
+}
+
+.frame[data-manner="clay"] .notice {
+  animation: none;
+}
+
+@keyframes clay-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+.frame[data-manner="clay"] .drawbar {
+  border-bottom: 1px solid var(--hair);
+}
+
+.frame[data-manner="clay"] .drawbar button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.frame[data-manner="clay"] .drawbar-ask input,
+.frame[data-manner="clay"] .note-input {
+  min-height: 30px;
+  padding: 0 12px;
+  background: #1c1c20;
+  border: 0;
+  border-radius: 999px;
+}
+
+.frame[data-manner="clay"] .sliders {
+  justify-content: center;
+  padding: 6px 16px 10px;
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.frame[data-manner="clay"] .slider-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.frame[data-manner="clay"] .slider-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.frame[data-manner="clay"] .slider input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.frame[data-manner="clay"] .slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.frame[data-manner="clay"] .slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 62% 30%, #fff, #e9e9ef 46%, #c9c9d6);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.frame[data-manner="clay"] .slider input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.frame[data-manner="clay"] .slider input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #ececf2;
+}
+
+.frame[data-manner="clay"] .map-shape:hover path,
+.frame[data-manner="clay"] .map-shape:focus-visible path {
+  stroke: var(--control);
+  stroke-width: 1.6px;
+}
+
+.frame[data-manner="clay"] .tl-item:hover text,
+.frame[data-manner="clay"] .tl-item:focus-visible text {
+  fill: var(--ink);
+}
+
+@media (hover: none) {
+  .frame[data-manner="clay"] button {
+    min-height: 36px;
+  }
+
+  .frame[data-manner="clay"] .step-dots button.dot {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-manner="clay"] * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
