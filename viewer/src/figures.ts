@@ -16,6 +16,7 @@ import {
   type Pen,
 } from "./draw.js";
 import { relight } from "./glow.js";
+import { drawing } from "./manner.js";
 import { painter } from "./painters.js";
 // The UI pack paints its screens here; importing registers the painter.
 import "./ui-paint.js";
@@ -31,6 +32,7 @@ import {
   MUTED,
   onTheme,
   PAPER,
+  usePens,
 } from "./palette.js";
 
 /** Fills for series and markers, and the darker pens for lines in those colors. */
@@ -103,6 +105,7 @@ export class FigureView {
     readonly fig: LaidOutFigure,
     readonly g: SVGGElement,
     private readonly pen: Pen,
+    private readonly theme?: string,
   ) {
     this.prims = fig.prims;
     this.paint(fig.prims, false);
@@ -134,6 +137,7 @@ export class FigureView {
   }
 
   redraw(animate: boolean): void {
+    usePens(this.theme);
     const state = { ...this.state, ...this.interaction?.state?.() };
     const layout = layoutFigure(this.fig, state, this.live);
     this.prims = layout.prims;
@@ -148,6 +152,7 @@ export class FigureView {
     const frame = (now: number) => {
       const k = Math.min(1, (now - start) / 550);
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      usePens(this.theme);
       const live: Env = {};
       for (const name of Object.keys(to)) live[name] = from[name]! + (to[name]! - from[name]!) * e;
       this.prims = layoutFigure(this.fig, this.state, live).prims;
@@ -169,7 +174,7 @@ export class FigureView {
     const groups = new Map<string, SVGGElement>();
     const anchors = new Map<string, Anchor>();
     const drawn = new Map<Element, Primitive>();
-    prims.forEach((p, i) => {
+    (drawing().prepare?.(prims) ?? prims).forEach((p, i) => {
       let parent: SVGGElement = root;
       if (p.move) {
         let mg = groups.get(p.move);
@@ -275,6 +280,8 @@ function anchorOf(p: Primitive): Anchor {
 }
 
 export function paintPrimitive(pen: Pen, p: Primitive, seed: string): SVGGElement {
+  const own = drawing().primitive;
+  if (own) return own(pen, p, seed);
   const g = el("g");
   switch (p.t) {
     case "rect": {

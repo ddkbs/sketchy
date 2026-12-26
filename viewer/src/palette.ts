@@ -1,4 +1,5 @@
-import { isTheme, THEMES, type ThemeColors } from "../../src/core/theme.js";
+import { isTheme, mannerOf, THEMES, type Manner, type ThemeColors } from "../../src/core/theme.js";
+import { useMetrics } from "../../src/style/metrics.js";
 import type { MarkColor, Tone, WireColor } from "../../src/scene/types.js";
 
 /**
@@ -18,6 +19,10 @@ export let MARKER = THEMES.paper.marker;
 export let ANNOTATION = THEMES.paper.annotation;
 export let HIGHLIGHT = THEMES.paper.highlight;
 export let GLOW = THEMES.paper.glow;
+/** How the theme in use draws. */
+export let MANNER: Manner = "rough";
+/** The pen a step marks with when the scene names no color. */
+export let MARK_DEFAULT = THEMES.paper.highlight;
 /** Squared paper of the theme, if it has any. */
 export let SQUARES: ThemeColors["squares"] = undefined;
 
@@ -29,9 +34,21 @@ export function onTheme(refresh: () => void): void {
   refresh();
 }
 
-/** Switches paper and pens before a scene is drawn; unknown names fall back to paper. */
-export function applyTheme(name: string | undefined): void {
-  const t = THEMES[name && isTheme(name) ? name : "paper"];
+/** The theme whose pens are in the hand right now. */
+let current: string | undefined;
+
+/**
+ * Takes up the pens, the manner and the font of a theme. Several drawings can
+ * share a page, so every repaint starts with its own; unknown names fall back
+ * to paper.
+ */
+export function usePens(name: string | undefined): void {
+  const theme = name && isTheme(name) ? name : "paper";
+  useMetrics(theme);
+  if (theme === current) return;
+  current = theme;
+  const t = THEMES[theme];
+  MANNER = mannerOf(theme);
   INK = t.ink;
   INK_SOFT = t.soft;
   MUTED = t.muted;
@@ -47,6 +64,16 @@ export function applyTheme(name: string | undefined): void {
   MARK.red = HIGHLIGHT;
   MARK.blue = ANNOTATION;
   MARK.green = GLOW;
+  MARK_DEFAULT = MANNER === "clay" ? (t as ThemeColors).ui.accent : HIGHLIGHT;
+  Object.assign(WIRE, MANNER === "clay" ? CLAY_WIRE : ROUGH_WIRE);
+  for (const refresh of listeners) refresh();
+}
+
+/** Switches paper and pens before a scene is drawn, for the page around it too. */
+export function applyTheme(name: string | undefined): void {
+  // The colors of a theme may have been changed by the page, so read them again.
+  current = undefined;
+  usePens(name);
   if (typeof document !== "undefined") {
     const root = document.documentElement.style;
     root.setProperty("--ink", INK);
@@ -54,7 +81,6 @@ export function applyTheme(name: string | undefined): void {
     root.setProperty("--paper", PAPER);
     root.setProperty("--line", GRID);
   }
-  for (const refresh of listeners) refresh();
 }
 
 /** Pen colors a step may mark with; red is the default pen, yellow the highlighter. */
@@ -67,7 +93,7 @@ export const MARK: Record<MarkColor, string> = {
   yellow: "#f5c400",
 };
 
-export const WIRE: Record<WireColor, string> = {
+const ROUGH_WIRE: Record<WireColor, string> = {
   red: "#e03131",
   black: "#25262b",
   blue: "#1c7ed6",
@@ -78,6 +104,21 @@ export const WIRE: Record<WireColor, string> = {
   gray: "#868e96",
   white: "#e9ecef",
 };
+
+/** On an almost black page a black wire has to be grey to be seen. */
+const CLAY_WIRE: Record<WireColor, string> = {
+  red: "#ff5a52",
+  black: "#6a6a76",
+  blue: "#3b82ff",
+  green: "#3fc79c",
+  yellow: "#ffcb2b",
+  orange: "#ff9a2e",
+  purple: "#8f5bff",
+  gray: "#9a9aa4",
+  white: "#e9ecef",
+};
+
+export const WIRE: Record<WireColor, string> = { ...ROUGH_WIRE };
 
 export function toneStroke(tone: Tone | undefined): string {
   return tone === "muted" ? MUTED : INK;

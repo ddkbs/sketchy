@@ -2,9 +2,10 @@ import rough from "roughjs";
 import type { RoughSVG } from "roughjs/bin/svg.js";
 import type { Options } from "roughjs/bin/core.js";
 import type { Point } from "../../src/scene/laid-out.js";
-import { FONT_FAMILY } from "../../src/style/metrics.js";
+import { FONT_STACK } from "../../src/style/metrics.js";
 import { lineTops } from "../../src/layout/text.js";
 import { layoutLabel } from "../../src/math/inline.js";
+import { drawing } from "./manner.js";
 import { INK } from "./palette.js";
 
 export const SVG_NS = "http://www.w3.org/2000/svg";
@@ -19,14 +20,20 @@ export function seedFor(id: string): number {
   return (h >>> 0) % 2147483647 || 1;
 }
 
+/** The strokes a pen knows: rough.js by hand, or a manner's own clean ones. */
+export type Sketcher = Pick<
+  RoughSVG,
+  "path" | "rectangle" | "ellipse" | "circle" | "line" | "linearPath" | "polygon"
+>;
+
 export type Pen = {
-  rc: RoughSVG;
+  rc: Sketcher;
   base: Options;
 };
 
 export function createPen(svg: SVGSVGElement): Pen {
   return {
-    rc: rough.svg(svg),
+    rc: drawing().sketcher?.(svg) ?? rough.svg(svg),
     base: { roughness: 1.05, bowing: 0.9, stroke: INK, strokeWidth: 1.6, preserveVertices: false },
   };
 }
@@ -69,7 +76,7 @@ export type TextOptions = {
   fit?: number;
 };
 
-export const FONT_STACK = `${FONT_FAMILY}, "Comic Sans MS", cursive`;
+export { FONT_STACK };
 
 /**
  * Multi-line text whose first baseline sits one line below `y`. Lines with

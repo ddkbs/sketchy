@@ -5,7 +5,8 @@ import type { StepMark } from "../../src/scene/types.js";
 import { arrowHead, opts, penIn, roundedPath } from "./draw.js";
 import { aimCamera } from "./camera.js";
 import { clearLight, GLOW_STYLES, lightFigure, lightUp, type GlowStyle } from "./glow.js";
-import { MARK, MARKER } from "./palette.js";
+import { drawing } from "./manner.js";
+import { MARK, MARKER, MARK_DEFAULT, usePens } from "./palette.js";
 import type { RenderedScene } from "./render.js";
 
 /**
@@ -19,6 +20,7 @@ export function applyStep(
   index: number | undefined,
   animate = false,
 ): void {
+  usePens(scene.theme);
   rendered.step = index;
   // Figures show the values the steps so far assigned.
   const state = stateAt(scene.steps, index);
@@ -37,6 +39,7 @@ export function drawHighlights(
   index: number | undefined,
   animate = false,
 ): void {
+  usePens(scene.theme);
   const { elements, overlay, pen } = rendered;
   overlay.replaceChildren();
   clearLight(rendered.svg);
@@ -121,11 +124,16 @@ export function drawHighlights(
     const light = glowOf(mark, "trace");
     const g = elements.get(e.id);
     if (light && g && lightUp(g, light.color, light.style, animate)) continue;
+    const own = drawing().edgeMark;
+    if (own) {
+      overlay.appendChild(own(pen, `hl-${e.id}-${index}`, e.points, mark));
+      continue;
+    }
     const highlighter = mark?.style === "marker";
     const path = pen.rc.path(
       roundedPath(e.points),
       opts(pen, `hl-${e.id}-${index}`, {
-        stroke: highlighter ? markerColor(mark) : MARK[mark?.color ?? "red"],
+        stroke: highlighter ? markerColor(mark) : markColor(mark),
         strokeWidth: highlighter ? 12 : 2.6,
         roughness: highlighter ? 0.4 : 0.9,
       }),
@@ -146,8 +154,12 @@ function glowOf(
   // A zoomed element lights up like a plain glow.
   const style = mark?.style === "zoom" ? "glow" : (mark?.style ?? fallback);
   if (!GLOW_STYLES.includes(style)) return undefined;
-  return { color: MARK[mark?.color ?? "red"], style: style as GlowStyle };
+  return { color: markColor(mark), style: style as GlowStyle };
 }
+
+/** The pen a mark names, or the theme's own for steps. */
+export const markColor = (mark: StepMark | undefined) =>
+  mark?.color ? MARK[mark.color] : MARK_DEFAULT;
 
 const markerColor = (mark: StepMark | undefined) =>
   !mark?.color || mark.color === "yellow" ? MARKER : MARK[mark.color];
@@ -166,9 +178,11 @@ function markRect(
   mark: StepMark | undefined,
 ): SVGElement[] {
   const { pen } = rendered;
+  const own = drawing().mark;
+  if (own) return own(pen, seed, r, mark);
   // What cannot glow (a photo) gets the red pen box.
   const style = mark?.style && !GLOW_STYLES.includes(mark.style) ? mark.style : "box";
-  const color = MARK[mark?.color ?? "red"];
+  const color = markColor(mark);
   const ink = { stroke: color, strokeWidth: 2.4, roughness: 1.6, bowing: 2 };
   const cx = r.x + r.width / 2;
   const cy = r.y + r.height / 2;

@@ -21,6 +21,12 @@ const SHAPES = "path, line, rect, ellipse, circle, polyline, polygon";
 
 /** Pen-colored strokes are the lines of a thing; colored fill strokes keep their color, unless there is no pen. */
 function penStrokes(root: Element): SVGElement[] {
+  // A manner may name the lines that light up.
+  const outlines = [
+    ...(root.matches(".clay-outline") ? [root as SVGElement] : []),
+    ...root.querySelectorAll<SVGElement>(".clay-outline"),
+  ];
+  if (outlines.length) return outlines;
   const pens = new Set([INK, INK_SOFT, MUTED].map((c) => c.toLowerCase()));
   const nodes = root.matches(SHAPES)
     ? [root as SVGElement]

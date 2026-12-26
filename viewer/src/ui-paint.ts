@@ -6,9 +6,10 @@
 import type { IconData } from "../../src/scene/laid-out.js";
 import type { UiItem, UiPaint } from "../../src/packs/ui/layout.js";
 import { el, FONT_STACK, opts, roundedRectPath, setSvgBody, type Pen } from "./draw.js";
+import { drawing } from "./manner.js";
 import { registerPainter, type CustomPrimitive } from "./painters.js";
 
-type Tokens = {
+export type Tokens = {
   font: string;
   sketch: boolean;
   bg: string;
@@ -166,7 +167,9 @@ export const UI_TOKENS: Record<string, Tokens> = {
     onInverse: "#322f35",
   },
   wireframe: {
-    font: FONT_STACK,
+    get font() {
+      return FONT_STACK;
+    },
     sketch: true,
     bg: "#ffffff",
     surface: "#ffffff",
@@ -187,7 +190,9 @@ export const UI_TOKENS: Record<string, Tokens> = {
     onInverse: "#ffffff",
   },
   "wireframe-dark": {
-    font: FONT_STACK,
+    get font() {
+      return FONT_STACK;
+    },
     sketch: true,
     bg: "#1c1c1c",
     surface: "#242424",
@@ -209,8 +214,10 @@ export const UI_TOKENS: Record<string, Tokens> = {
   },
 };
 
-const tokens = (d: UiPaint): Tokens =>
-  UI_TOKENS[`${d.style}${d.dark ? "-dark" : ""}`] ?? UI_TOKENS.clean!;
+const tokens = (d: UiPaint): Tokens => {
+  const byName = (name: string) => UI_TOKENS[name] ?? UI_TOKENS.clean!;
+  return drawing().screen?.(d, byName) ?? byName(`${d.style}${d.dark ? "-dark" : ""}`);
+};
 
 /** Last toggle and tab states per piece, so a step that flips one animates it. */
 const memory = new Map<string, unknown>();

@@ -12,6 +12,7 @@ import { FONT, SPACING } from "../../src/style/metrics.js";
 import { WATERMARK } from "./excalidraw.js";
 import { FigureView } from "./figures.js";
 import { painterCss } from "./painters.js";
+import { drawing } from "./manner.js";
 import {
   arrowHead,
   createPen,
@@ -54,6 +55,13 @@ export type RenderedScene = {
 let squaresId = 0;
 
 /** Faint squared paper over the whole drawing, for themes that have it (blueprint). */
+function drawPaper(svg: SVGSVGElement, scene: LaidOutScene): void {
+  svg.appendChild(
+    el("rect", { x: 0, y: 0, width: scene.width, height: scene.height, fill: PAPER }),
+  );
+  paintSquares(svg, scene.width, scene.height);
+}
+
 function paintSquares(svg: SVGSVGElement, width: number, height: number): void {
   if (!SQUARES) return;
   const { line, cell, major, opacity } = SQUARES;
@@ -98,12 +106,10 @@ export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene
       (ps ?? []).flatMap((p) => (p.t === "custom" ? [p.painter] : [])),
     ),
   );
-  style.textContent = [fontCss, painterCss(painters)].filter(Boolean).join("\n");
+  const manner = drawing();
+  style.textContent = [fontCss, manner.css, painterCss(painters)].filter(Boolean).join("\n");
   svg.appendChild(el("defs", {}, [style]));
-  svg.appendChild(
-    el("rect", { x: 0, y: 0, width: scene.width, height: scene.height, fill: PAPER }),
-  );
-  paintSquares(svg, scene.width, scene.height);
+  (manner.paper ?? drawPaper)(svg, scene);
 
   const pen = createPen(svg);
   const elements = new Map<string, SVGGElement>();
@@ -122,22 +128,27 @@ export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene
     elements.set(id, g);
   };
 
-  if (scene.title) drawTitle(svg, scene);
+  if (scene.title) (manner.title ?? drawTitle)(svg, scene);
 
   for (const group of scene.groups)
-    add(groupsLayer, group.id, "group", (g) => drawGroup(g, pen, group));
-  for (const edge of scene.edges) add(edgesLayer, edge.id, "edge", (g) => drawEdge(g, pen, edge));
-  for (const node of scene.nodes) add(nodesLayer, node.id, "node", (g) => drawNode(g, pen, node));
+    add(groupsLayer, group.id, "group", (g) => (manner.group ?? drawGroup)(g, pen, group));
+  for (const edge of scene.edges)
+    add(edgesLayer, edge.id, "edge", (g) => (manner.edge ?? drawEdge)(g, pen, edge));
+  for (const node of scene.nodes)
+    add(nodesLayer, node.id, "node", (g) => (manner.node ?? drawNode)(g, pen, node));
   for (const part of scene.parts) add(nodesLayer, part.id, "part", (g) => drawPart(g, pen, part));
   for (const image of scene.images)
-    add(nodesLayer, image.id, "image", (g) => drawImage(g, pen, image));
+    add(nodesLayer, image.id, "image", (g) => (manner.image ?? drawImage)(g, pen, image));
   const figures = new Map<string, FigureView>();
   for (const fig of scene.figures ?? [])
-    add(nodesLayer, fig.id, "figure", (g) => figures.set(fig.id, new FigureView(fig, g, pen)));
-  for (const wire of scene.wires) add(wiresLayer, wire.id, "wire", (g) => drawWire(g, pen, wire));
+    add(nodesLayer, fig.id, "figure", (g) =>
+      figures.set(fig.id, new FigureView(fig, g, pen, scene.theme)),
+    );
+  for (const wire of scene.wires)
+    add(wiresLayer, wire.id, "wire", (g) => (manner.wire ?? drawWire)(g, pen, wire));
   for (const label of scene.labels)
-    add(labelsLayer, label.id, "label", (g) => drawLabel(g, pen, label));
-  drawWatermark(svg, scene);
+    add(labelsLayer, label.id, "label", (g) => (manner.label ?? drawLabel)(g, pen, label));
+  (manner.watermark ?? drawWatermark)(svg, scene);
 
   return { svg, elements, overlay, pen, figures };
 }
@@ -380,7 +391,7 @@ function drawEdge(g: SVGGElement, pen: Pen, edge: LaidOutEdge): void {
   }
 }
 
-function drawPart(g: SVGGElement, pen: Pen, part: LaidOutPart): void {
+export function drawPart(g: SVGGElement, pen: Pen, part: LaidOutPart): void {
   const doc = new DOMParser().parseFromString(part.svg, "image/svg+xml");
   const root = doc.documentElement;
   if (root.nodeName === "svg") {
