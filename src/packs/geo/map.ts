@@ -223,6 +223,7 @@ export function layoutMap(id: string, spec: MapSpec, title: string | undefined):
         fill: pick ? (pick.fill ?? "s0") : undefined,
         hatch: pick?.hatch || undefined,
         rough: pick ? 0.6 : 0.25,
+        role: "region",
         tip,
         ...(key ? { key } : {}),
       });

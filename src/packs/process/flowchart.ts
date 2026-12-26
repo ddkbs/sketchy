@@ -443,7 +443,13 @@ function drawItem(fig: string, b: Box, out: (Primitive & { order?: number })[]):
   const h = wrappedText(local, cx, top, b.label, FIG_FONT.label, maxW, color ? { color } : {});
   if (b.note)
     wrappedText(local, cx, top + h + NOTE_GAP, b.note, FIG_FONT.small, maxW, { color: "soft" });
-  for (const p of local) out.push({ ...p, ...mark, order: b.order });
+  for (const p of local)
+    out.push({
+      ...p,
+      ...(p.t === "text" ? {} : { role: "card" as const }),
+      ...mark,
+      order: b.order,
+    });
 }
 
 function drawLink(

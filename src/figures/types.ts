@@ -57,6 +57,12 @@ type Common = {
   tip?: string;
   /** Motion the shape keeps up in the live viewer. */
   fx?: Fx;
+  /**
+   * What a shape stands for, for manners that draw more than its outline:
+   * numbers (a curve, a line series), a box that holds words, one level of a
+   * pyramid or funnel, or land on a map.
+   */
+  role?: "data" | "card" | "level" | "region";
 };
 
 export type Primitive = Common &

@@ -62,6 +62,7 @@ function legendPrims(series: string[]): Part {
       hatch: true,
       stroke: "ink",
       width: 1,
+      role: "data",
     });
     prims.push({
       t: "text",
@@ -180,6 +181,7 @@ function columns(spec: ChartSpec): Part {
           hatch: true,
           stroke: r.tone === "muted" ? "muted" : "ink",
           width: r.tone === "accent" ? 2.2 : 1.4,
+          role: "data",
           key: `row${i}`,
         });
         prims.push({
@@ -217,7 +219,13 @@ function columns(spec: ChartSpec): Part {
           opacity: 0.6,
         });
       if (pts.length > 1)
-        prims.push({ t: "poly", points: pts, stroke: m > 1 ? color : "ink", width: 2.2 });
+        prims.push({
+          t: "poly",
+          points: pts,
+          stroke: m > 1 ? color : "ink",
+          width: 2.2,
+          role: "data",
+        });
       pts.forEach(([x, y], i) => {
         const tone = spec.rows[i]?.tone;
         prims.push({
@@ -327,6 +335,7 @@ function hbar(spec: ChartSpec): Part {
         hatch: true,
         stroke: "ink",
         width: r.tone === "accent" ? 2.2 : 1.3,
+        role: "data",
         key: `row${i}`,
       });
       prims.push({

@@ -273,6 +273,7 @@ function cycle(spec: TemplateSpec, { prims, item }: Out): void {
       w: boxWidth,
       h,
       fill: it.tone === "accent" ? "accent" : "card",
+      role: "card",
       ...mark,
     });
     const used = textBlock(prims, mark, cx, cy - h / 2 + 10, it.label, LABEL, boxWidth - 18, {
@@ -313,6 +314,7 @@ function stacked(spec: TemplateSpec, { prims, item }: Out, inverted: boolean): v
         it.tone === "accent" ? "accent" : it.tone === "muted" ? "grid" : SERIES[i % SERIES.length],
       rough: 1,
       width: 1.6,
+      role: "level",
       ...mark,
     });
     const room = Math.max(FIG_FONT.level, 2 * Math.min(top, bottom) - 16);

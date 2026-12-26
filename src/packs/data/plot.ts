@@ -392,6 +392,7 @@ export function layoutPlot(
           width: tone === "accent" ? 2.6 : 2,
           dashed,
           marker: tone === "accent",
+          role: "data",
           key,
         });
       run = [];
