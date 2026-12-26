@@ -1,6 +1,6 @@
 // Converts the Kalam WOFF files to TrueType for the server-side renderer:
 // resvg reads TrueType and OpenType, not WOFF.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
@@ -55,4 +55,8 @@ for (const name of FILES) {
   const woff = readFileSync(join(source, `kalam-${name}-normal.woff`));
   writeFileSync(join(target, `kalam-${name}.ttf`), woffToSfnt(woff));
 }
-console.log(`fonts: ${FILES.length} TrueType files in build/fonts`);
+// Geist, for the clay theme, ships as TrueType already.
+const GEIST = ["Geist-Regular", "Geist-Medium", "Geist-SemiBold"];
+for (const name of GEIST)
+  copyFileSync(join(root, "viewer", "fonts", "geist", `${name}.ttf`), join(target, `${name}.ttf`));
+console.log(`fonts: ${FILES.length + GEIST.length} TrueType files in build/fonts`);

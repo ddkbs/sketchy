@@ -1,3 +1,19 @@
+/**
+ * A drawing made for a dark page has no background on screen. A file has no
+ * page behind it, so it gets one.
+ */
+export function paintPage(svg: Element): void {
+  svg.querySelectorAll("[data-paper]").forEach((n) => {
+    n.setAttribute("fill", n.getAttribute("data-paper")!);
+    n.removeAttribute("data-paper");
+  });
+}
+
+/** The page color a drawing was made for, if it brings none itself. */
+export function pageColor(svg: Element): string | undefined {
+  return svg.querySelector("[data-paper]")?.getAttribute("data-paper") ?? undefined;
+}
+
 /** Serializes the drawing as a standalone SVG document (fonts included). */
 export function toSvgString(svg: SVGSVGElement): string {
   const clone = svg.cloneNode(true) as SVGSVGElement;
@@ -31,6 +47,7 @@ export function toSvgString(svg: SVGSVGElement): string {
         n.removeAttribute(attr);
     });
   clone.removeAttribute("class");
+  paintPage(clone);
   return `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`;
 }
 

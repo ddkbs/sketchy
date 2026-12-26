@@ -5,6 +5,7 @@
  */
 import { DOMParser as LinkedomParser, parseHTML } from "linkedom";
 import type { LaidOutScene } from "../../src/scene/laid-out.js";
+import { paintPage } from "./export.js";
 import { renderScene } from "./render.js";
 import { applyStep } from "./steps.js";
 
@@ -23,5 +24,6 @@ const RASTER_CSS = ".dim{opacity:.2}.pin{display:none}";
 export function sceneSvg(scene: LaidOutScene, step?: number): string {
   const rendered = renderScene(scene, RASTER_CSS);
   if (step !== undefined) applyStep(scene, rendered, step);
+  paintPage(rendered.svg);
   return rendered.svg.outerHTML;
 }

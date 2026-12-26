@@ -1,7 +1,7 @@
 import { figureSliders } from "../../src/figures/index.js";
 import type { LaidOutScene } from "../../src/scene/laid-out.js";
 import { createAnnotator, describeMarks, type Annotator, type Tool } from "./annotate.js";
-import { FONT_CSS } from "./fonts.js";
+import { fontCssFor } from "./fonts.js";
 import { toExcalidraw } from "./excalidraw.js";
 import { downloadPanel, type DownloadChoice, type DownloadFormat } from "./download-panel.js";
 import { slug, toPngBase64, toSvgString } from "./export.js";
@@ -13,7 +13,7 @@ import { el, mathLine } from "./draw.js";
 import { layoutLabel, splitMath } from "../../src/math/inline.js";
 import { fmtValue } from "../../src/packs/data/plot.js";
 import { INK } from "./palette.js";
-import { themeVars } from "../../src/core/theme.js";
+import { mannerOf, themeVars } from "../../src/core/theme.js";
 
 /** What the view needs from its surroundings (the MCP host or a dev page). */
 export interface Host {
@@ -49,10 +49,11 @@ export function mountScene(root: HTMLElement, scene: LaidOutScene, host: Host): 
   for (const [name, value] of Object.entries(themeVars(scene.theme)))
     frame.style.setProperty(name, value);
   frame.dataset.theme = scene.theme ?? "paper";
+  frame.dataset.manner = mannerOf(scene.theme);
   const canvas = div("canvas");
   const tooltip = div("tooltip");
   tooltip.hidden = true;
-  const rendered = renderScene(scene, FONT_CSS);
+  const rendered = renderScene(scene, fontCssFor(scene.theme));
   enableInteraction(rendered);
   rendered.svg.style.maxWidth = `${scene.width}px`;
   // A timeline marked "scroll" stays near full size and scrolls sideways, on phones too.

@@ -11,6 +11,7 @@ works, which keep their own licenses.
 | [elkjs](https://github.com/kieler/elkjs)                                     | Automatic layout and edge routing | EPL-2.0                   |
 | [Rough.js](https://github.com/rough-stuff/rough)                             | Hand-drawn rendering              | MIT                       |
 | [Kalam](https://fonts.google.com/specimen/Kalam) by Indian Type Foundry      | Handwriting font                  | SIL Open Font License 1.1 |
+| [Geist](https://github.com/vercel/geist-font) by Vercel                      | Font of the clay theme            | SIL Open Font License 1.1 |
 | [Lucide](https://lucide.dev) via Iconify                                     | Icons                             | ISC                       |
 | [Simple Icons](https://simpleicons.org) via Iconify                          | Technology logos                  | CC0 1.0                   |
 | [sql.js](https://github.com/sql-js/sql.js)                                   | SQLite (WebAssembly)              | MIT                       |

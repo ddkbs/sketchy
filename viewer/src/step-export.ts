@@ -1,6 +1,6 @@
 import type { LaidOutScene } from "../../src/scene/laid-out.js";
-import { FONT_CSS } from "./fonts.js";
-import { toSvgString } from "./export.js";
+import { fontCssFor } from "./fonts.js";
+import { pageColor, toSvgString } from "./export.js";
 import { fitText, renderScene, type RenderedScene } from "./render.js";
 import { applyStep } from "./steps.js";
 
@@ -37,7 +37,7 @@ export async function stepSvg(
   index: number | undefined,
   annotations?: Element | null,
 ): Promise<SVGSVGElement> {
-  const rendered = renderScene(scene, FONT_CSS);
+  const rendered = renderScene(scene, fontCssFor(scene.theme));
   const stage = document.createElement("div");
   stage.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden";
   stage.appendChild(rendered.svg);
@@ -54,7 +54,11 @@ export async function stepSvg(
 }
 
 /** The page around exported drawings; the picture is full width and each slide can print alone. */
-function page(title: string, width: number, body: string): string {
+function page(title: string, width: number, body: string, dark?: string): string {
+  // Pictures made for a dark page sit on one.
+  const night = dark
+    ? `\nbody { background: ${dark}; color: #f2f2f5; font: 16px/1.5 Geist, system-ui, sans-serif; }\nsection + section { border-top: 1px solid #ffffff17; }`
+    : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -68,7 +72,7 @@ main svg { display: block; width: 100%; height: auto; }
 section + section { margin-top: 56px; padding-top: 40px; border-top: 1.5px dashed #c9c4b8; }
 h1 { margin: 16px 0 4px; font-size: 26px; }
 p { margin: 0; }
-@media print { section { break-after: page; } section + section { margin: 0; padding: 0; border: 0; } }
+@media print { section { break-after: page; } section + section { margin: 0; padding: 0; border: 0; } }${night}
 </style>
 </head>
 <body>
@@ -84,7 +88,8 @@ const inline = (svg: SVGSVGElement) => toSvgString(svg).replace(/^<\?xml[^>]*\?>
 
 /** A page with the drawing and its caption; needs no scripts and no network. */
 export function pictureHtml(title: string, svg: SVGSVGElement, captionHtml = ""): string {
-  return page(title, Number(svg.getAttribute("width")), `${inline(svg)}\n${captionHtml}`);
+  const width = Number(svg.getAttribute("width"));
+  return page(title, width, `${inline(svg)}\n${captionHtml}`, pageColor(svg));
 }
 
 /** One page with several slides, each a drawing and its caption, one below the other. */
@@ -96,7 +101,7 @@ export function slidesHtml(
   const body = slides
     .map((s) => `<section>\n${inline(s.svg)}\n${s.captionHtml ?? ""}\n</section>`)
     .join("\n");
-  return page(title, width, body);
+  return page(title, width, body, pageColor(slides[0]!.svg));
 }
 
 /** Space between stacked slides, in drawing units. */
@@ -126,7 +131,7 @@ export function stackSvgs(svgs: SVGSVGElement[]): SVGSVGElement {
   const paper = document.createElementNS(NS, "rect");
   paper.setAttribute("width", "100%");
   paper.setAttribute("height", "100%");
-  paper.setAttribute("fill", "#fffdf7");
+  paper.setAttribute("fill", pageColor(svgs[0]!) ?? "#fffdf7");
   out.appendChild(paper);
   let y = 0;
   parts.forEach((part, i) => {
