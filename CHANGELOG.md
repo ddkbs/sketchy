@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `theme clay`: a second manner of drawing for dark pages. Clean geometry with very round corners, Geist instead of handwriting, quiet surfaces on a transparent background, calm connectors, and glossy clay where a scene marks something or shows a thing. Steps, hover, sliders and SVG, PNG and HTML exports work as in the other themes.
 - Antigravity: a plugin with Sketchy's MCP server and a skill, installed with `agy plugin install https://github.com/ddkbs/sketchy/tree/main/antigravity`; drawings render inline in the conversation.
 - Gemini: a Gemini CLI extension (`gemini extensions install https://github.com/ddkbs/sketchy`) with Sketchy's MCP server, a context file and a `/sketch` command, and ready-made Gem instructions for the Gemini app. Drawings open as interactive pages in the browser. See `docs/gemini.md`.
 
