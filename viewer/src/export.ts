@@ -1,3 +1,4 @@
+import { settle } from "./clay/volume.js";
 /**
  * A drawing made for a dark page has no background on screen. A file has no
  * page behind it, so it gets one.
@@ -16,6 +17,8 @@ export function pageColor(svg: Element): string | undefined {
 
 /** Serializes the drawing as a standalone SVG document (fonts included). */
 export function toSvgString(svg: SVGSVGElement): string {
+  // Pictures still being painted have to be there in the file.
+  settle();
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.querySelectorAll(".dim").forEach((n) => n.classList.remove("dim"));
   clone.querySelectorAll(".layer-overlay > *").forEach((n) => n.remove());

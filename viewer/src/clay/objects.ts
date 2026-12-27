@@ -2,6 +2,11 @@
 import { box, ellipse, melt, polygon } from "./shapes.js";
 import { clayImage } from "./volume.js";
 
+const flatRect = (x: number, y: number, w: number, h: number, r: number, color: string) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`;
+const flatEllipse = (cx: number, cy: number, rx: number, ry: number, color: string) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${color}"/>`;
+
 /** The hues of the clay; the ones with text on them are deep enough to read white on. */
 export const CLAY = {
   blue: "#2b6cf0",
@@ -21,6 +26,18 @@ export const CLAY = {
 const key = (name: string, color: string, ...sizes: number[]) =>
   `${name}|${color}|${sizes.map((s) => Math.round(s * 2) / 2).join(",")}`;
 
+/** Drops corners too close to matter: coastlines have hundreds. */
+function thinned(points: [number, number][]): [number, number][] {
+  if (points.length <= 24) return points;
+  const gap = Math.max(1, points.length / 90);
+  const out = [points[0]!];
+  for (const p of points) {
+    const last = out[out.length - 1]!;
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) > gap) out.push(p);
+  }
+  return out.length > 3 ? out : points;
+}
+
 /** A swollen rounded slab, for what matters most in a drawing. */
 export function slab(
   x: number,
@@ -36,6 +53,7 @@ export function slab(
     width,
     height,
     layers: [{ color, shape: box(0, 0, width, height, radius) }],
+    flat: flatRect(0, 0, width, height, radius, color),
   });
   return place(image, x, y);
 }
@@ -48,6 +66,7 @@ export function bead(cx: number, cy: number, r: number, color: string): SVGImage
     width: r * 2,
     height: r * 2,
     layers: [{ color, shape: ellipse(r, r, r, r) }],
+    flat: flatEllipse(r, r, r, r, color),
   });
   return place(image, cx - r, cy - r);
 }
@@ -66,6 +85,7 @@ export function blob(
     width: rx * 2,
     height: ry * 2,
     layers: [{ color, shape: ellipse(rx, ry, rx, ry) }],
+    flat: flatEllipse(rx, ry, rx, ry, color),
   });
   return place(image, cx - rx, cy - ry);
 }
@@ -86,7 +106,8 @@ export function slabPolygon(
     width: Math.max(...xs) - x,
     height: Math.max(...ys) - y,
     // Coastlines and other many-cornered outlines keep their shape.
-    layers: [{ color, shape: polygon(local, local.length > 12 ? 0.6 : 9) }],
+    layers: [{ color, shape: polygon(thinned(local), local.length > 12 ? 0.6 : 9) }],
+    flat: `<polygon points="${local.join(" ")}" fill="${color}"/>`,
   });
   return place(image, x, y);
 }
@@ -106,6 +127,7 @@ export function drum(x: number, y: number, color: string): SVGImageElement {
     width,
     height,
     layers: [puck(22), puck(11), puck(0)],
+    flat: [22, 11, 0].map((top) => flatRect(1, top, width - 2, 11, 5, color)).join(""),
   });
   return place(image, x, y);
 }
@@ -113,7 +135,12 @@ export function drum(x: number, y: number, color: string): SVGImageElement {
 export const FIGURE = { width: 38, height: 40 };
 
 /** A person: one swollen body with two bead eyes. */
-export function figure(x: number, y: number, color: string): SVGImageElement {
+export function figure(
+  x: number,
+  y: number,
+  color: string,
+  shown: number = FIGURE.width,
+): SVGImageElement {
   const { width, height } = FIGURE;
   const eye = (cx: number) => ({ color: CLAY.felt, shape: ellipse(cx, 18, 2.6, 4.2) });
   const image = clayImage(key("figure", color), {
@@ -129,8 +156,19 @@ export function figure(x: number, y: number, color: string): SVGImageElement {
       eye(16),
       eye(26),
     ],
+    flat:
+      flatEllipse(19, 22, 17, 18, color) +
+      flatEllipse(16, 18, 2.6, 4.2, CLAY.felt) +
+      flatEllipse(26, 18, 2.6, 4.2, CLAY.felt),
   });
-  return place(image, x, y);
+  // The picture carries room for its shadow, which shrinks with it.
+  const k = shown / width;
+  const pad = -Number(image.getAttribute("x"));
+  image.setAttribute("x", String(x - pad * k));
+  image.setAttribute("y", String(y - pad * k));
+  image.setAttribute("width", String((width + pad * 2) * k));
+  image.setAttribute("height", String((height + pad * 2) * k));
+  return image;
 }
 
 /** Cached pictures are worked out at the origin; this moves one into place. */
