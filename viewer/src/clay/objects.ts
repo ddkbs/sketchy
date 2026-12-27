@@ -90,6 +90,14 @@ export function blob(
   return place(image, cx - rx, cy - ry);
 }
 
+/** Small shapes keep their corners (a car window is no ball), coastlines their outline. */
+function cornerRound(points: [number, number][]): number {
+  if (points.length > 12) return 0.6;
+  const side = (i: number) =>
+    Math.max(...points.map((p) => p[i]!)) - Math.min(...points.map((p) => p[i]!));
+  return Math.min(9, Math.min(side(0), side(1)) * 0.2);
+}
+
 /** An inflated polygon, such as one step of a pyramid. */
 export function slabPolygon(
   points: [number, number][],
@@ -106,7 +114,7 @@ export function slabPolygon(
     width: Math.max(...xs) - x,
     height: Math.max(...ys) - y,
     // Coastlines and other many-cornered outlines keep their shape.
-    layers: [{ color, shape: polygon(thinned(local), local.length > 12 ? 0.6 : 9) }],
+    layers: [{ color, shape: polygon(thinned(local), cornerRound(local)) }],
     flat: `<polygon points="${local.join(" ")}" fill="${color}"/>`,
   });
   return place(image, x, y);

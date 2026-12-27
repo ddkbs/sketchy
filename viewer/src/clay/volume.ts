@@ -324,9 +324,10 @@ function remember(key: string, body: Body): Picture {
 }
 
 function finishJob(job: Job): void {
+  // Taken off the list first: a body that fails keeps its flat shape and stops nothing.
+  waiting.delete(job.key);
   const picture = remember(job.key, job.body);
   for (const image of job.images) image.setAttribute("href", picture.href);
-  waiting.delete(job.key);
 }
 
 /** Paints a few bodies, then lets the page breathe. */
