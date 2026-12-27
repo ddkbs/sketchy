@@ -35,7 +35,7 @@ function sun(): string[] {
  */
 export const SOLID_OBJECTS: Record<string, string[]> = {
   person: [
-    "blob 0,-47 17,-42 25,-24 27,4 30,30 26,45 13,49 -13,49 -26,45 -30,30 -27,4 -25,-24 -17,-42 fill=gray",
+    "blob 0,-47 20,-36 27,-8 31,28 24,47 0,49 -24,47 -31,28 -27,-8 -20,-36 fill=gray",
     "ellipse -4,-22 4 6.5 fill=black",
     "ellipse 13,-22 4 6.5 fill=black",
   ],
