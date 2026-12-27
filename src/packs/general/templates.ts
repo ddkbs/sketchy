@@ -504,6 +504,81 @@ function matrix(spec: TemplateSpec, { prims, item }: Out): void {
     prims.push({ t: "line", x1: x, y1: 0, x2: x, y2: y, stroke: "soft", width: 1.2 });
 }
 
+/**
+ * A table without a box: names on the left, a hairline under every row and
+ * the marked row on a soft pill.
+ */
+function table(spec: TemplateSpec, { prims, item }: Out): void {
+  const columnCount = Math.max(
+    spec.cols.length,
+    1 + Math.max(0, ...spec.items.map((it) => it.cells?.length ?? 0)),
+  );
+  const maxWidth = 190;
+  const pad = 16;
+  const header = spec.cols.length === columnCount ? spec.cols : ["", ...spec.cols];
+  const cellsOf = (it: TemplateItem) => [it.label, ...(it.cells ?? [])];
+  const widths = Array.from(
+    { length: columnCount },
+    (_, c) =>
+      Math.max(
+        70,
+        ...[
+          ...(spec.cols.length ? [header[c] ?? ""] : []),
+          ...spec.items.map((it) => cellsOf(it)[c] ?? ""),
+        ].map((text) => Math.min(maxWidth, measure(text, LABEL) + 6)),
+      ) +
+      pad * 2,
+  );
+  const xs = widths.reduce<number[]>((list, w) => [...list, list[list.length - 1]! + w], [0]);
+  const total = xs[columnCount]!;
+  const rowH = (cells: string[]) =>
+    Math.max(...cells.map((text, c) => heightOf(text || " ", LABEL, widths[c]! - pad * 2))) + 22;
+  const rule = (y: number) =>
+    prims.push({ t: "line", x1: 0, y1: y, x2: total, y2: y, stroke: "grid", width: 1 });
+  let y = 0;
+  if (spec.cols.length) {
+    const h = rowH(header);
+    header.forEach((text, c) => {
+      if (text)
+        textBlock(prims, {}, xs[c]! + pad, y + 8, text, SMALL, widths[c]! - pad * 2, {
+          anchor: "start",
+          color: "soft",
+        });
+    });
+    y += h - 6;
+    rule(y);
+  }
+  spec.items.forEach((it, i) => {
+    const mark = item(i);
+    const cells = cellsOf(it);
+    const h = rowH(cells);
+    if (it.tone === "accent")
+      prims.push({
+        t: "rect",
+        x: 0,
+        y,
+        w: total,
+        h,
+        radius: h / 2,
+        fill: "accent",
+        stroke: "none",
+        ...mark,
+      });
+    cells.forEach((text, c) => {
+      if (c >= columnCount) return;
+      textBlock(prims, mark, xs[c]! + pad, y + 11, text, LABEL, widths[c]! - pad * 2, {
+        anchor: "start",
+        weight: c === 0 ? 700 : undefined,
+        color: it.tone === "muted" ? "muted" : c && it.tone !== "accent" ? "soft" : undefined,
+      });
+    });
+    y += h;
+    // No rule touching the pill.
+    const next = spec.items[i + 1];
+    if (next && it.tone !== "accent" && next.tone !== "accent") rule(y);
+  });
+}
+
 type Branch = { index: number; item: TemplateItem; children: Branch[]; height: number };
 
 function mindmap(spec: TemplateSpec, { prims, item }: Out): void {
@@ -703,7 +778,7 @@ export function layoutTemplate(
       venn(spec, out);
       break;
     case "matrix":
-      matrix(spec, out);
+      (FIG_FONT.table === "rows" ? table : matrix)(spec, out);
       break;
     case "mindmap":
       mindmap(spec, out);

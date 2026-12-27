@@ -107,16 +107,14 @@ export const flowchart: FigureBlock<Flowchart> = {
   },
 };
 
-const GAP_X = 64;
 const GAP_Y = 30;
-const LANE_HEAD = 120;
 
 /** The lane head grows so its longest word ("Geschäftsführung") never breaks mid-word. */
 function laneHead(lanes: string[]): number {
   const words = lanes.flatMap((l) => l.split(/\s+/)).filter(Boolean);
   // Lane names are bold; the measure is for regular weight, so leave some slack.
   const widest = Math.max(0, ...words.map((w) => textBox(w, FIG_FONT.label, 10_000).w * 1.12));
-  return Math.max(LANE_HEAD, Math.ceil(widest) + 20 + 28 + 4);
+  return Math.max(FIG_FONT.flow.head, Math.ceil(widest) + 20 + 28 + 4);
 }
 const PAD = 22;
 /** Room under a lane for each loop that runs back through it. */
@@ -157,7 +155,7 @@ type Box = Item & { x: number; y: number; w: number; h: number; order: number; r
 /** The label with its small print below, as one block of text. */
 function labelBox(item: Item): { w: number; h: number } {
   const maxW = item.kind === "decision" ? 110 : 140;
-  const t = textBox(item.label, FIG_FONT.label, maxW);
+  const t = textBox(item.label, FIG_FONT.label + FIG_FONT.flow.text, maxW);
   if (!item.note) return t;
   const n = textBox(item.note, FIG_FONT.small, maxW);
   return { w: Math.max(t.w, n.w), h: t.h + NOTE_GAP + n.h };
@@ -201,7 +199,7 @@ export function layoutFlowchart(
     Math.max(0, ...data.items.filter((i) => rank.get(i.id) === c).map((i) => sizes.get(i.id)!.w)),
   );
   // A labelled arrow widens the gap after its column, so "yes" never touches a box.
-  const gapAfter = Array.from({ length: cols }, () => GAP_X);
+  const gapAfter = Array.from({ length: cols }, () => FIG_FONT.flow.gap);
   for (const l of data.links) {
     if (!l.label || back.has(l)) continue;
     const c = rank.get(l.from);
@@ -440,7 +438,15 @@ function drawItem(fig: string, b: Box, out: (Primitive & { order?: number })[]):
   const color: Ink | undefined =
     b.tone === "accent" ? "accent" : b.tone === "muted" ? "muted" : undefined;
   const top = cy - t.h / 2;
-  const h = wrappedText(local, cx, top, b.label, FIG_FONT.label, maxW, color ? { color } : {});
+  const h = wrappedText(
+    local,
+    cx,
+    top,
+    b.label,
+    FIG_FONT.label + FIG_FONT.flow.text,
+    maxW,
+    color ? { color } : {},
+  );
   if (b.note)
     wrappedText(local, cx, top + h + NOTE_GAP, b.note, FIG_FONT.small, maxW, { color: "soft" });
   for (const p of local)

@@ -202,6 +202,10 @@ export function layoutPlot(
   const yt = niceTicks(ymin, ymax, 6).map((v) => ({ value: v, label: fmt(v) }));
   const axisY = ymin <= 0 && ymax >= 0 ? Y(0) : oy + h;
   const axisX = xmin <= 0 && xmax >= 0 ? X(0) : ox;
+  // Along the edges no curve runs through the numbers.
+  const edges = FIG_FONT.ticks === "edges";
+  const tickY = edges ? oy + h + 5 : Math.min(axisY + 5, oy + h + 5);
+  const tickX = edges ? ox - 7 : Math.max(axisX - 6, ox - 6);
   for (const t of xt) {
     if (t.value < xmin || t.value > xmax) continue;
     prims.push({
@@ -213,11 +217,11 @@ export function layoutPlot(
       stroke: "grid",
       width: 0.8,
     });
-    if (Math.abs(X(t.value) - axisX) > 2 || axisX === ox)
+    if (edges || Math.abs(X(t.value) - axisX) > 2 || axisX === ox)
       prims.push({
         t: "text",
         x: X(t.value),
-        y: Math.min(axisY + 5, oy + h + 5),
+        y: tickY,
         text: t.label,
         size: FIG_FONT.small,
         color: "soft",
@@ -236,10 +240,10 @@ export function layoutPlot(
       stroke: "grid",
       width: 0.8,
     });
-    if (Math.abs(Y(t.value) - axisY) > 2 || axisY === oy + h)
+    if (edges || Math.abs(Y(t.value) - axisY) > 2 || axisY === oy + h)
       prims.push({
         t: "text",
-        x: Math.max(axisX - 6, ox - 6),
+        x: tickX,
         y: Y(t.value),
         text: t.label,
         size: FIG_FONT.small,
@@ -271,13 +275,13 @@ export function layoutPlot(
   });
   prims.push({
     t: "text",
-    x: ox + w + 10,
-    y: axisY + 4,
+    x: edges ? ox + w + 14 : ox + w + 10,
+    y: edges ? axisY : axisY + 4,
     text: spec.xLabel ?? "x",
     size: FIG_FONT.label,
     color: "soft",
-    anchor: "end",
-    baseline: "top",
+    anchor: edges ? "start" : "end",
+    baseline: edges ? "middle" : "top",
   });
   prims.push({
     t: "text",

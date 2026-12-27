@@ -25,6 +25,14 @@ export type FigureFonts = {
   value: number;
   /** The narrowest room a level of a pyramid or funnel gives its name. */
   level: number;
+  /** Things are drawn as pen lines, or as solid shapes for clay. */
+  art: "lines" | "solid";
+  /** Comparison tables: a ruled grid, or rows with hairlines between them. */
+  table: "grid" | "rows";
+  /** Plot numbers sit beside the zero axes, or along the left and bottom edge. */
+  ticks: "axes" | "edges";
+  /** Flowcharts: room between columns, the least width of a lane head, extra text size. */
+  flow: { gap: number; head: number; text: number };
 };
 
 export type Spacing = {
@@ -94,7 +102,17 @@ const ROUGH: Metrics = {
     caption: 15,
     attribution: 11,
   },
-  figure: { title: 18, label: 15, small: 12, value: 16, level: 70 },
+  figure: {
+    title: 18,
+    label: 15,
+    small: 12,
+    value: 16,
+    level: 70,
+    art: "lines",
+    table: "grid",
+    ticks: "axes",
+    flow: { gap: 64, head: 120, text: 0 },
+  },
   spacing: {
     margin: 28,
     nodePaddingX: 18,
@@ -127,7 +145,17 @@ const CLAY: Metrics = {
     caption: 13,
     attribution: 11,
   },
-  figure: { title: 16, label: 14, small: 12, value: 15, level: 90 },
+  figure: {
+    title: 16,
+    label: 14,
+    small: 12,
+    value: 15,
+    level: 90,
+    art: "solid",
+    table: "rows",
+    ticks: "edges",
+    flow: { gap: 40, head: 92, text: 1 },
+  },
   spacing: {
     margin: 24,
     nodePaddingX: 20,
