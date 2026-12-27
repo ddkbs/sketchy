@@ -58,3 +58,35 @@ describe("clay theme", () => {
     expect(clay.wide).toBeGreaterThan(textWidth("WWWW", 10));
   });
 });
+
+describe("clay layout", () => {
+  async function laidOut(theme: string) {
+    const builder = new SceneBuilder(parts);
+    await fillScene(
+      builder,
+      parseCompact(`theme ${theme}
+matrix m : Plans
+cols Plan | Price
+Free | 0
+Pro | 9 !accent
+draw d 100x100
+object person 50,50 60`),
+    );
+    const scene = await layoutScene(builder.scene, parts);
+    return Object.fromEntries(scene.figures!.map((f) => [f.id, f.prims]));
+  }
+
+  it("rules a table with hairlines and draws people as solid figures", async () => {
+    const clay = await laidOut("clay");
+    const paper = await laidOut("paper");
+    const boxed = (prims: typeof paper.m) =>
+      prims!.some((p) => p.t === "rect" && !p.fill && p.stroke !== "none");
+    expect(boxed(paper.m)).toBe(true);
+    expect(boxed(clay.m)).toBe(false);
+    // A stick figure is open strokes; a solid one only closed shapes.
+    const strokes = (prims: typeof paper.d) =>
+      prims!.some((p) => p.t === "line" || (p.t === "poly" && !p.closed));
+    expect(strokes(paper.d)).toBe(true);
+    expect(strokes(clay.d)).toBe(false);
+  });
+});
