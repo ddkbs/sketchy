@@ -60,9 +60,10 @@ type Common = {
   /**
    * What a shape stands for, for manners that draw more than its outline:
    * numbers (a curve, a line series), a box that holds words, one level of a
-   * pyramid or funnel, or land on a map.
+   * pyramid or funnel, land on a map, a part of a thing (a tree, a pot) or of
+   * a person's figure.
    */
-  role?: "data" | "card" | "level" | "region";
+  role?: "data" | "card" | "level" | "region" | "thing" | "person";
 };
 
 export type Primitive = Common &

@@ -153,7 +153,7 @@ export function layoutSeq(spec: SeqSpec, title: string | undefined): FigureLayou
       key: actor.id,
     });
     if (actor.person) {
-      prims.push({ t: "circle", cx, cy: top + 7, r: 7, stroke: "ink" });
+      prims.push({ t: "circle", cx, cy: top + 7, r: 7, stroke: "ink", role: "person" });
       prims.push({
         t: "line",
         x1: cx,
@@ -162,6 +162,7 @@ export function layoutSeq(spec: SeqSpec, title: string | undefined): FigureLayou
         y2: top + 24,
         stroke: "ink",
         width: 1.6,
+        role: "person",
       });
       prims.push({
         t: "line",
@@ -171,6 +172,7 @@ export function layoutSeq(spec: SeqSpec, title: string | undefined): FigureLayou
         y2: top + 18,
         stroke: "ink",
         width: 1.6,
+        role: "person",
       });
       prims.push({
         t: "text",

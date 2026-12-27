@@ -9,6 +9,7 @@ import {
   type Box,
   type Thing,
   type ThingPiece,
+  piecesOf,
 } from "./things.js";
 
 /**
@@ -414,13 +415,14 @@ function drawStage(figId: string, data: StageData, p: Plan, px: number): { drawn
           move: `${figId}~${id}`,
         });
     } else if (g.thing) {
-      const pieces: ThingPiece[] = g.thing.draw(live.props);
+      const pieces: ThingPiece[] = piecesOf(g.thing, live.props);
       pieces.forEach((piece, i) => {
         const own = typeof piece === "string" ? undefined : piece.fx;
         const lines = typeof piece === "string" ? [piece] : piece.lines;
         for (const prim of centre(lines))
           prims.push({
             ...prim,
+            role: "thing",
             key,
             move: own ? `${figId}~${id}~${i}` : `${figId}~${id}`,
             ...(own ? { fx: own } : whole ? { fx: whole } : {}),
@@ -434,7 +436,7 @@ function drawStage(figId: string, data: StageData, p: Plan, px: number): { drawn
     // Effects around it (steam, bubbles …) sit base-relative, unturned.
     fxPieces(g, live.props).forEach(({ lines, fx }, i) => {
       for (const prim of drawLinesAt(lines, { x: at.x * px, y: at.y * px, k: at.k * px }))
-        prims.push({ ...prim, move: `${figId}~${id}~fx${i}`, fx } as Primitive);
+        prims.push({ ...prim, role: "thing", move: `${figId}~${id}~fx${i}`, fx } as Primitive);
     });
     // A thing held over another pours into it.
     if (live.rel?.kind === "over" && p.parent.get(id)) {

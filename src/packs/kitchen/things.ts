@@ -179,12 +179,14 @@ defineThing({
   summary: "a cutting board",
   top: -1.5,
   draw: () => ["rect -20,-1.5 40 3 fill=orange", "circle 16,0 0.8"],
+  solid: () => ["rect -20,-2 40 4 fill=orange"],
 });
 
 defineThing({
   name: "knife",
   summary: "a kitchen knife",
   draw: () => ["shape -12,-1.5 4,-1.5 4,1.2 -9,1.2 fill=white", "rect 4,-1.6 9 3 fill=gray"],
+  solid: () => ["shape -12,-1.6 4,-1.6 4,1.4 -9,1.4 fill=gray", "rect 4,-1.8 9 3.4 fill=orange"],
 });
 
 defineThing({
@@ -290,29 +292,33 @@ defineThing({
   name: "egg",
   summary: "an egg",
   props: { state: "whole, cracked, fried or scrambled" },
-  draw(props) {
-    switch (state(props)) {
-      case "cracked":
-        return [
-          "shape -6,0 -2,0 -1.6,-1 -2.4,-2 -2,-3 -4,-3.6 -6,-2.6 fill=white",
-          "shape 2,0 6,0 6,-2.6 4,-3.6 2,-3 2.4,-2 1.6,-1 fill=white",
-          "circle 0,2 1.6 fill=yellow",
-        ];
-      case "fried":
-        return [
-          "blob -6,0 -3,-2 1,-1.6 5,-1.2 6,1 2,2 -3,1.8 fill=white",
-          "circle 0,0 1.8 fill=yellow",
-        ];
-      case "scrambled":
-        return [
-          "blob -5,0 -3,-2 0,-1.4 3,-2.2 5,0 2,1.2 -2,1.2 fill=yellow",
-          "blob -2,-2 0,-3.4 2,-2 0,-1.2 fill=yellow",
-        ];
-      default:
-        return ["ellipse 0,0 3 4 fill=white"];
-    }
-  },
+  // An egg is pale: solid white would be dark stone.
+  solid: (props) => eggLines(props).map((line) => line.replace("fill=white", "fill=gray")),
+  draw: eggLines,
 });
+
+function eggLines(props: ThingProps): string[] {
+  switch (state(props)) {
+    case "cracked":
+      return [
+        "shape -6,0 -2,0 -1.6,-1 -2.4,-2 -2,-3 -4,-3.6 -6,-2.6 fill=white",
+        "shape 2,0 6,0 6,-2.6 4,-3.6 2,-3 2.4,-2 1.6,-1 fill=white",
+        "circle 0,2 1.6 fill=yellow",
+      ];
+    case "fried":
+      return [
+        "blob -6,0 -3,-2 1,-1.6 5,-1.2 6,1 2,2 -3,1.8 fill=white",
+        "circle 0,0 1.8 fill=yellow",
+      ];
+    case "scrambled":
+      return [
+        "blob -5,0 -3,-2 0,-1.4 3,-2.2 5,0 2,1.2 -2,1.2 fill=yellow",
+        "blob -2,-2 0,-3.4 2,-2 0,-1.2 fill=yellow",
+      ];
+    default:
+      return ["ellipse 0,0 3 4 fill=white"];
+  }
+}
 
 defineThing({
   name: "butter",
@@ -380,6 +386,15 @@ defineThing({
       "shape -1.8,-6 1.8,-6 0,8 fill=orange",
       "line 0,-6 -1.4,-9 color=green",
       "line 0,-6 1.2,-9.4 color=green",
+    ];
+  },
+  solid(props) {
+    if (state(props) === "chopped")
+      return heap(7, 8, (x, y) => `circle ${x.toFixed(1)},${y.toFixed(1)} 0.9 fill=orange`);
+    return [
+      "ellipse -1.1,-7.6 0.9 2.4 fill=green rotate=-28",
+      "ellipse 1.1,-7.8 0.9 2.4 fill=green rotate=28",
+      "blob -2,-6.2 0,-6.6 2,-6.2 1.3,0 0,8 -1.3,0 fill=orange",
     ];
   },
 });

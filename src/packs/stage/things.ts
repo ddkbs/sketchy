@@ -1,4 +1,4 @@
-import { bounds } from "../../figures/common.js";
+import { FIG_FONT, bounds } from "../../figures/common.js";
 import type { Fx } from "../../figures/types.js";
 import { drawLinesAt } from "../general/draw.js";
 import { OBJECTS } from "../general/objects.js";
@@ -28,6 +28,8 @@ export type Thing = {
   props?: Record<string, string>;
   /** Its lines for these props, in thing units. */
   draw(props: ThingProps): ThingPiece[];
+  /** Its lines as solid shapes, where those in `draw` are meant for a pen. */
+  solid?(props: ThingProps): ThingPiece[];
   /** Where things put "in" it sit; their bottoms rest on its lower edge. */
   inside?: Box;
   /** Height of the surface things put "on" it stand on; the top of its drawing otherwise. */
@@ -58,14 +60,19 @@ export function allThings(): Thing[] {
   return [...THINGS.values()];
 }
 
+/** A thing's lines in the manner of the scene. */
+export function piecesOf(thing: Thing, props: ThingProps): ThingPiece[] {
+  return (FIG_FONT.art === "solid" ? thing.solid : undefined)?.(props) ?? thing.draw(props);
+}
+
 const measured = new Map<string, Box>();
 
 /** The box a thing's drawing fills at rest, in its own units. */
 export function thingBox(thing: Thing, props: ThingProps = {}): Box {
-  const key = `${thing.name}:${JSON.stringify(props)}`;
+  const key = `${FIG_FONT.art}:${thing.name}:${JSON.stringify(props)}`;
   let box = measured.get(key);
   if (!box) {
-    const lines = thing.draw(props).flatMap((p) => (typeof p === "string" ? [p] : p.lines));
+    const lines = piecesOf(thing, props).flatMap((p) => (typeof p === "string" ? [p] : p.lines));
     box = bounds(drawLinesAt(lines, { x: 0, y: 0, k: 1 }));
     measured.set(key, box);
   }

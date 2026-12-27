@@ -3,11 +3,13 @@
  * data line, a marker); what a scene marks as accent becomes glossy clay,
  * the rest stays matte and quiet.
  */
+import { bounds } from "../../../src/figures/common.js";
 import type { Ink, Primitive } from "../../../src/figures/types.js";
-import { arrowHead, el, mathLine, setSvgBody, text, type Pen } from "../draw.js";
+import { arrowHead, el, mathLine, roundedPath, setSvgBody, text, type Pen } from "../draw.js";
 import { painter } from "../painters.js";
 import { CARD, GROUP_FILL, HIGHLIGHT, INK, INK_SOFT, MUTED } from "../palette.js";
-import { bead, blob, CLAY, slab, slabPolygon } from "./objects.js";
+import { bead, blob, CLAY, figure, slab, slabPolygon } from "./objects.js";
+import { thingPart } from "./things.js";
 import { roundedPolygon } from "./sketcher.js";
 import { chevron, thin } from "./scene.js";
 import {
@@ -62,7 +64,23 @@ const textOf = (ink: Ink) => {
 };
 
 /** Words that sit on a body of clay are written in the bright ink. */
-export function prepare(prims: Primitive[]): Primitive[] {
+export function prepare(prims: Primitive[], whole: Primitive[]): Primitive[] {
+  return lineUpTitle(onBodies(prims), whole);
+}
+
+const isTitle = (p: Primitive, i: number) =>
+  i === 0 && p.t === "text" && p.x === 0 && p.y === 0 && p.weight === 700;
+
+/** A figure's title starts where its drawing starts, not at the edge of its box. */
+function lineUpTitle(prims: Primitive[], whole: Primitive[]): Primitive[] {
+  const title = prims[0];
+  if (!title || !isTitle(title, 0) || title.t !== "text") return prims;
+  // Measured on everything the figure ever shows, so revealing does not move it.
+  const left = Math.max(0, bounds(whole.filter((p, i) => !isTitle(p, i))).x);
+  return left ? [{ ...title, x: left }, ...prims.slice(1)] : prims;
+}
+
+function onBodies(prims: Primitive[]): Primitive[] {
   const bodies = prims.flatMap((p) => {
     if (p.t === "rect" && p.fill === "accent" && p.stroke !== "none")
       return [[p.x, p.y, p.x + p.w, p.y + p.h] as const];
@@ -84,6 +102,9 @@ export function prepare(prims: Primitive[]): Primitive[] {
   );
 }
 
+/** Smaller than this, volume turns into a blob: such pieces stay flat. */
+const SMALL = 22;
+
 /**
  * Colored pieces up to this size are things, and things are clay. Organic
  * outlines may be larger than boxes, which are often just a background.
@@ -91,13 +112,24 @@ export function prepare(prims: Primitive[]): Primitive[] {
 const thing = (ink: Ink | undefined, width: number, height: number, largest = 200) =>
   ink !== undefined &&
   series(ink) !== undefined &&
-  Math.min(width, height) >= 10 &&
+  Math.min(width, height) >= SMALL &&
   Math.max(width, height) <= largest;
+
+/** A large colored ground is a tint, never a slab of color. */
+const ground = (ink: Ink | undefined, width: number, height: number) =>
+  ink !== undefined && series(ink) !== undefined && Math.max(width, height) > 200;
 
 const clayHue = (ink: Ink) => THING_HUES[series(ink)!]!;
 
 export function primitive(pen: Pen, p: Primitive, seed: string): SVGGElement {
   const g = el("g");
+  if (p.role === "thing" && thingPart(g, p)) return g;
+  if (p.role === "person") {
+    // One clay figure stands for head, trunk and arms.
+    if (p.t === "circle")
+      g.appendChild(figure(p.cx - p.r * 1.6, p.cy - p.r, CLAY.cream, p.r * 3.2));
+    return g;
+  }
   switch (p.t) {
     case "rect":
       rect(g, p);
@@ -179,6 +211,7 @@ export function primitive(pen: Pen, p: Primitive, seed: string): SVGGElement {
           rx: p.rx,
           ry: p.ry,
           fill: p.fill ? fillOf(p.fill) : card ? SURFACE : "none",
+          "fill-opacity": ground(p.fill, p.rx * 2, p.ry * 2) ? 0.18 : undefined,
           stroke: card && (p.width ?? 1.6) > 1.2 ? HAIR : lineOf(stroke, true),
           "stroke-width": Math.min(p.width ?? 1.25, 1.5),
           "stroke-dasharray": p.dashed ? "3 5" : undefined,
@@ -251,7 +284,7 @@ function rect(g: SVGGElement, p: Extract<Primitive, { t: "rect" }>): void {
   const radius = card ? Math.max(p.radius ?? 0, 14) : p.w >= 100 && p.h >= 60 ? 18 : p.radius;
   const round = Math.min(radius ?? Math.min(14, Math.min(p.w, p.h) * 0.36), p.w / 2, p.h / 2);
   const box = { x: p.x, y: p.y, width: Math.max(0, p.w), height: Math.max(0, p.h), rx: round };
-  if (fill === "accent" && p.stroke !== "none" && p.w >= 12 && p.h >= 12) {
+  if (fill === "accent" && p.stroke !== "none" && Math.min(p.w, p.h) >= SMALL) {
     g.appendChild(slab(p.x, p.y, p.w, p.h, Math.max(round, 7), CLAY.blue));
     return;
   }
@@ -259,24 +292,40 @@ function rect(g: SVGGElement, p: Extract<Primitive, { t: "rect" }>): void {
     g.appendChild(slab(p.x, p.y, p.w, p.h, Math.max(round, 7), clayHue(fill!)));
     return;
   }
+  // A chart's marked bar is clay; the others are matte.
   const s = fill ? series(fill) : undefined;
-  const paint = p.role === "data" && s !== undefined ? CHART[s]! : fill && fillOf(fill);
+  const data = p.role === "data";
   // A tint behind a row, not an object of its own.
-  const tint = fill === "accent";
-  if (tint && p.stroke === "none" && p.w > 60)
-    Object.assign(box, { x: p.x + 3, y: p.y + 2, width: p.w - 6, height: p.h - 4, rx: 9 });
+  const tint = fill === "accent" && p.stroke === "none";
+  if (tint && p.w > 60) {
+    const inset = { x: p.x + 3, y: p.y + 2, width: p.w - 6, height: p.h - 4 };
+    Object.assign(box, inset, { rx: p.radius ? inset.height / 2 : 9 });
+  }
+  const color = !fill
+    ? card
+      ? SURFACE
+      : "none"
+    : fill === "card"
+      ? SURFACE
+      : data && s !== undefined
+        ? CHART[s]!
+        : fillOf(fill);
+  // Small pieces share one radius.
+  if (Math.min(p.w, p.h) < SMALL && !p.radius) box.rx = Math.min(5, p.w / 2, p.h / 2);
+  const stroke = p.stroke ?? "ink";
+  const hairline = card || fill === "card" || fill === "group" || stroke === "soft";
   g.appendChild(
     el("rect", {
       ...box,
       class: "clay-surface",
-      fill: fill ? (fill === "card" ? SURFACE : paint) : card ? SURFACE : "none",
-      "fill-opacity": tint ? 0.2 : undefined,
+      fill: color,
+      "fill-opacity": tint ? 0.18 : ground(fill, p.w, p.h) && !data ? 0.16 : undefined,
       stroke:
-        p.stroke === "none" || s !== undefined
+        p.stroke === "none" || s !== undefined || fill === "accent"
           ? "none"
-          : card || (p.stroke ?? "ink") === "soft"
+          : hairline
             ? HAIR
-            : lineOf(p.stroke ?? "ink", true),
+            : lineOf(stroke as Ink, true),
       "stroke-width": p.stroke === "none" ? undefined : Math.min(p.width ?? 1, 1.25),
       "stroke-dasharray": p.dashed ? "3 5" : undefined,
     }),
@@ -327,7 +376,8 @@ function poly(g: SVGGElement, p: Extract<Primitive, { t: "poly" }>): void {
         d,
         class: "clay-surface",
         fill: p.fill ? (quiet ? SURFACE_RAISED : fillOf(p.fill)) : "none",
-        "fill-opacity": p.role === "region" ? 0.75 : undefined,
+        "fill-opacity":
+          p.role === "region" ? 0.75 : !quiet && ground(p.fill, ...size) ? 0.18 : undefined,
         stroke: quiet ? HAIR : s !== undefined ? "none" : lineOf(stroke, true),
         "stroke-width": 1.25,
       }),
@@ -336,15 +386,33 @@ function poly(g: SVGGElement, p: Extract<Primitive, { t: "poly" }>): void {
   }
   const color = p.role === "data" && stroke === "ink" ? "#6c9bff" : lineOf(stroke, false);
   const width = Math.min(p.width ?? 2, 2.5) * 0.85;
+  // Right-angled arrows bend as softly as the ones between nodes.
+  const square =
+    p.arrow &&
+    p.points.length > 2 &&
+    p.points.slice(1).every(([x, y], i) => {
+      const [px, py] = p.points[i]!;
+      return Math.abs(x - px) < 0.5 || Math.abs(y - py) < 0.5;
+    });
   g.appendChild(
-    el("polyline", {
-      points,
+    el(square ? "path" : "polyline", {
+      ...(square
+        ? {
+            d: roundedPath(
+              p.points.map(([x, y]) => ({ x, y })),
+              14,
+            ),
+          }
+        : { points }),
+      class: p.arrow ? "clay-arrow" : undefined,
       fill: "none",
       stroke: color,
       "stroke-width": width,
       "stroke-linecap": "round",
       "stroke-linejoin": "round",
-      "stroke-dasharray": p.dashed ? "3 6" : undefined,
+      // A dash ending at an arrow head looks torn, so such curves are drawn whole.
+      "stroke-dasharray": p.dashed && !p.arrow ? "3 6" : undefined,
+      "stroke-opacity": p.dashed && p.arrow ? 0.7 : undefined,
     }),
   );
   const head = (from: [number, number], tip: [number, number]) =>

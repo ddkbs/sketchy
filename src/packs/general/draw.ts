@@ -7,7 +7,7 @@ import {
   splitTop,
   type Env,
 } from "../../figures/expr.js";
-import { OBJECTS } from "./objects.js";
+import { OBJECTS, SOLID_OBJECTS } from "./objects.js";
 import { sliderEnv } from "../data/plot.js";
 import type {
   DrawGeometry,
@@ -709,15 +709,17 @@ function drawSolved(geo: Solved, shape: Style, scale: number): Drawn {
 const parsedObjects = new Map<string, DrawShape[]>();
 
 function objectParts(type: string): DrawShape[] {
-  let parts = parsedObjects.get(type);
+  const art = FIG_FONT.art;
+  let parts = parsedObjects.get(`${art}:${type}`);
   if (!parts) {
     const spec = emptyDraw(100, 100);
-    for (const line of OBJECTS[type] ?? [])
+    const lines = (art === "solid" ? SOLID_OBJECTS[type] : undefined) ?? OBJECTS[type] ?? [];
+    for (const line of lines)
       parseDrawLine(spec, line, (why) => {
         throw new Error(`Object "${type}": ${why}`);
       });
     parts = spec.shapes;
-    parsedObjects.set(type, parts);
+    parsedObjects.set(`${art}:${type}`, parts);
   }
   return parts;
 }
@@ -1192,12 +1194,14 @@ export function drawLinesAt(
       for (const part of objectParts(g.type)) {
         const solved = solve(part, {});
         if (!solved) continue;
+        const before = prims.length;
         paint(placePart(solved, inner), {
           ...part,
           stroke: shape.stroke ?? part.stroke,
           fill: part.fill && shape.fill ? shape.fill : part.fill,
           tone: style.tone === "muted" ? "muted" : undefined,
         });
+        for (let i = before; i < prims.length; i++) prims[i] = { ...prims[i]!, role: "thing" };
       }
       continue;
     }
@@ -1264,7 +1268,7 @@ function drawShape(shape: DrawShape, env: Env, scale: number): Drawn | undefined
         tone: shape.tone === "muted" ? "muted" : undefined,
       };
       const drawn = drawSolved(placePart(solved, at), style, scale);
-      prims.push(...drawn.prims);
+      prims.push(...drawn.prims.map((q) => ({ ...q, role: "thing" as const })));
       outline.push(...drawn.outline);
     }
     return { prims, outline, closed: false, around: bounds(prims), alternatives: [] };

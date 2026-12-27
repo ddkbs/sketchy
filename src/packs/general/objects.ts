@@ -28,6 +28,43 @@ function sun(): string[] {
   return ["circle 0,0 23 fill=yellow", ...rays];
 }
 
+/**
+ * The same things as solid shapes, for manners that give them volume: no
+ * stick figures, every part a filled body. Names missing here are solid
+ * already.
+ */
+export const SOLID_OBJECTS: Record<string, string[]> = {
+  person: [
+    "blob 0,-47 17,-42 25,-24 27,4 30,30 26,45 13,49 -13,49 -26,45 -30,30 -27,4 -25,-24 -17,-42 fill=gray",
+    "ellipse -4,-22 4 6.5 fill=black",
+    "ellipse 13,-22 4 6.5 fill=black",
+  ],
+  cloud: [
+    "blob -47,14 -40,-6 -24,-9 -16,-27 5,-31 20,-18 37,-18 47,-1 46,17 28,25 -30,25 fill=gray",
+  ],
+  mountain: [
+    "shape -6,40 24,-20 50,40 fill=white",
+    "shape -50,40 -15,-32 24,40 fill=white",
+    "shape -28,-5 -15,-32 -2,-5 -9,-11 -15,-5 -21,-11 fill=gray",
+  ],
+  car: [
+    "blob -48,8 -46,-7 -31,-11 -17,-27 14,-28 30,-11 47,-6 49,9 40,15 -40,15 fill=red",
+    "shape -23,-10 -13,-21 -3,-21 -3,-10 fill=black",
+    "shape 4,-10 4,-21 12,-21 23,-10 fill=black",
+    "circle -26,16 12 fill=black",
+    "circle 26,16 12 fill=black",
+    "circle -26,16 4 fill=gray",
+    "circle 26,16 4 fill=gray",
+  ],
+  sun: [
+    "circle 0,0 24 fill=yellow",
+    ...Array.from(
+      { length: 8 },
+      (_, i) => `line ${polar(33, i * 45)} ${polar(44, i * 45)} color=yellow width=4`,
+    ),
+  ],
+};
+
 export const OBJECTS: Record<string, string[]> = {
   person: [
     "circle 0,-36 12",
