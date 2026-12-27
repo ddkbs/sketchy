@@ -74,7 +74,7 @@ export function mark(_pen: unknown, _seed: string, r: Rect, m: StepMark | undefi
           y: r.y - pad,
           width: r.width + pad * 2,
           height: r.height + pad * 2,
-          rx: Math.min(18, (r.height + pad * 2) / 2),
+          rx: Math.min(18, Math.min(r.width, r.height) / 2 + pad),
           ...stroke(color, 1.75),
           fill: color,
           "fill-opacity": 0.07,

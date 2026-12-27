@@ -174,7 +174,7 @@ export class FigureView {
     const groups = new Map<string, SVGGElement>();
     const anchors = new Map<string, Anchor>();
     const drawn = new Map<Element, Primitive>();
-    (drawing().prepare?.(prims) ?? prims).forEach((p, i) => {
+    (drawing().prepare?.(prims, this.fig.prims) ?? prims).forEach((p, i) => {
       let parent: SVGGElement = root;
       if (p.move) {
         let mg = groups.get(p.move);

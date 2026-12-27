@@ -18,6 +18,7 @@ import { arrowHead, el, roundedPath, setSvgBody, text } from "../draw.js";
 import { WATERMARK } from "../excalidraw.js";
 import { ANNOTATION, INK, INK_SOFT, MUTED, PAPER, WIRE } from "../palette.js";
 import { bead, CLAY, DRUM, drum, FIGURE, figure, slab } from "./objects.js";
+import { headingOf, type Heading } from "./arrange.js";
 import { ACCENT, HAIR, LINE, LINE_SOFT, SURFACE, SURFACE_QUIET } from "./tokens.js";
 
 let clip = 0;
@@ -202,17 +203,38 @@ export function group(g: SVGGElement, _pen: unknown, box: LaidOutGroup): void {
       stroke: HAIR,
     }),
   );
-  g.appendChild(
-    text({
-      x: box.x + SPACING.groupPadding,
-      y: box.y + 11,
-      lines: [box.label],
-      size: FONT.group,
-      weight: 600,
-      color: INK_SOFT,
-      fit: box.width - SPACING.groupPadding * 2,
-    }),
-  );
+  const at = headingOf(box);
+  if (at.free) g.appendChild(groupName(box, at));
+}
+
+function groupName(box: LaidOutGroup, at: Heading) {
+  return text({
+    x: at.x,
+    y: at.y + 1,
+    lines: [box.label],
+    size: FONT.group,
+    weight: 600,
+    color: INK_SOFT,
+    fit: box.width - SPACING.groupPadding * 2,
+  });
+}
+
+/** Names with no free place go on top of the arrows, on a patch that breaks the line. */
+export function finish(svg: SVGSVGElement, scene: LaidOutScene): void {
+  const layer = svg.querySelector(".layer-labels")!;
+  for (const box of scene.groups) {
+    const at = headingOf(box);
+    if (at.free) continue;
+    const patch = el("rect", {
+      x: at.x - 7,
+      y: at.y - 1,
+      width: at.width + 14,
+      height: at.height + 2,
+      rx: (at.height + 2) / 2,
+      fill: PAPER,
+    });
+    layer.appendChild(el("g", { "pointer-events": "none" }, [patch, groupName(box, at)]));
+  }
 }
 
 /** A small open head with round ends. */

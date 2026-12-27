@@ -23,6 +23,10 @@ import { MANNER } from "./palette.js";
 import type { Tokens } from "./ui-paint.js";
 
 export type Drawing = {
+  /** Tidies the laid-out scene before it is drawn, e.g. moves labels onto their lines. */
+  arrange?(scene: LaidOutScene): void;
+  /** Adds what has to lie on top once everything is drawn. */
+  finish?(svg: SVGSVGElement, scene: LaidOutScene): void;
   /** The tool shapes are drawn with; rough.js when a manner brings none. */
   sketcher?(svg: SVGSVGElement): Sketcher;
   /** Rules that go into the drawing itself, so exports keep them. */
@@ -37,7 +41,7 @@ export type Drawing = {
   label?(g: SVGGElement, pen: Pen, label: LaidOutLabel): void;
   image?(g: SVGGElement, pen: Pen, image: LaidOutImage): void;
   /** Looks over a figure's shapes before they are drawn, e.g. to keep text readable. */
-  prepare?(prims: Primitive[]): Primitive[];
+  prepare?(prims: Primitive[], whole: Primitive[]): Primitive[];
   /** One shape of a figure. */
   primitive?(pen: Pen, p: Primitive, seed: string): SVGGElement;
   /** The look of an app screen, instead of the one of its style and mode. */

@@ -111,6 +111,7 @@ export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene
   const manner = drawing();
   style.textContent = [fontCss, manner.css, painterCss(painters)].filter(Boolean).join("\n");
   svg.appendChild(el("defs", {}, [style]));
+  manner.arrange?.(scene);
   (manner.paper ?? drawPaper)(svg, scene);
 
   const pen = createPen(svg);
@@ -150,6 +151,7 @@ export function renderScene(scene: LaidOutScene, fontCss: string): RenderedScene
     add(wiresLayer, wire.id, "wire", (g) => (manner.wire ?? drawWire)(g, pen, wire));
   for (const label of scene.labels)
     add(labelsLayer, label.id, "label", (g) => (manner.label ?? drawLabel)(g, pen, label));
+  manner.finish?.(svg, scene);
   (manner.watermark ?? drawWatermark)(svg, scene);
 
   return { svg, elements, overlay, pen, figures };

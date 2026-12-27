@@ -19,6 +19,9 @@ export const CLAY_CSS = `
 [data-clay] .lit { filter: none !important; }
 [data-clay] .element.clickable:hover text { text-decoration: none; }
 [data-clay] .clay-photo ~ * text { paint-order: stroke; stroke: #0a0a0c; stroke-width: 3px; }
+/* Dashes on an arrow or its head look torn, also while something flows along it. */
+[data-clay] .fx .clay-arrow, [data-clay] .fx .clay-outline { stroke-dasharray: none; }
+[data-clay] .fx-flow.fx .clay-arrow { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   [data-clay] .element, [data-clay] .clay-body, [data-clay] .clay-outline, [data-clay] .clay-surface { transition: none; }
 }
